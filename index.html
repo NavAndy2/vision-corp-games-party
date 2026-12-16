@@ -184,7 +184,6 @@
   const params = new URLSearchParams(window.location.search);
   const targetRoom = (params.get("room") || "").toUpperCase();
   const isHostReturn = params.get("host") === "1";
-  const sessionCycle = parseInt(params.get("v") || "1", 10) || 1;
 
   // ================= MODO CELULAR =================
   if (targetRoom && !isHostReturn) {
@@ -194,7 +193,6 @@
 
     const isAutoReturn = params.get("autojoin") === "1";
 
-    // Solo recuperar perfil guardado si viene regresando de un minijuego (autojoin=1)
     let savedProfile = {};
     if (isAutoReturn) {
       try {
@@ -288,6 +286,7 @@
     const peer = new Peer();
     let conn = null;
     let connectedToTv = false;
+    let connectingInProgress = false;
     let attemptTimeout = null;
     let retryTimer = null;
 
@@ -315,27 +314,30 @@
     }
 
     function connectToTvHub() {
-      if (connectedToTv || !peer || peer.destroyed || !peer.id) return;
+      if (connectedToTv || connectingInProgress || !peer || peer.destroyed || !peer.id) return;
+      connectingInProgress = true;
+
       if (conn) {
         try { conn.close(); } catch (_) {}
       }
       if (attemptTimeout) clearTimeout(attemptTimeout);
 
-      // ID único y fijo de la sala para que tanto el QR nuevo como los regresos conecten siempre
       const hubPeerId = `VISIONHUB-${targetRoom}`;
       const attempt = peer.connect(hubPeerId, { reliable: true });
       conn = attempt;
 
-      // Si en 1.5s no abre (porque la TV aún está cargando), aborta este intento y prueba de nuevo
+      // Dar 4.5s completos para la negociación WebRTC antes de considerar el intento perdido
       attemptTimeout = setTimeout(() => {
         if (!connectedToTv && conn === attempt) {
+          connectingInProgress = false;
           try { attempt.close(); } catch (_) {}
           connectToTvHub();
         }
-      }, 1500);
+      }, 4500);
 
       attempt.on("open", () => {
         if (conn !== attempt) return;
+        connectingInProgress = false;
         if (attemptTimeout) clearTimeout(attemptTimeout);
         setConnectedUi(true);
         if (retryTimer) {
@@ -369,18 +371,20 @@
           const gameObj = GAMES.find(g => g.id === msg.gameId) || GAMES[0];
           const q = new URLSearchParams({
             room: targetRoom,
-            v: String(msg.v || sessionCycle),
             name: myName,
             color: selColor,
             avatar: selAvatar,
             leader: isLeader ? "1" : "0"
           });
-          window.location.href = `${gameObj.file}?${q.toString()}`;
+          setTimeout(() => {
+            window.location.href = `${gameObj.file}?${q.toString()}`;
+          }, 120);
         }
       });
 
       attempt.on("close", () => {
         if (conn === attempt) {
+          connectingInProgress = false;
           setConnectedUi(false);
           startRetryLoop();
         }
@@ -388,6 +392,7 @@
 
       attempt.on("error", () => {
         if (conn === attempt) {
+          connectingInProgress = false;
           setConnectedUi(false);
         }
       });
@@ -396,8 +401,8 @@
     function startRetryLoop() {
       if (retryTimer) return;
       retryTimer = setInterval(() => {
-        if (!connectedToTv) connectToTvHub();
-      }, 1600);
+        if (!connectedToTv && !connectingInProgress) connectToTvHub();
+      }, 1500);
     }
 
     peer.on("open", () => {
@@ -405,9 +410,16 @@
       startRetryLoop();
     });
 
-    peer.on("error", () => {
-      setConnectedUi(false);
-      startRetryLoop();
+    peer.on("error", (err) => {
+      connectingInProgress = false;
+      if (err.type === "peer-unavailable") {
+        // La TV aún no abre su sala; reintentar pronto sin esperar 4.5s
+        if (attemptTimeout) clearTimeout(attemptTimeout);
+        setTimeout(connectToTvHub, 700);
+      } else {
+        setConnectedUi(false);
+        startRetryLoop();
+      }
     });
 
     window.addEventListener("beforeunload", () => {
@@ -453,7 +465,6 @@
     const players = [];
     let selectedGameId = "car-party";
     let peer = null;
-    let activeCycle = sessionCycle;
 
     function renderTvGames() {
       const box = document.getElementById("tvGamesList");
@@ -498,11 +509,10 @@
     function launchSelectedGame() {
       if (players.length === 0) return;
       const gameObj = GAMES.find(g => g.id === selectedGameId) || GAMES[0];
-      const nextCycle = activeCycle + 1;
 
       players.forEach(p => {
         if (p.conn && p.conn.open) {
-          p.conn.send({ type: "LAUNCH_GAME", gameId: gameObj.id, v: nextCycle });
+          try { p.conn.send({ type: "LAUNCH_GAME", gameId: gameObj.id }); } catch (_) {}
         }
       });
 
@@ -512,8 +522,10 @@
 
       setTimeout(() => {
         if (peer) { try { peer.destroy(); } catch (_) {} }
-        window.location.href = `${gameObj.file}?room=${roomCode}&host=1&v=${nextCycle}`;
-      }, 280);
+        setTimeout(() => {
+          window.location.href = `${gameObj.file}?room=${roomCode}&host=1`;
+        }, 180);
+      }, 220);
     }
 
     renderTvGames();
@@ -525,9 +537,8 @@
       peer = new Peer(`VISIONHUB-${roomCode}`);
 
       peer.on("error", (err) => {
-        // Si el socket anterior aún no termina de cerrarse tras regresar de un juego, reintenta en 450ms
         if (err.type === "unavailable-id") {
-          setTimeout(initTvPeer, 450);
+          setTimeout(initTvPeer, 500);
         }
       });
 
