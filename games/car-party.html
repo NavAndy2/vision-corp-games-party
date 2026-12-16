@@ -1,1 +1,1109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VISION CORP — CAR-PARTY</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* ================= VISTA TV JUEGO ================= */
+    #tvScreen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #0b1120;
+    }
 
+    /* Overlay selección de pista antes de correr */
+    #trackOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(circle at top, rgba(30, 41, 59, 0.96) 0%, rgba(11, 17, 32, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 1060px;
+      width: 100%;
+      margin: 18px 0;
+    }
+
+    .track-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 14px 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .track-card.selected {
+      border-color: var(--gold);
+      background: rgba(255, 200, 59, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .racers-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .racer-chip {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      border: 2px solid transparent;
+    }
+
+    /* HUD en carrera */
+    #tvCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #splitHud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+
+    .split-line-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: rgba(15, 23, 42, 0.9);
+      display: none;
+    }
+
+    .split-line-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 3px;
+      background: rgba(15, 23, 42, 0.9);
+      display: none;
+    }
+
+    .viewport-tag {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(4px);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 4px solid #fff;
+    }
+
+    .tv-top-controls {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-hub-back {
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #countdownBanner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 5rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 6px 0 #9a3412, 0 12px 30px rgba(0, 0, 0, 0.7);
+      z-index: 35;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Podio final */
+    #podiumOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: rgba(11, 17, 32, 0.94);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .podium-list {
+      width: 100%;
+      max-width: 520px;
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .podium-row {
+      background: var(--panel);
+      padding: 14px 18px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+
+    /* ================= VISTA CELULAR MANDO POV ================= */
+    #padScreen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #090d16;
+      overflow: hidden;
+    }
+
+    #povCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pad-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      right: 14px;
+      z-index: 15;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .pad-pill {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    /* Selector de pista en celular del líder */
+    #padTrackPicker {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(15, 23, 42, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .pad-tracks-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 680px;
+      margin: 10px 0;
+    }
+
+    .pad-track-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 8px 4px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .pad-track-btn.selected {
+      border-color: var(--gold);
+      background: rgba(255, 200, 59, 0.22);
+    }
+
+    /* Controles táctiles estilo consola */
+    .pad-controls {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 18px 24px;
+      pointer-events: none;
+    }
+
+    .steer-group, .action-group {
+      display: flex;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .ctrl-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      font-size: 1.7rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .ctrl-btn:active, .ctrl-btn.pressed {
+      background: rgba(255, 200, 59, 0.45);
+      border-color: var(--gold);
+      transform: scale(0.95);
+    }
+
+    .btn-gas {
+      background: rgba(22, 163, 74, 0.65);
+      border-color: #4ade80;
+      width: 86px;
+      height: 86px;
+    }
+
+    .btn-brake {
+      background: rgba(220, 38, 38, 0.65);
+      border-color: #f87171;
+    }
+
+    .btn-item {
+      background: rgba(234, 179, 8, 0.75);
+      border-color: #fde047;
+      color: #111827;
+      font-size: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PANTALLA TV ================= -->
+  <div id="tvScreen">
+    <div class="tv-top-controls">
+      <button id="btnTvBackHub" class="btn-hub-back">⬅ VOLVER AL HUB</button>
+    </div>
+
+    <div id="countdownBanner">3</div>
+
+    <!-- Selección de circuito -->
+    <div id="trackOverlay">
+      <div class="brand-tag">VISION CORP // CAR-PARTY • SALA <span id="tvRoomLabel">---</span></div>
+      <h1 style="font-size:2.3rem; font-weight:900; margin-bottom:6px;">ELIGE EL CIRCUITO</h1>
+      <div class="racers-bar" id="tvRacersBar"></div>
+      <div class="track-grid" id="tvTrackGrid"></div>
+      <button id="btnStartRaceTv" class="btn-start" style="max-width:360px;">🏁 ARRANCAR CARRERA</button>
+    </div>
+
+    <!-- Canvas 3D Split Screen -->
+    <canvas id="tvCanvas"></canvas>
+    <div id="splitHud">
+      <div class="split-line-v" id="splitV"></div>
+      <div class="split-line-h" id="splitH"></div>
+      <div id="viewportTags"></div>
+    </div>
+
+    <!-- Podio Final -->
+    <div id="podiumOverlay">
+      <div class="brand-tag">CARRERA FINALIZADA</div>
+      <h1 style="font-size:2.5rem; font-weight:900; color:var(--gold);">🏆 PODIO FINAL</h1>
+      <div class="podium-list" id="podiumList"></div>
+      <div style="display:flex; gap:14px; max-width:520px; width:100%;">
+        <button id="btnReplayTv" class="btn-start">🔄 OTRA PISTA</button>
+        <button id="btnFinishHubTv" class="btn-start" style="background:linear-gradient(180deg,#3b82f6,#1d4ed8); box-shadow:0 6px 0 #1e3a8a;">🏠 VOLVER AL HUB</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PANTALLA CELULAR MANDO ================= -->
+  <div id="padScreen">
+    <div id="rotatePrompt">
+      <div class="phone-anim">📱</div>
+      <h2 style="color:var(--gold); margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
+      <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para conducir.</p>
+    </div>
+
+    <canvas id="povCanvas"></canvas>
+
+    <div class="pad-hud-top">
+      <div class="pad-pill" id="padPlayerBadge">🏎️ JUGADOR</div>
+      <div class="pad-pill" id="padRaceInfo">VUELTA 1/3 • POS 1°</div>
+      <button id="btnPadBackHub" class="btn-hub-back" style="pointer-events:auto; padding:5px 10px; font-size:0.78rem;">🏠 HUB</button>
+    </div>
+
+    <!-- Espera / Selección de pista en el teléfono -->
+    <div id="padTrackPicker">
+      <div id="padLeaderTrackBox" style="display:none; width:100%; max-width:680px;">
+        <div class="brand-tag">👑 ERES EL LÍDER — ELIGE PISTA</div>
+        <div class="pad-tracks-row" id="padTracksGrid"></div>
+        <button id="btnStartRacePad" class="btn-start" style="max-width:300px; padding:11px;">🏁 INICIAR CARRERA</button>
+      </div>
+      <div id="padGuestTrackWait" style="display:none;">
+        <div style="font-size:2.2rem; margin-bottom:6px;">🏎️</div>
+        <h3 style="color:var(--gold);">CALENTANDO MOTORES</h3>
+        <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 elija el circuito...</p>
+      </div>
+    </div>
+
+    <!-- Botones de conducción -->
+    <div class="pad-controls">
+      <div class="steer-group">
+        <button class="ctrl-btn" id="btnLeft">◀</button>
+        <button class="ctrl-btn" id="btnRight">▶</button>
+      </div>
+      <div class="action-group">
+        <button class="ctrl-btn btn-item" id="btnItem">🎁</button>
+        <button class="ctrl-btn btn-brake" id="btnBrake">🛑</button>
+        <button class="ctrl-btn btn-gas" id="btnGas">⚡</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const TRACKS = [
+    { id: 0, name: "ÓVALO NEÓN", icon: "🌃", sky: 0x0f172a, ground: 0x1e293b, road: 0x334155, border: 0x38bdf8, rx: 140, rz: 85, wave: 0 },
+    { id: 1, name: "COSTA SOL", icon: "🏖️", sky: 0x38bdf8, ground: 0xfde047, road: 0x475569, border: 0xf97316, rx: 155, rz: 95, wave: 18 },
+    { id: 2, name: "SELVA TURBO", icon: "🌴", sky: 0x064e3b, ground: 0x15803d, road: 0x3f3f46, border: 0xa3e635, rx: 145, rz: 105, wave: 26 },
+    { id: 3, name: "VOLCÁN ROJO", icon: "🌋", sky: 0x450a0a, ground: 0x7f1d1d, road: 0x27272a, border: 0xef4444, rx: 160, rz: 90, wave: 22 },
+    { id: 4, name: "GLACIAR CERO", icon: "❄️", sky: 0xbae6fd, ground: 0xf0f9ff, road: 0x64748b, border: 0x0284c7, rx: 150, rz: 100, wave: 15 },
+    { id: 5, name: "DESIERTO DUNA", icon: "🏜️", sky: 0xfdba74, ground: 0xd97706, road: 0x57534e, border: 0xfef08a, rx: 165, rz: 88, wave: 24 },
+    { id: 6, name: "ESTADIO PRO", icon: "🏟️", sky: 0x1e1b4b, ground: 0x166534, road: 0x1f2937, border: 0xfacc15, rx: 135, rz: 92, wave: 12 },
+    { id: 7, name: "GALAXIA X", icon: "🚀", sky: 0x09090b, ground: 0x311042, road: 0x18181b, border: 0xe879f9, rx: 170, rz: 105, wave: 30 }
+  ];
+
+  const TOTAL_LAPS = 3;
+  const params = new URLSearchParams(window.location.search);
+  const roomCode = params.get("room") || "DEMO";
+  const isHost = params.get("host") === "1";
+
+  // Helper para generar puntos de circuito cerrado suave
+  function getTrackPoint(track, t) {
+    const a = t * Math.PI * 2;
+    const x = Math.cos(a) * track.rx + Math.sin(a * 2) * track.wave;
+    const z = Math.sin(a) * track.rz + Math.cos(a * 3) * (track.wave * 0.7);
+    return new THREE.Vector3(x, 0, z);
+  }
+
+  function buildTrackScene(scene, track) {
+    while (scene.children.length > 0) scene.remove(scene.children[0]);
+    scene.background = new THREE.Color(track.sky);
+    scene.fog = new THREE.Fog(track.sky, 120, 380);
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.0);
+    scene.add(hemi);
+    const dir = new THREE.DirectionalLight(0xffffff, 0.85);
+    dir.position.set(80, 140, 60);
+    scene.add(dir);
+
+    // Suelo base
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(900, 900),
+      new THREE.MeshLambertMaterial({ color: track.ground })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.2;
+    scene.add(floor);
+
+    // Pista tubular plana mediante segmentos
+    const segments = 140;
+    const roadWidth = 18;
+    const roadMat = new THREE.MeshLambertMaterial({ color: track.road });
+    const curbMat = new THREE.MeshLambertMaterial({ color: track.border });
+
+    for (let i = 0; i < segments; i++) {
+      const t1 = i / segments;
+      const t2 = (i + 1) / segments;
+      const p1 = getTrackPoint(track, t1);
+      const p2 = getTrackPoint(track, t2);
+      const mid = p1.clone().add(p2).multiplyScalar(0.5);
+      const len = p1.distanceTo(p2) + 0.8;
+      const angle = Math.atan2(p2.x - p1.x, p2.z - p1.z);
+
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(roadWidth, 0.25, len), roadMat);
+      slab.position.copy(mid);
+      slab.rotation.y = angle;
+      scene.add(slab);
+
+      if (i % 2 === 0) {
+        const curb = new THREE.Mesh(new THREE.BoxGeometry(roadWidth + 2.4, 0.3, len * 0.8), curbMat);
+        curb.position.copy(mid);
+        curb.position.y = -0.05;
+        curb.rotation.y = angle;
+        scene.add(curb);
+      }
+    }
+
+    // Arco de meta
+    const startPt = getTrackPoint(track, 0);
+    const nextPt = getTrackPoint(track, 0.01);
+    const startAngle = Math.atan2(nextPt.x - startPt.x, nextPt.z - startPt.z);
+    const gate = new THREE.Group();
+    gate.position.copy(startPt);
+    gate.rotation.y = startAngle;
+
+    const pillarGeo = new THREE.BoxGeometry(1.4, 11, 1.4);
+    const pillarMat = new THREE.MeshLambertMaterial({ color: 0xfacc15 });
+    const leftP = new THREE.Mesh(pillarGeo, pillarMat);
+    leftP.position.set(-roadWidth / 2, 5.5, 0);
+    const rightP = new THREE.Mesh(pillarGeo, pillarMat);
+    rightP.position.set(roadWidth / 2, 5.5, 0);
+    const banner = new THREE.Mesh(
+      new THREE.BoxGeometry(roadWidth + 2, 2.2, 1.2),
+      new THREE.MeshLambertMaterial({ color: 0xef4444 })
+    );
+    banner.position.set(0, 10.5, 0);
+    gate.add(leftP, rightP, banner);
+    scene.add(gate);
+
+    // Cajas de ítems en pista
+    const itemBoxes = [];
+    [0.2, 0.45, 0.7, 0.9].forEach((tPos) => {
+      const pt = getTrackPoint(track, tPos);
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 2.4, 2.4),
+        new THREE.MeshLambertMaterial({ color: 0xfacc15 })
+      );
+      box.position.set(pt.x, 1.8, pt.z);
+      scene.add(box);
+      itemBoxes.push(box);
+    });
+    return itemBoxes;
+  }
+
+  function createKartMesh(colorHex) {
+    const group = new THREE.Group();
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(2.4, 1.0, 4.0),
+      new THREE.MeshLambertMaterial({ color: colorHex })
+    );
+    body.position.y = 0.8;
+
+    const cockpit = new THREE.Mesh(
+      new THREE.BoxGeometry(1.6, 0.9, 1.8),
+      new THREE.MeshLambertMaterial({ color: 0x1e293b })
+    );
+    cockpit.position.set(0, 1.5, -0.3);
+
+    const spoiler = new THREE.Mesh(
+      new THREE.BoxGeometry(2.5, 0.3, 0.7),
+      new THREE.MeshLambertMaterial({ color: 0xffffff })
+    );
+    spoiler.position.set(0, 1.7, -1.8);
+
+    group.add(body, cockpit, spoiler);
+
+    const wheelGeo = new THREE.CylinderGeometry(0.65, 0.65, 0.5, 12);
+    const wheelMat = new THREE.MeshLambertMaterial({ color: 0x09090b });
+    [[-1.3, 1.3], [1.3, 1.3], [-1.3, -1.3], [1.3, -1.3]].forEach(([wx, wz]) => {
+      const w = new THREE.Mesh(wheelGeo, wheelMat);
+      w.rotation.z = Math.PI / 2;
+      w.position.set(wx, 0.65, wz);
+      group.add(w);
+    });
+    return group;
+  }
+
+  // =========================================================================
+  // MODO CELULAR (MANDO + CÁMARA POV EN TIEMPO REAL)
+  // =========================================================================
+  if (!isHost) {
+    document.body.classList.add("is-controller");
+    document.getElementById("padScreen").style.display = "block";
+
+    const myName = params.get("name") || "JUGADOR";
+    const myColor = params.get("color") || "#ef4444";
+    const myAvatar = params.get("avatar") || "🏎️";
+    const isLeader = params.get("leader") === "1";
+
+    document.getElementById("padPlayerBadge").textContent = `${myAvatar} ${myName}`;
+    document.getElementById("padPlayerBadge").style.borderLeft = `4px solid ${myColor}`;
+
+    let selectedTrack = 0;
+
+    function goBackToHubMobile() {
+      const q = new URLSearchParams({
+        room: roomCode,
+        name: myName,
+        color: myColor,
+        avatar: myAvatar,
+        autojoin: "1"
+      });
+      window.location.href = `../index.html?${q.toString()}`;
+    }
+    document.getElementById("btnPadBackHub").onclick = goBackToHubMobile;
+
+    if (isLeader) {
+      document.getElementById("padLeaderTrackBox").style.display = "block";
+      const grid = document.getElementById("padTracksGrid");
+      TRACKS.forEach((tr) => {
+        const btn = document.createElement("button");
+        btn.className = "pad-track-btn" + (tr.id === 0 ? " selected" : "");
+        btn.innerHTML = `<div style="font-size:1.3rem;">${tr.icon}</div>${tr.name}`;
+        btn.onclick = () => {
+          selectedTrack = tr.id;
+          document.querySelectorAll(".pad-track-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          if (conn && conn.open) conn.send({ type: "SELECT_TRACK", trackId: tr.id });
+        };
+        grid.appendChild(btn);
+      });
+    } else {
+      document.getElementById("padGuestTrackWait").style.display = "block";
+    }
+
+    // Escena 3D POV ligera en el celular
+    const povCanvas = document.getElementById("povCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas: povCanvas, antialias: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 450);
+    buildTrackScene(scene, TRACKS[0]);
+
+    const rivalMeshes = {};
+    let myPose = { x: 0, z: 0, angle: 0 };
+
+    window.addEventListener("resize", () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    });
+
+    function renderPov() {
+      requestAnimationFrame(renderPov);
+      camera.position.set(myPose.x, 2.5, myPose.z);
+      camera.rotation.y = myPose.angle + Math.PI;
+      renderer.render(scene, camera);
+    }
+    renderPov();
+
+    // Conexión PeerJS con la TV del minijuego
+    const peer = new Peer();
+    let conn = null;
+    const inputState = { left: false, right: false, gas: false, brake: false };
+
+    peer.on("open", () => {
+      conn = peer.connect("CARPARTY-" + roomCode);
+      conn.on("open", () => {
+        conn.send({ type: "REGISTER_RACER", name: myName, color: myColor, avatar: myAvatar });
+      });
+
+      conn.on("data", (msg) => {
+        if (msg.type === "RACE_STARTED") {
+          buildTrackScene(scene, TRACKS[msg.trackId] || TRACKS[0]);
+          document.getElementById("padTrackPicker").style.display = "none";
+        }
+        if (msg.type === "BACK_TO_TRACKS") {
+          document.getElementById("padTrackPicker").style.display = "flex";
+        }
+        if (msg.type === "RETURN_HUB") {
+          goBackToHubMobile();
+        }
+        if (msg.type === "STATE_SYNC") {
+          const me = msg.racers.find(r => r.name === myName);
+          if (me) {
+            myPose = { x: me.x, z: me.z, angle: me.angle };
+            document.getElementById("padRaceInfo").textContent =
+              `VUELTA ${Math.min(me.lap, TOTAL_LAPS)}/${TOTAL_LAPS} • POS ${me.rank}° ${me.item ? "🎁" : ""}`;
+            document.getElementById("btnItem").textContent = me.item || "🎁";
+          }
+          msg.racers.forEach(r => {
+            if (r.name === myName) return;
+            if (!rivalMeshes[r.name]) {
+              rivalMeshes[r.name] = createKartMesh(r.color);
+              scene.add(rivalMeshes[r.name]);
+            }
+            rivalMeshes[r.name].position.set(r.x, 0, r.z);
+            rivalMeshes[r.name].rotation.y = r.angle;
+          });
+        }
+      });
+    });
+
+    document.getElementById("btnStartRacePad").onclick = () => {
+      if (conn && conn.open && isLeader) {
+        conn.send({ type: "START_RACE", trackId: selectedTrack });
+      }
+    };
+
+    function bindHoldButton(id, key) {
+      const el = document.getElementById(id);
+      const setVal = (v) => {
+        inputState[key] = v;
+        el.classList.toggle("pressed", v);
+        if (conn && conn.open) conn.send({ type: "INPUT", input: inputState });
+      };
+      el.addEventListener("touchstart", (e) => { e.preventDefault(); setVal(true); });
+      el.addEventListener("touchend", (e) => { e.preventDefault(); setVal(false); });
+      el.addEventListener("mousedown", () => setVal(true));
+      el.addEventListener("mouseup", () => setVal(false));
+      el.addEventListener("mouseleave", () => setVal(false));
+    }
+
+    bindHoldButton("btnLeft", "left");
+    bindHoldButton("btnRight", "right");
+    bindHoldButton("btnGas", "gas");
+    bindHoldButton("btnBrake", "brake");
+
+    document.getElementById("btnItem").addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      if (conn && conn.open) conn.send({ type: "USE_ITEM" });
+    });
+    document.getElementById("btnItem").addEventListener("click", () => {
+      if (conn && conn.open) conn.send({ type: "USE_ITEM" });
+    });
+  }
+
+  // =========================================================================
+  // MODO TV (PANTALLA DIVIDIDA 1-4 JUGADORES + FÍSICA)
+  // =========================================================================
+  else {
+    document.getElementById("tvScreen").style.display = "block";
+    document.getElementById("tvRoomLabel").textContent = roomCode;
+
+    // Recuperar jugadores desde el Hub Principal
+    let savedPlayers = [];
+    try {
+      savedPlayers = JSON.parse(sessionStorage.getItem("VISION_PLAYERS") || "[]");
+    } catch (_) {}
+
+    if (savedPlayers.length === 0) {
+      savedPlayers = [{ name: "JUGADOR 1", color: "#ef4444", avatar: "🦊" }];
+    }
+
+    const racers = savedPlayers.slice(0, 4).map((p, idx) => ({
+      idx,
+      name: p.name,
+      color: p.color,
+      avatar: p.avatar,
+      conn: null,
+      input: { left: false, right: false, gas: false, brake: false },
+      x: 0,
+      z: 0,
+      angle: 0,
+      speed: 0,
+      lap: 1,
+      progress: 0,
+      lastT: 0,
+      finished: false,
+      finishTime: 0,
+      item: null,
+      boostTimer: 0,
+      spinTimer: 0,
+      mesh: null,
+      cam: new THREE.PerspectiveCamera(65, 1, 0.1, 500)
+    }));
+
+    let selectedTrackId = 0;
+    let raceRunning = false;
+    let raceStartTime = 0;
+    let itemBoxes = [];
+
+    function renderRacersBar() {
+      const bar = document.getElementById("tvRacersBar");
+      bar.innerHTML = "";
+      racers.forEach((r) => {
+        const chip = document.createElement("div");
+        chip.className = "racer-chip";
+        chip.style.borderColor = r.color;
+        chip.textContent = `${r.avatar} ${r.name}`;
+        bar.appendChild(chip);
+      });
+    }
+
+    function renderTrackGrid() {
+      const grid = document.getElementById("tvTrackGrid");
+      grid.innerHTML = "";
+      TRACKS.forEach((tr) => {
+        const card = document.createElement("div");
+        card.className = "track-card" + (tr.id === selectedTrackId ? " selected" : "");
+        card.innerHTML = `
+          <div style="font-size:2rem;">${tr.icon}</div>
+          <div style="font-weight:900; margin-top:6px;">${tr.name}</div>
+        `;
+        card.onclick = () => {
+          selectedTrackId = tr.id;
+          renderTrackGrid();
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    renderRacersBar();
+    renderTrackGrid();
+
+    const tvCanvas = document.getElementById("tvCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas: tvCanvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setScissorTest(true);
+    const scene = new THREE.Scene();
+
+    window.addEventListener("resize", () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function setupSplitHud() {
+      const hud = document.getElementById("splitHud");
+      const tags = document.getElementById("viewportTags");
+      hud.style.display = "block";
+      tags.innerHTML = "";
+      document.getElementById("splitV").style.display = racers.length >= 2 ? "block" : "none";
+      document.getElementById("splitH").style.display = racers.length >= 3 ? "block" : "none";
+
+      racers.forEach((r, i) => {
+        const tag = document.createElement("div");
+        tag.className = "viewport-tag";
+        tag.id = `vtag-${i}`;
+        tag.style.borderLeftColor = r.color;
+        if (racers.length === 1) {
+          tag.style.top = "14px"; tag.style.left = "14px";
+        } else if (racers.length === 2) {
+          tag.style.top = "14px"; tag.style.left = i === 0 ? "14px" : "calc(50% + 14px)";
+        } else {
+          tag.style.top = i < 2 ? "14px" : "calc(50% + 14px)";
+          tag.style.left = i % 2 === 0 ? "14px" : "calc(50% + 14px)";
+        }
+        tags.appendChild(tag);
+      });
+    }
+
+    function startRace(trackId) {
+      selectedTrackId = trackId;
+      const track = TRACKS[selectedTrackId] || TRACKS[0];
+      itemBoxes = buildTrackScene(scene, track);
+
+      const startPt = getTrackPoint(track, 0);
+      const nextPt = getTrackPoint(track, 0.01);
+      const startAngle = Math.atan2(nextPt.x - startPt.x, nextPt.z - startPt.z);
+
+      racers.forEach((r, idx) => {
+        r.mesh = createKartMesh(r.color);
+        const laneOffset = (idx - (racers.length - 1) / 2) * 3.8;
+        r.x = startPt.x + Math.cos(startAngle) * laneOffset;
+        r.z = startPt.z - Math.sin(startAngle) * laneOffset;
+        r.angle = startAngle;
+        r.speed = 0;
+        r.lap = 1;
+        r.progress = 0;
+        r.lastT = 0;
+        r.finished = false;
+        r.item = null;
+        r.boostTimer = 0;
+        r.spinTimer = 0;
+        r.mesh.position.set(r.x, 0, r.z);
+        r.mesh.rotation.y = r.angle;
+        scene.add(r.mesh);
+
+        if (r.conn && r.conn.open) {
+          r.conn.send({ type: "RACE_STARTED", trackId: selectedTrackId });
+        }
+      });
+
+      document.getElementById("trackOverlay").style.display = "none";
+      document.getElementById("podiumOverlay").style.display = "none";
+      setupSplitHud();
+
+      // Cuenta regresiva 3-2-1-YA
+      const banner = document.getElementById("countdownBanner");
+      banner.style.display = "block";
+      let count = 3;
+      banner.textContent = count;
+      raceRunning = false;
+
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          banner.textContent = count;
+        } else if (count === 0) {
+          banner.textContent = "¡YA!";
+          raceRunning = true;
+          raceStartTime = performance.now();
+        } else {
+          banner.style.display = "none";
+          clearInterval(timer);
+        }
+      }, 750);
+    }
+
+    function returnAllToHub() {
+      racers.forEach((r) => {
+        if (r.conn && r.conn.open) r.conn.send({ type: "RETURN_HUB" });
+      });
+      setTimeout(() => {
+        window.location.href = `../index.html?room=${roomCode}&host=1`;
+      }, 200);
+    }
+
+    document.getElementById("btnStartRaceTv").onclick = () => startRace(selectedTrackId);
+    document.getElementById("btnTvBackHub").onclick = returnAllToHub;
+    document.getElementById("btnFinishHubTv").onclick = returnAllToHub;
+    document.getElementById("btnReplayTv").onclick = () => {
+      raceRunning = false;
+      document.getElementById("podiumOverlay").style.display = "none";
+      document.getElementById("splitHud").style.display = "none";
+      document.getElementById("trackOverlay").style.display = "flex";
+      racers.forEach((r) => {
+        if (r.conn && r.conn.open) r.conn.send({ type: "BACK_TO_TRACKS" });
+      });
+    };
+
+    // Conexión PeerJS con los mandos de celular
+    const peer = new Peer("CARPARTY-" + roomCode);
+    peer.on("connection", (conn) => {
+      conn.on("data", (msg) => {
+        if (msg.type === "REGISTER_RACER") {
+          const r = racers.find((item) => item.name === msg.name) || racers.find((item) => !item.conn);
+          if (r) {
+            r.conn = conn;
+            if (raceRunning) conn.send({ type: "RACE_STARTED", trackId: selectedTrackId });
+          }
+        }
+        if (msg.type === "SELECT_TRACK" && !raceRunning) {
+          selectedTrackId = msg.trackId;
+          renderTrackGrid();
+        }
+        if (msg.type === "START_RACE" && !raceRunning) {
+          startRace(msg.trackId ?? selectedTrackId);
+        }
+        if (msg.type === "INPUT") {
+          const r = racers.find((item) => item.conn === conn);
+          if (r) r.input = msg.input;
+        }
+        if (msg.type === "USE_ITEM") {
+          const r = racers.find((item) => item.conn === conn);
+          if (r && r.item && raceRunning) {
+            if (r.item === "🚀") {
+              r.boostTimer = 2.2;
+            } else if (r.item === "⚡") {
+              racers.forEach((other) => {
+                if (other !== r) other.spinTimer = 1.4;
+              });
+            }
+            r.item = null;
+          }
+        }
+      });
+    });
+
+    // Bucle principal de física y render dividido
+    let lastFrame = performance.now();
+    let syncAccum = 0;
+
+    function estimateTrackT(track, x, z) {
+      let bestT = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < 60; i++) {
+        const t = i / 60;
+        const pt = getTrackPoint(track, t);
+        const d = (pt.x - x) ** 2 + (pt.z - z) ** 2;
+        if (d < bestDist) {
+          bestDist = d;
+          bestT = t;
+        }
+      }
+      return { t: bestT, distSq: bestDist };
+    }
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min((now - lastFrame) / 1000, 0.05);
+      lastFrame = now;
+
+      itemBoxes.forEach((b) => { b.rotation.y += dt * 2.2; });
+
+      const track = TRACKS[selectedTrackId] || TRACKS[0];
+
+      if (raceRunning) {
+        racers.forEach((r) => {
+          if (r.finished) {
+            r.speed *= 0.96;
+          } else if (r.spinTimer > 0) {
+            r.spinTimer -= dt;
+            r.angle += dt * 10;
+            r.speed *= 0.92;
+          } else {
+            const maxSpd = r.boostTimer > 0 ? 78 : 54;
+            if (r.boostTimer > 0) r.boostTimer -= dt;
+
+            if (r.input.gas) r.speed += 38 * dt;
+            else if (r.input.brake) r.speed -= 45 * dt;
+            else r.speed *= 0.97;
+
+            r.speed = Math.max(-18, Math.min(maxSpd, r.speed));
+
+            const turnDir = (r.input.left ? 1 : 0) - (r.input.right ? 1 : 0);
+            if (Math.abs(r.speed) > 1) {
+              r.angle += turnDir * 2.35 * dt * Math.sign(r.speed);
+            }
+          }
+
+          r.x += Math.sin(r.angle) * r.speed * dt;
+          r.z += Math.cos(r.angle) * r.speed * dt;
+
+          // Fricción si sale fuera del asfalto
+          const est = estimateTrackT(track, r.x, r.z);
+          if (est.distSq > 130) {
+            r.speed *= 0.94;
+          }
+
+          // Cajas de poder
+          itemBoxes.forEach((box) => {
+            if (box.visible && box.position.distanceTo(new THREE.Vector3(r.x, 1.8, r.z)) < 3.5) {
+              if (!r.item) r.item = Math.random() < 0.6 ? "🚀" : "⚡";
+              box.visible = false;
+              setTimeout(() => { box.visible = true; }, 4500);
+            }
+          });
+
+          // Conteo de vueltas
+          if (r.lastT > 0.8 && est.t < 0.2) {
+            r.lap++;
+            if (r.lap > TOTAL_LAPS && !r.finished) {
+              r.finished = true;
+              r.finishTime = ((now - raceStartTime) / 1000).toFixed(2);
+            }
+          } else if (r.lastT < 0.2 && est.t > 0.8) {
+            r.lap = Math.max(1, r.lap - 1);
+          }
+          r.lastT = est.t;
+          r.progress = r.lap + est.t;
+
+          if (r.mesh) {
+            r.mesh.position.set(r.x, 0, r.z);
+            r.mesh.rotation.y = r.angle;
+          }
+        });
+
+        // Calcular posiciones
+        const sorted = [...racers].sort((a, b) => b.progress - a.progress);
+        sorted.forEach((r, idx) => { r.rank = idx + 1; });
+
+        // Verificar si todos terminaron
+        if (racers.every((r) => r.finished)) {
+          raceRunning = false;
+          const list = document.getElementById("podiumList");
+          list.innerHTML = "";
+          sorted.forEach((r, idx) => {
+            const row = document.createElement("div");
+            row.className = "podium-row";
+            row.style.borderLeft = `6px solid ${r.color}`;
+            row.innerHTML = `<span>#${idx + 1} ${r.avatar} ${r.name}</span><span>${r.finishTime}s</span>`;
+            list.appendChild(row);
+          });
+          document.getElementById("podiumOverlay").style.display = "flex";
+        }
+      }
+
+      // Renderizado en pantalla dividida
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const n = racers.length;
+
+      racers.forEach((r, i) => {
+        let vx = 0, vy = 0, vw = W, vh = H;
+        if (n === 2) {
+          vw = W / 2;
+          vx = i === 0 ? 0 : W / 2;
+        } else if (n >= 3) {
+          vw = W / 2;
+          vh = H / 2;
+          vx = i % 2 === 0 ? 0 : W / 2;
+          vy = i < 2 ? H / 2 : 0;
+        }
+
+        r.cam.aspect = vw / vh;
+        r.cam.updateProjectionMatrix();
+        const camDist = 9.5;
+        r.cam.position.set(
+          r.x - Math.sin(r.angle) * camDist,
+          5.2,
+          r.z - Math.cos(r.angle) * camDist
+        );
+        r.cam.lookAt(r.x + Math.sin(r.angle) * 8, 1.4, r.z + Math.cos(r.angle) * 8);
+
+        renderer.setViewport(vx, vy, vw, vh);
+        renderer.setScissor(vx, vy, vw, vh);
+        renderer.render(scene, r.cam);
+
+        const tag = document.getElementById(`vtag-${i}`);
+        if (tag) {
+          tag.textContent = `${r.avatar} ${r.name} • ${r.rank || i + 1}° • V${Math.min(r.lap, TOTAL_LAPS)}/${TOTAL_LAPS} ${r.item || ""}`;
+        }
+      });
+
+      // Enviar estado a los celulares ~20 veces/seg
+      syncAccum += dt;
+      if (syncAccum >= 0.05) {
+        syncAccum = 0;
+        const payload = {
+          type: "STATE_SYNC",
+          racers: racers.map((r) => ({
+            name: r.name,
+            color: r.color,
+            x: r.x,
+            z: r.z,
+            angle: r.angle,
+            lap: r.lap,
+            rank: r.rank || 1,
+            item: r.item
+          }))
+        };
+        racers.forEach((r) => {
+          if (r.conn && r.conn.open) r.conn.send(payload);
+        });
+      }
+    }
+
+    requestAnimationFrame(loop);
+  }
+</script>
+</body>
+</html>
