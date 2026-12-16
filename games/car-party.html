@@ -107,7 +107,7 @@
 
     .viewport-tag {
       position: absolute;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(4px);
       padding: 6px 12px;
       border-radius: 12px;
@@ -117,15 +117,15 @@
       align-items: center;
       gap: 8px;
       border-left: 4px solid #fff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
 
     .minimap-box {
       position: absolute;
       width: 118px;
       height: 118px;
-      background: rgba(15, 23, 42, 0.8);
-      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: rgba(15, 23, 42, 0.82);
+      border: 2px solid rgba(255, 255, 255, 0.32);
       border-radius: 16px;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
     }
@@ -477,47 +477,46 @@
   </div>
 
 <script>
-  // 8 circuitos largos con geometría distinta y temática anime única
   const TRACKS = [
     {
       id: 0, name: "VALLE NEÓN", icon: "🌃", shape: "city_loop",
-      sky: 0x1e3a8a, ground: 0x1e293b, road: 0x334155, border: 0x38bdf8,
-      scale: 520, tunnels: [0.32, 0.78], theme: "city"
+      sky: 0x1d4ed8, sun: 0xfef08a, ground: 0x1e293b, road: 0x334155, border: 0x38bdf8,
+      scale: 540, tunnels: [0.32, 0.78], theme: "city"
     },
     {
       id: 1, name: "COSTA SOL", icon: "🏖️", shape: "bay_curves",
-      sky: 0x38bdf8, ground: 0xfef08a, road: 0x475569, border: 0xf97316,
-      scale: 550, tunnels: [0.46], theme: "beach"
+      sky: 0x38bdf8, sun: 0xfde047, ground: 0xfef08a, road: 0x475569, border: 0xf97316,
+      scale: 570, tunnels: [0.46], theme: "beach"
     },
     {
       id: 2, name: "SELVA TURBO", icon: "🌴", shape: "jungle_serpent",
-      sky: 0x34d399, ground: 0x15803d, road: 0x3f3f46, border: 0xfacc15,
-      scale: 560, tunnels: [0.24, 0.68], theme: "jungle"
+      sky: 0x34d399, sun: 0xfef9c3, ground: 0x15803d, road: 0x3f3f46, border: 0xfacc15,
+      scale: 580, tunnels: [0.24, 0.68], theme: "jungle"
     },
     {
       id: 3, name: "VOLCÁN ROJO", icon: "🌋", shape: "volcano_claw",
-      sky: 0x991b1b, ground: 0x292524, road: 0x1c1917, border: 0xf97316,
-      scale: 580, tunnels: [0.38, 0.82], theme: "volcano"
+      sky: 0x991b1b, sun: 0xf97316, ground: 0x292524, road: 0x1c1917, border: 0xf97316,
+      scale: 600, tunnels: [0.38, 0.82], theme: "volcano"
     },
     {
       id: 4, name: "ALPES CERO", icon: "❄️", shape: "alpine_slalom",
-      sky: 0x7dd3fc, ground: 0xf8fafc, road: 0x64748b, border: 0x0284c7,
-      scale: 540, tunnels: [0.15, 0.58], theme: "snow"
+      sky: 0x7dd3fc, sun: 0xffffff, ground: 0xf8fafc, road: 0x64748b, border: 0x0284c7,
+      scale: 560, tunnels: [0.15, 0.58], theme: "snow"
     },
     {
       id: 5, name: "CAÑÓN DUNA", icon: "🏜️", shape: "canyon_hairpins",
-      sky: 0xfdba74, ground: 0xd97706, road: 0x57534e, border: 0xfef08a,
-      scale: 590, tunnels: [0.35, 0.72], theme: "desert"
+      sky: 0xfdba74, sun: 0xfef08a, ground: 0xd97706, road: 0x57534e, border: 0xfef08a,
+      scale: 610, tunnels: [0.35, 0.72], theme: "desert"
     },
     {
       id: 6, name: "BOSQUE COPA", icon: "🌳", shape: "forest_clover",
-      sky: 0x60a5fa, ground: 0x22c55e, road: 0x374151, border: 0xf43f5e,
-      scale: 550, tunnels: [0.42, 0.88], theme: "forest"
+      sky: 0x60a5fa, sun: 0xfef08a, ground: 0x22c55e, road: 0x374151, border: 0xf43f5e,
+      scale: 570, tunnels: [0.42, 0.88], theme: "forest"
     },
     {
       id: 7, name: "GALAXIA X", icon: "🚀", shape: "galaxy_star",
-      sky: 0x09090b, ground: 0x2e1065, road: 0x18181b, border: 0xe879f9,
-      scale: 610, tunnels: [0.20, 0.52, 0.85], theme: "space"
+      sky: 0x09090b, sun: 0xe879f9, ground: 0x2e1065, road: 0x18181b, border: 0xe879f9,
+      scale: 630, tunnels: [0.20, 0.52, 0.85], theme: "space"
     }
   ];
 
@@ -534,7 +533,29 @@
   const roomCode = (params.get("room") || "DEMO").toUpperCase();
   const isHost = params.get("host") === "1";
 
-  // Trazados largos y geométricamente distintos para cada mapa (sin saltos bruscos)
+  // Textura Cel-Shading de 3 bandas duras para estética Anime auténtica
+  const ANIME_GRADIENT = (() => {
+    const data = new Uint8Array([85, 175, 255]);
+    const tex = new THREE.DataTexture(data, 3, 1, THREE.LuminanceFormat);
+    tex.minFilter = THREE.NearestFilter;
+    tex.magFilter = THREE.NearestFilter;
+    tex.needsUpdate = true;
+    return tex;
+  })();
+
+  function animeMat(colorHex) {
+    return new THREE.MeshToonMaterial({ color: colorHex, gradientMap: ANIME_GRADIENT });
+  }
+
+  function addAnimeOutline(mesh, geo, scale = 1.05) {
+    const out = new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.BackSide })
+    );
+    out.scale.set(scale, scale, scale);
+    mesh.add(out);
+  }
+
   function getTrackPoint(track, t) {
     const a = t * Math.PI * 2;
     const S = track.scale;
@@ -579,200 +600,278 @@
     return new THREE.Vector3(x, 0, z);
   }
 
-  // Helper estilo anime: agrega trazo negro sutil a las mallas clave
-  function addAnimeOutline(mesh, geo, scale = 1.04) {
-    const out = new THREE.Mesh(
-      geo,
-      new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.BackSide })
-    );
-    out.scale.set(scale, scale, scale);
-    mesh.add(out);
-  }
+  // ================= ENTIDADES AMBIENTALES ANIME POR MAPA =================
 
-  // ================= DECORACIÓN ANIME ESPECÍFICA POR MAPA =================
-
-  // 1. Palmera tropical (Selva / Costa)
   function createPalmTree() {
     const g = new THREE.Group();
-    const trunkMat = new THREE.MeshToonMaterial({ color: 0x92400e });
-    for (let i = 0; i < 5; i++) {
-      const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.45 - i * 0.04, 0.58 - i * 0.04, 2.2, 8), trunkMat);
-      seg.position.set(Math.sin(i * 0.28) * 0.7, 1.1 + i * 2.0, 0);
-      seg.rotation.z = -0.14;
+    const trunkMat = animeMat(0x92400e);
+    for (let i = 0; i < 6; i++) {
+      const geo = new THREE.CylinderGeometry(0.45 - i * 0.03, 0.62 - i * 0.03, 2.3, 8);
+      const seg = new THREE.Mesh(geo, trunkMat);
+      seg.position.set(Math.sin(i * 0.28) * 0.85, 1.15 + i * 2.1, 0);
+      seg.rotation.z = -0.15;
+      addAnimeOutline(seg, geo, 1.06);
       g.add(seg);
     }
-    const topX = Math.sin(4 * 0.28) * 0.7;
-    const topY = 10.2;
-    const leafMat = new THREE.MeshToonMaterial({ color: 0x16a34a });
-    for (let f = 0; f < 6; f++) {
-      const leaf = new THREE.Mesh(new THREE.ConeGeometry(1.4, 5.2, 5), leafMat);
+    const topX = Math.sin(5 * 0.28) * 0.85;
+    const topY = 12.2;
+    const leafMat = animeMat(0x16a34a);
+    const leafGeo = new THREE.ConeGeometry(1.6, 5.8, 5);
+    for (let f = 0; f < 7; f++) {
+      const leaf = new THREE.Mesh(leafGeo, leafMat);
       leaf.position.set(topX, topY, 0);
-      leaf.rotation.z = Math.PI / 2.3;
-      leaf.rotation.y = (f / 6) * Math.PI * 2;
-      leaf.translateY(2.2);
+      leaf.rotation.z = Math.PI / 2.25;
+      leaf.rotation.y = (f / 7) * Math.PI * 2;
+      leaf.translateY(2.4);
+      addAnimeOutline(leaf, leafGeo, 1.05);
       g.add(leaf);
     }
-    // Cocos
-    const cocoMat = new THREE.MeshToonMaterial({ color: 0x451a03 });
+    const cocoMat = animeMat(0x451a03);
     [0, 2.1, 4.2].forEach((ang) => {
-      const c = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), cocoMat);
-      c.position.set(topX + Math.cos(ang) * 0.7, topY - 0.5, Math.sin(ang) * 0.7);
+      const c = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 8), cocoMat);
+      c.position.set(topX + Math.cos(ang) * 0.75, topY - 0.55, Math.sin(ang) * 0.75);
       g.add(c);
     });
     return g;
   }
 
-  // 2. Árbol de Jungla gigante con copa escalonada (Selva)
   function createJungleTree() {
     const g = new THREE.Group();
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.1, 1.7, 9.5, 9),
-      new THREE.MeshToonMaterial({ color: 0x5c2d16 })
-    );
-    trunk.position.y = 4.75;
+    const trunkGeo = new THREE.CylinderGeometry(1.2, 1.9, 11.5, 9);
+    const trunk = new THREE.Mesh(trunkGeo, animeMat(0x5c2d16));
+    trunk.position.y = 5.75;
+    addAnimeOutline(trunk, trunkGeo, 1.04);
     g.add(trunk);
 
-    const canopy1 = new THREE.Mesh(
-      new THREE.CylinderGeometry(5.8, 4.5, 2.4, 10),
-      new THREE.MeshToonMaterial({ color: 0x15803d })
-    );
-    canopy1.position.y = 9.5;
-    const canopy2 = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(4.2, 1),
-      new THREE.MeshToonMaterial({ color: 0x22c55e })
-    );
-    canopy2.position.set(0, 12.2, 0);
-    g.add(canopy1, canopy2);
+    const c1Geo = new THREE.CylinderGeometry(6.8, 5.2, 2.6, 10);
+    const c1 = new THREE.Mesh(c1Geo, animeMat(0x15803d));
+    c1.position.y = 11.2;
+    addAnimeOutline(c1, c1Geo, 1.04);
+
+    const c2Geo = new THREE.DodecahedronGeometry(4.8, 1);
+    const c2 = new THREE.Mesh(c2Geo, animeMat(0x22c55e));
+    c2.position.y = 14.2;
+    addAnimeOutline(c2, c2Geo, 1.04);
+
+    // Lianas colgantes
+    const vineMat = animeMat(0x4ade80);
+    [[-3.5, 0], [3.5, 0], [0, 3.5], [0, -3.5]].forEach(([vx, vz]) => {
+      const vine = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 5.5, 6), vineMat);
+      vine.position.set(vx, 7.6, vz);
+      g.add(vine);
+    });
+
+    g.add(c1, c2);
     return g;
   }
 
-  // 3. Árbol súper frondoso estilo anime (Bosque Copa)
+  function createJungleTotem() {
+    const g = new THREE.Group();
+    const stoneGeo = new THREE.BoxGeometry(3.4, 9.5, 3.4);
+    const stone = new THREE.Mesh(stoneGeo, animeMat(0x64748b));
+    stone.position.y = 4.75;
+    addAnimeOutline(stone, stoneGeo, 1.05);
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.3), eyeMat);
+    e1.position.set(-0.7, 6.8, 1.75);
+    const e2 = e1.clone();
+    e2.position.x = 0.7;
+    g.add(stone, e1, e2);
+    return g;
+  }
+
   function createLushForestTree() {
     const g = new THREE.Group();
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.85, 1.3, 6.2, 8),
-      new THREE.MeshToonMaterial({ color: 0x78350f })
-    );
-    trunk.position.y = 3.1;
+    const trunkGeo = new THREE.CylinderGeometry(0.95, 1.45, 6.8, 8);
+    const trunk = new THREE.Mesh(trunkGeo, animeMat(0x78350f));
+    trunk.position.y = 3.4;
+    addAnimeOutline(trunk, trunkGeo, 1.05);
     g.add(trunk);
 
     const greens = [0x16a34a, 0x22c55e, 0x4ade80];
     [
-      [0, 7.2, 0, 4.2, 0],
-      [-2.4, 6.5, 1.4, 3.1, 1],
-      [2.5, 6.8, -1.2, 3.2, 1],
-      [0.4, 9.6, 0.3, 3.3, 2],
-      [-1.5, 8.6, -1.5, 2.7, 0]
+      [0, 7.8, 0, 4.6, 0],
+      [-2.7, 6.9, 1.6, 3.5, 1],
+      [2.8, 7.2, -1.4, 3.6, 1],
+      [0.4, 10.4, 0.3, 3.7, 2],
+      [-1.7, 9.2, -1.7, 3.1, 0],
+      [1.8, 9.0, 1.7, 3.0, 2]
     ].forEach(([cx, cy, cz, r, ci]) => {
       const geo = new THREE.DodecahedronGeometry(r, 1);
-      const puff = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ color: greens[ci] }));
+      const puff = new THREE.Mesh(geo, animeMat(greens[ci]));
       puff.position.set(cx, cy, cz);
-      addAnimeOutline(puff, geo, 1.03);
+      addAnimeOutline(puff, geo, 1.04);
       g.add(puff);
     });
     return g;
   }
 
-  // 4. Árbol calcinado y rocas volcánicas (Volcán Rojo)
+  function createAnimeMushroom() {
+    const g = new THREE.Group();
+    const stemGeo = new THREE.CylinderGeometry(0.7, 1.0, 2.8, 10);
+    const stem = new THREE.Mesh(stemGeo, animeMat(0xfef3c7));
+    stem.position.y = 1.4;
+    addAnimeOutline(stem, stemGeo, 1.05);
+
+    const capGeo = new THREE.SphereGeometry(2.4, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+    const cap = new THREE.Mesh(capGeo, animeMat(0xef4444));
+    cap.position.y = 2.6;
+    addAnimeOutline(cap, capGeo, 1.05);
+
+    const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    [[0, 4.5, 0], [1.3, 3.5, 1.0], [-1.3, 3.5, -1.0], [1.1, 3.5, -1.2]].forEach(([dx, dy, dz]) => {
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), dotMat);
+      dot.position.set(dx, dy, dz);
+      g.add(dot);
+    });
+    g.add(stem, cap);
+    return g;
+  }
+
   function createCharredTree() {
     const g = new THREE.Group();
-    const charMat = new THREE.MeshToonMaterial({ color: 0x1c1917 });
+    const charMat = animeMat(0x1c1917);
     const emberMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
 
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.15, 7.5, 7), charMat);
-    trunk.position.y = 3.75;
+    const trunkGeo = new THREE.CylinderGeometry(0.6, 1.25, 8.2, 7);
+    const trunk = new THREE.Mesh(trunkGeo, charMat);
+    trunk.position.y = 4.1;
     trunk.rotation.z = 0.08;
+    addAnimeOutline(trunk, trunkGeo, 1.06);
     g.add(trunk);
 
-    // Ramas quemadas sin hojas
     [
-      [-1.6, 5.6, 0.4, 0.75, 0.3],
-      [1.7, 6.3, -0.3, -0.85, -0.2],
-      [-0.8, 7.4, -0.8, 0.45, -0.5]
+      [-1.8, 6.2, 0.4, 0.78, 0.3],
+      [1.9, 6.9, -0.3, -0.88, -0.2],
+      [-0.9, 8.1, -0.8, 0.48, -0.5]
     ].forEach(([bx, by, bz, rz, rx]) => {
-      const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.42, 3.6, 6), charMat);
+      const bGeo = new THREE.CylinderGeometry(0.22, 0.45, 4.0, 6);
+      const branch = new THREE.Mesh(bGeo, charMat);
       branch.position.set(bx, by, bz);
       branch.rotation.set(rx, 0, rz);
       g.add(branch);
     });
 
-    // Brasa brillante en la base
-    const ember = new THREE.Mesh(new THREE.DodecahedronGeometry(1.3, 0), emberMat);
-    ember.position.set(0.9, 0.6, 0.8);
+    const ember = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4, 0), emberMat);
+    ember.position.set(1.0, 0.7, 0.9);
     g.add(ember);
     return g;
   }
 
   function createVolcanoCone() {
     const g = new THREE.Group();
-    const rock = new THREE.Mesh(
-      new THREE.ConeGeometry(14, 18, 9),
-      new THREE.MeshToonMaterial({ color: 0x292524 })
-    );
-    rock.position.y = 9;
+    const rockGeo = new THREE.ConeGeometry(16, 22, 9);
+    const rock = new THREE.Mesh(rockGeo, animeMat(0x292524));
+    rock.position.y = 11;
+    addAnimeOutline(rock, rockGeo, 1.03);
+
     const lavaTop = new THREE.Mesh(
-      new THREE.CylinderGeometry(3.2, 4.2, 1.2, 9),
+      new THREE.CylinderGeometry(3.8, 4.8, 1.4, 9),
       new THREE.MeshBasicMaterial({ color: 0xef4444 })
     );
-    lavaTop.position.y = 17.6;
+    lavaTop.position.y = 21.5;
     g.add(rock, lavaTop);
     return g;
   }
 
-  // 5. Pino nevado (Alpes Cero)
   function createSnowPine() {
     const g = new THREE.Group();
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.6, 0.9, 4.5, 8),
-      new THREE.MeshToonMaterial({ color: 0x451a03 })
-    );
-    trunk.position.y = 2.25;
+    const trunkGeo = new THREE.CylinderGeometry(0.65, 1.0, 4.8, 8);
+    const trunk = new THREE.Mesh(trunkGeo, animeMat(0x451a03));
+    trunk.position.y = 2.4;
     g.add(trunk);
 
     [
-      [4.2, 4.5, 5.2, 0x0f766e],
-      [3.3, 4.0, 7.6, 0x14b8a6],
-      [2.2, 3.5, 9.8, 0xf8fafc]
+      [4.6, 4.8, 5.4, 0x0f766e],
+      [3.6, 4.3, 8.0, 0x14b8a6],
+      [2.4, 3.8, 10.4, 0xf8fafc]
     ].forEach(([rad, h, py, col]) => {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 8), new THREE.MeshToonMaterial({ color: col }));
+      const cGeo = new THREE.ConeGeometry(rad, h, 8);
+      const cone = new THREE.Mesh(cGeo, animeMat(col));
       cone.position.y = py;
+      addAnimeOutline(cone, cGeo, 1.04);
       g.add(cone);
     });
     return g;
   }
 
-  // 6. Cactus saguaro (Cañón Duna)
+  function createSnowman() {
+    const g = new THREE.Group();
+    const whiteMat = animeMat(0xffffff);
+    const b1Geo = new THREE.SphereGeometry(1.7, 12, 12);
+    const b1 = new THREE.Mesh(b1Geo, whiteMat);
+    b1.position.y = 1.6;
+    addAnimeOutline(b1, b1Geo, 1.05);
+
+    const b2Geo = new THREE.SphereGeometry(1.2, 12, 12);
+    const b2 = new THREE.Mesh(b2Geo, whiteMat);
+    b2.position.y = 3.9;
+    addAnimeOutline(b2, b2Geo, 1.05);
+
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.28, 8, 14), animeMat(0xef4444));
+    scarf.rotation.x = Math.PI / 2;
+    scarf.position.y = 2.95;
+
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.0, 8), animeMat(0xf97316));
+    nose.rotation.x = Math.PI / 2;
+    nose.position.set(0, 3.9, 1.4);
+
+    g.add(b1, b2, scarf, nose);
+    return g;
+  }
+
   function createCactus() {
     const g = new THREE.Group();
-    const mat = new THREE.MeshToonMaterial({ color: 0x16a34a });
-    const main = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, 7.5, 8), mat);
-    main.position.y = 3.75;
-    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 3.0, 8), mat);
-    armL.position.set(-1.3, 4.5, 0);
+    const mat = animeMat(0x16a34a);
+    const mainGeo = new THREE.CylinderGeometry(0.85, 0.95, 8.5, 8);
+    const main = new THREE.Mesh(mainGeo, mat);
+    main.position.y = 4.25;
+    addAnimeOutline(main, mainGeo, 1.05);
+
+    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 3.4, 8), mat);
+    armL.position.set(-1.4, 5.0, 0);
     armL.rotation.z = Math.PI / 3;
-    const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 2.8, 8), mat);
-    armR.position.set(1.3, 3.8, 0);
+    const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 3.2, 8), mat);
+    armR.position.set(1.4, 4.2, 0);
     armR.rotation.z = -Math.PI / 3;
     g.add(main, armL, armR);
     return g;
   }
 
-  // 7. Edificio anime / Casita / Cristal espacial
+  function createDesertPyramid() {
+    const g = new THREE.Group();
+    const pyrGeo = new THREE.ConeGeometry(13, 15, 4);
+    const pyr = new THREE.Mesh(pyrGeo, animeMat(0xf59e0b));
+    pyr.position.y = 7.5;
+    pyr.rotation.y = Math.PI / 4;
+    addAnimeOutline(pyr, pyrGeo, 1.03);
+    g.add(pyr);
+    return g;
+  }
+
   function createCityBuilding() {
     const g = new THREE.Group();
-    const h = 14 + Math.random() * 16;
+    const h = 18 + Math.random() * 22;
     const palette = [0x3b82f6, 0x6366f1, 0x0ea5e9, 0x8b5cf6];
     const col = palette[Math.floor(Math.random() * palette.length)];
-    const geo = new THREE.BoxGeometry(9, h, 9);
-    const b = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ color: col }));
+    const geo = new THREE.BoxGeometry(10, h, 10);
+    const b = new THREE.Mesh(geo, animeMat(col));
     b.position.y = h / 2;
     addAnimeOutline(b, geo, 1.03);
+
     const roof = new THREE.Mesh(
-      new THREE.BoxGeometry(9.6, 1.0, 9.6),
+      new THREE.BoxGeometry(10.6, 1.2, 10.6),
       new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
     );
-    roof.position.y = h + 0.5;
-    g.add(b, roof);
+    roof.position.y = h + 0.6;
+
+    const winBand = new THREE.Mesh(
+      new THREE.BoxGeometry(10.2, 2.2, 10.2),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    winBand.position.y = h * 0.65;
+
+    g.add(b, roof, winBand);
     return g;
   }
 
@@ -783,48 +882,72 @@
     const wCol = wallColors[Math.floor(Math.random() * wallColors.length)];
     const rCol = roofColors[Math.floor(Math.random() * roofColors.length)];
 
-    const baseGeo = new THREE.BoxGeometry(8, 6.2, 7);
-    const base = new THREE.Mesh(baseGeo, new THREE.MeshToonMaterial({ color: wCol }));
-    base.position.y = 3.1;
-    addAnimeOutline(base, baseGeo, 1.03);
+    const baseGeo = new THREE.BoxGeometry(8.5, 6.5, 7.5);
+    const base = new THREE.Mesh(baseGeo, animeMat(wCol));
+    base.position.y = 3.25;
+    addAnimeOutline(base, baseGeo, 1.04);
 
-    const roof = new THREE.Mesh(
-      new THREE.ConeGeometry(6.5, 4.4, 4),
-      new THREE.MeshToonMaterial({ color: rCol })
-    );
-    roof.position.y = 8.4;
+    const roofGeo = new THREE.ConeGeometry(7.0, 4.8, 4);
+    const roof = new THREE.Mesh(roofGeo, animeMat(rCol));
+    roof.position.y = 8.8;
     roof.rotation.y = Math.PI / 4;
+    addAnimeOutline(roof, roofGeo, 1.04);
     g.add(base, roof);
+    return g;
+  }
+
+  function createBeachUmbrella() {
+    const g = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 5.2, 8), animeMat(0xffffff));
+    pole.position.y = 2.6;
+    const topGeo = new THREE.ConeGeometry(3.8, 1.8, 8);
+    const top = new THREE.Mesh(topGeo, animeMat(0xef4444));
+    top.position.y = 5.2;
+    addAnimeOutline(top, topGeo, 1.05);
+    g.add(pole, top);
     return g;
   }
 
   function createSpaceCrystal() {
     const g = new THREE.Group();
     const cols = [0xe879f9, 0x38bdf8, 0xfacc15];
-    const c = new THREE.Mesh(
-      new THREE.OctahedronGeometry(3.8, 0),
-      new THREE.MeshToonMaterial({ color: cols[Math.floor(Math.random() * cols.length)] })
+    const cGeo = new THREE.OctahedronGeometry(4.2, 0);
+    const c = new THREE.Mesh(cGeo, animeMat(cols[Math.floor(Math.random() * cols.length)]));
+    c.scale.set(0.85, 2.4, 0.85);
+    c.position.y = 7.5;
+    addAnimeOutline(c, cGeo, 1.05);
+
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(4.8, 0.25, 8, 20),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
     );
-    c.scale.set(0.8, 2.2, 0.8);
-    c.position.y = 6.5;
-    g.add(c);
+    ring.rotation.x = Math.PI / 2.4;
+    ring.position.y = 7.5;
+    g.add(c, ring);
     return g;
   }
 
   function createAnimeProp(theme, idx) {
     switch (theme) {
       case "jungle":
+        if (idx % 6 === 0) return createJungleTotem();
         return idx % 2 === 0 ? createPalmTree() : createJungleTree();
       case "beach":
-        return idx % 4 === 0 ? createAnimeHouse() : createPalmTree();
+        if (idx % 5 === 0) return createBeachUmbrella();
+        if (idx % 7 === 0) return createAnimeHouse();
+        return createPalmTree();
       case "forest":
-        return idx % 4 === 0 ? createAnimeHouse() : createLushForestTree();
+        if (idx % 5 === 0) return createAnimeMushroom();
+        if (idx % 7 === 0) return createAnimeHouse();
+        return createLushForestTree();
       case "volcano":
         return idx % 4 === 0 ? createVolcanoCone() : createCharredTree();
       case "snow":
-        return idx % 4 === 0 ? createAnimeHouse() : createSnowPine();
+        if (idx % 5 === 0) return createSnowman();
+        if (idx % 7 === 0) return createAnimeHouse();
+        return createSnowPine();
       case "desert":
-        return createCactus();
+        return idx % 5 === 0 ? createDesertPyramid() : createCactus();
       case "city":
         return createCityBuilding();
       case "space":
@@ -835,15 +958,17 @@
 
   function createToonCloud() {
     const g = new THREE.Group();
-    const mat = new THREE.MeshToonMaterial({ color: 0xffffff });
+    const mat = animeMat(0xffffff);
     [
-      [0, 0, 0, 6.5],
-      [5.5, -0.7, 1.2, 5.0],
-      [-5.6, -0.6, -0.8, 5.2],
-      [2.2, 1.8, -1.0, 4.8]
+      [0, 0, 0, 7.2],
+      [6.0, -0.8, 1.2, 5.5],
+      [-6.2, -0.7, -0.8, 5.8],
+      [2.4, 2.0, -1.0, 5.2]
     ].forEach(([cx, cy, cz, r]) => {
-      const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), mat);
+      const geo = new THREE.DodecahedronGeometry(r, 1);
+      const puff = new THREE.Mesh(geo, mat);
       puff.position.set(cx, cy, cz);
+      addAnimeOutline(puff, geo, 1.03);
       g.add(puff);
     });
     return g;
@@ -852,18 +977,26 @@
   function buildTrackScene(scene, track) {
     while (scene.children.length > 0) scene.remove(scene.children[0]);
     scene.background = new THREE.Color(track.sky);
-    scene.fog = new THREE.Fog(track.sky, 320, 950);
+    scene.fog = new THREE.Fog(track.sky, 380, 1150);
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.2);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.25);
     scene.add(hemi);
-    const dir = new THREE.DirectionalLight(0xffffff, 0.95);
-    dir.position.set(220, 320, 160);
+    const dir = new THREE.DirectionalLight(0xffffff, 1.0);
+    dir.position.set(240, 340, 180);
     scene.add(dir);
 
-    // Suelo gigante
+    // Sol gigante estilo anime en el horizonte
+    const sun = new THREE.Mesh(
+      new THREE.CircleGeometry(95, 24),
+      new THREE.MeshBasicMaterial({ color: track.sun })
+    );
+    sun.position.set(0, 180, -980);
+    scene.add(sun);
+
+    // Suelo gigante cel-shaded
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(3600, 3600),
-      new THREE.MeshToonMaterial({ color: track.ground })
+      new THREE.PlaneGeometry(4200, 4200),
+      animeMat(track.ground)
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.35;
@@ -871,21 +1004,21 @@
 
     // Nubes estilo anime en el cielo
     const clouds = [];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 36; i++) {
       const cloud = createToonCloud();
-      const ang = (i / 30) * Math.PI * 2;
-      const dist = 240 + (i % 5) * 145;
-      cloud.position.set(Math.cos(ang) * dist, 68 + (i % 3) * 18, Math.sin(ang) * dist);
+      const ang = (i / 36) * Math.PI * 2;
+      const dist = 250 + (i % 6) * 155;
+      cloud.position.set(Math.cos(ang) * dist, 75 + (i % 4) * 18, Math.sin(ang) * dist);
       scene.add(cloud);
       clouds.push(cloud);
     }
 
-    // Carretera súper larga plana (sin rampas que hagan saltar)
-    const segments = 360;
-    const roadMat = new THREE.MeshToonMaterial({ color: track.road });
-    const curbMatA = new THREE.MeshToonMaterial({ color: track.border });
-    const curbMatB = new THREE.MeshToonMaterial({ color: 0xffffff });
-    const lineMat = new THREE.MeshToonMaterial({ color: 0xfef08a });
+    // Carretera larga con bordes de alto contraste
+    const segments = 380;
+    const roadMat = animeMat(track.road);
+    const curbMatA = animeMat(track.border);
+    const curbMatB = animeMat(0xffffff);
+    const lineMat = animeMat(0xfef08a);
 
     const trackSamples = [];
     for (let i = 0; i < segments; i++) {
@@ -907,14 +1040,14 @@
       segGroup.add(slab);
 
       const curb = new THREE.Mesh(
-        new THREE.BoxGeometry(ROAD_WIDTH + 3.2, 0.5, len * 0.94),
+        new THREE.BoxGeometry(ROAD_WIDTH + 3.4, 0.5, len * 0.94),
         i % 2 === 0 ? curbMatA : curbMatB
       );
       curb.position.y = -0.05;
       segGroup.add(curb);
 
       if (i % 2 === 0) {
-        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.54, len * 0.55), lineMat);
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.55, len * 0.55), lineMat);
         segGroup.add(dash);
       }
 
@@ -932,7 +1065,7 @@
 
         const arch = new THREE.Mesh(
           new THREE.TorusGeometry(ROAD_WIDTH * 0.62, 1.4, 8, 18, Math.PI),
-          new THREE.MeshToonMaterial({ color: k % 2 === 0 ? track.border : 0x1e293b })
+          animeMat(k % 2 === 0 ? track.border : 0x1e293b)
         );
         arch.position.set(p1.x, 0, p1.z);
         arch.rotation.y = yaw;
@@ -940,14 +1073,14 @@
       }
     });
 
-    // Decoración abundante y temática por mapa alrededor de la pista
-    for (let i = 0; i < 210; i++) {
-      const t = (i / 210 + 0.02) % 1;
+    // Relleno masivo de decoración temática anime (420 intentos alrededor y en el horizonte)
+    for (let i = 0; i < 420; i++) {
+      const t = (i / 420 + 0.015) % 1;
       const pt = getTrackPoint(track, t);
       const next = getTrackPoint(track, (t + 0.008) % 1);
       const yaw = Math.atan2(next.x - pt.x, next.z - pt.z);
       const side = i % 2 === 0 ? 1 : -1;
-      const offset = ROAD_WIDTH * 1.15 + 12 + (i % 6) * 18;
+      const offset = ROAD_WIDTH * 1.05 + 10 + (i % 9) * 24;
 
       const decoX = pt.x + Math.cos(yaw) * side * offset;
       const decoZ = pt.z - Math.sin(yaw) * side * offset;
@@ -955,7 +1088,7 @@
       let tooClose = false;
       for (let s = 0; s < trackSamples.length; s += 4) {
         const sp = trackSamples[s];
-        if ((sp.x - decoX) ** 2 + (sp.z - decoZ) ** 2 < (ROAD_WIDTH + 10) ** 2) {
+        if ((sp.x - decoX) ** 2 + (sp.z - decoZ) ** 2 < (ROAD_WIDTH + 9) ** 2) {
           tooClose = true;
           break;
         }
@@ -964,8 +1097,8 @@
 
       const prop = createAnimeProp(track.theme, i);
       prop.position.set(decoX, 0, decoZ);
-      prop.rotation.y = (i * 1.37) % (Math.PI * 2);
-      const sc = 0.95 + (i % 3) * 0.25;
+      prop.rotation.y = (i * 1.41) % (Math.PI * 2);
+      const sc = 0.9 + (i % 4) * 0.25;
       prop.scale.set(sc, sc, sc);
       scene.add(prop);
     }
@@ -979,16 +1112,15 @@
     gate.rotation.y = startAngle;
 
     const pillarGeo = new THREE.CylinderGeometry(1.0, 1.2, 13, 12);
-    const pillarMat = new THREE.MeshToonMaterial({ color: 0xfacc15 });
+    const pillarMat = animeMat(0xfacc15);
     const leftP = new THREE.Mesh(pillarGeo, pillarMat);
     leftP.position.set(-ROAD_WIDTH / 2 - 0.8, 6.5, 0);
     const rightP = new THREE.Mesh(pillarGeo, pillarMat);
     rightP.position.set(ROAD_WIDTH / 2 + 0.8, 6.5, 0);
-    const banner = new THREE.Mesh(
-      new THREE.BoxGeometry(ROAD_WIDTH + 3.8, 2.8, 1.4),
-      new THREE.MeshToonMaterial({ color: 0xef4444 })
-    );
+    const bannerGeo = new THREE.BoxGeometry(ROAD_WIDTH + 3.8, 2.8, 1.4);
+    const banner = new THREE.Mesh(bannerGeo, animeMat(0xef4444));
     banner.position.set(0, 12.2, 0);
+    addAnimeOutline(banner, bannerGeo, 1.03);
     gate.add(leftP, rightP, banner);
     scene.add(gate);
 
@@ -1001,12 +1133,12 @@
 
       [-4.8, 4.8].forEach((lane) => {
         const boxGroup = new THREE.Group();
-        const cubeGeo = new THREE.BoxGeometry(2.7, 2.7, 2.7);
-        const cube = new THREE.Mesh(cubeGeo, new THREE.MeshToonMaterial({ color: 0xfacc15 }));
-        addAnimeOutline(cube, cubeGeo, 1.06);
+        const cubeGeo = new THREE.BoxGeometry(2.8, 2.8, 2.8);
+        const cube = new THREE.Mesh(cubeGeo, animeMat(0xfacc15));
+        addAnimeOutline(cube, cubeGeo, 1.07);
 
         const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(2.2, 0.22, 8, 20),
+          new THREE.TorusGeometry(2.3, 0.24, 8, 20),
           new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
         );
         ring.rotation.x = Math.PI / 2;
@@ -1026,14 +1158,14 @@
 
   function createKartMesh(colorHex) {
     const group = new THREE.Group();
-    const bodyMat = new THREE.MeshToonMaterial({ color: colorHex });
-    const whiteMat = new THREE.MeshToonMaterial({ color: 0xffffff });
-    const darkMat = new THREE.MeshToonMaterial({ color: 0x0f172a });
+    const bodyMat = animeMat(colorHex);
+    const whiteMat = animeMat(0xffffff);
+    const darkMat = animeMat(0x0f172a);
 
     const chassisGeo = new THREE.BoxGeometry(2.6, 0.95, 4.2);
     const chassis = new THREE.Mesh(chassisGeo, bodyMat);
     chassis.position.y = 0.85;
-    addAnimeOutline(chassis, chassisGeo, 1.04);
+    addAnimeOutline(chassis, chassisGeo, 1.05);
 
     const noseGeo = new THREE.CylinderGeometry(1.1, 1.3, 1.5, 12);
     const nose = new THREE.Mesh(noseGeo, bodyMat);
@@ -1053,13 +1185,13 @@
     const seat = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.85, 1.8), darkMat);
     seat.position.set(0, 1.45, -0.2);
 
-    const headGeo = new THREE.SphereGeometry(0.68, 14, 14);
+    const headGeo = new THREE.SphereGeometry(0.72, 14, 14);
     const head = new THREE.Mesh(headGeo, whiteMat);
     head.position.set(0, 2.25, -0.15);
-    addAnimeOutline(head, headGeo, 1.06);
+    addAnimeOutline(head, headGeo, 1.07);
 
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.36, 0.45), darkMat);
-    visor.position.set(0, 2.28, 0.42);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.38, 0.45), darkMat);
+    visor.position.set(0, 2.28, 0.44);
     head.add(visor);
 
     const wing = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.28, 0.75), whiteMat);
@@ -1077,25 +1209,44 @@
     pipeR.position.x = 0.65;
 
     const flame = new THREE.Mesh(
-      new THREE.ConeGeometry(0.65, 2.6, 10),
+      new THREE.ConeGeometry(0.7, 2.8, 10),
       new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
     );
     flame.rotation.x = -Math.PI / 2;
-    flame.position.set(0, 1.2, -3.4);
+    flame.position.set(0, 1.2, -3.5);
     flame.visible = false;
 
+    // Escudo burbuja anime con anillo orbital
+    const shieldGroup = new THREE.Group();
     const shieldSphere = new THREE.Mesh(
-      new THREE.SphereGeometry(2.9, 18, 18),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.34 })
+      new THREE.SphereGeometry(3.0, 18, 18),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.32 })
     );
-    shieldSphere.position.y = 1.4;
-    shieldSphere.visible = false;
+    const shieldRing = new THREE.Mesh(
+      new THREE.TorusGeometry(3.2, 0.16, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+    );
+    shieldRing.rotation.x = Math.PI / 2;
+    shieldGroup.add(shieldSphere, shieldRing);
+    shieldGroup.position.y = 1.4;
+    shieldGroup.visible = false;
 
-    group.add(chassis, nose, bumper, l1, l2, seat, head, wing, strutL, strutR, pipeL, pipeR, flame, shieldSphere);
+    // Humo oscuro cuando el kart está ralentizado tras recibir un misil
+    const smokeBall = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.95, 0),
+      new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.75 })
+    );
+    smokeBall.position.set(0, 2.5, -2.1);
+    smokeBall.visible = false;
+
+    group.add(
+      chassis, nose, bumper, l1, l2, seat, head, wing, strutL, strutR,
+      pipeL, pipeR, flame, shieldGroup, smokeBall
+    );
 
     const wheelGeo = new THREE.CylinderGeometry(0.75, 0.75, 0.6, 14);
     const rimGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.64, 12);
-    const tireMat = new THREE.MeshToonMaterial({ color: 0x09090b });
+    const tireMat = animeMat(0x09090b);
     [[-1.45, 1.45], [1.45, 1.45], [-1.45, -1.45], [1.45, -1.45]].forEach(([wx, wz]) => {
       const w = new THREE.Mesh(wheelGeo, tireMat);
       w.rotation.z = Math.PI / 2;
@@ -1105,48 +1256,48 @@
       group.add(w);
     });
 
-    group.userData = { head, flame, shieldSphere };
+    group.userData = { head, flame, shieldGroup, shieldRing, smokeBall };
     return group;
   }
 
   function createHazardMesh(type) {
     if (type === "BANANA") {
-      // Plátano caricaturesco estilo anime
       const g = new THREE.Group();
-      const peelMat = new THREE.MeshToonMaterial({ color: 0xfacc15 });
-      const tipMat = new THREE.MeshToonMaterial({ color: 0x451a03 });
+      const peelMat = animeMat(0xfacc15);
+      const tipMat = animeMat(0x451a03);
       for (let i = 0; i < 4; i++) {
-        const flap = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.6, 0.25), peelMat);
-        flap.position.y = 0.7;
+        const fGeo = new THREE.BoxGeometry(0.65, 1.85, 0.28);
+        const flap = new THREE.Mesh(fGeo, peelMat);
+        flap.position.y = 0.8;
         flap.rotation.y = (i * Math.PI) / 2;
         flap.rotation.x = 0.45;
+        addAnimeOutline(flap, fGeo, 1.08);
         g.add(flap);
       }
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 0.7, 8), tipMat);
-      stem.position.y = 1.65;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.75, 8), tipMat);
+      stem.position.y = 1.85;
       g.add(stem);
       return g;
     } else {
-      // Misil estilo anime con aletas
       const g = new THREE.Group();
-      const bodyGeo = new THREE.CylinderGeometry(0.65, 0.65, 2.6, 12);
-      const body = new THREE.Mesh(bodyGeo, new THREE.MeshToonMaterial({ color: 0x1e293b }));
+      const bodyGeo = new THREE.CylinderGeometry(0.72, 0.72, 2.8, 12);
+      const body = new THREE.Mesh(bodyGeo, animeMat(0x1e293b));
       body.rotation.x = Math.PI / 2;
-      body.position.y = 1.15;
+      body.position.y = 1.25;
+      addAnimeOutline(body, bodyGeo, 1.08);
 
-      const tip = new THREE.Mesh(
-        new THREE.ConeGeometry(0.68, 1.1, 12),
-        new THREE.MeshToonMaterial({ color: 0xef4444 })
-      );
+      const tipGeo = new THREE.ConeGeometry(0.75, 1.2, 12);
+      const tip = new THREE.Mesh(tipGeo, animeMat(0xef4444));
       tip.rotation.x = Math.PI / 2;
-      tip.position.set(0, 1.15, 1.8);
+      tip.position.set(0, 1.25, 1.9);
+      addAnimeOutline(tip, tipGeo, 1.08);
 
       const fire = new THREE.Mesh(
-        new THREE.ConeGeometry(0.5, 1.3, 10),
+        new THREE.ConeGeometry(0.55, 1.5, 10),
         new THREE.MeshBasicMaterial({ color: 0xfacc15 })
       );
       fire.rotation.x = -Math.PI / 2;
-      fire.position.set(0, 1.15, -1.8);
+      fire.position.set(0, 1.25, -1.9);
 
       g.add(body, tip, fire);
       return g;
@@ -1220,7 +1371,7 @@
     const renderer = new THREE.WebGLRenderer({ canvas: povCanvas, antialias: false });
     renderer.setSize(180, 180);
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 650);
+    const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 700);
     buildTrackScene(scene, TRACKS[0]);
 
     const rivalMeshes = {};
@@ -1435,17 +1586,28 @@
       slowTimer: 0,
       shieldTimer: 0,
       mesh: null,
-      cam: new THREE.PerspectiveCamera(65, 1, 0.1, 980)
+      cam: new THREE.PerspectiveCamera(65, 1, 0.1, 1180)
     }));
 
     const extraConns = [];
     const activeHazards = [];
+    const impactBursts = [];
     let selectedTrackId = 0;
     let raceRunning = false;
     let raceStartTime = 0;
     let sceneEntities = { itemBoxes: [], clouds: [] };
     let returningToHub = false;
     let peer = null;
+
+    function spawnImpactBurst(x, y, z, colorHex) {
+      const burst = new THREE.Mesh(
+        new THREE.SphereGeometry(1.5, 12, 12),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 })
+      );
+      burst.position.set(x, y + 1.5, z);
+      scene.add(burst);
+      impactBursts.push({ mesh: burst, life: 0.45 });
+    }
 
     function renderRacersBar() {
       const bar = document.getElementById("tvRacersBar");
@@ -1578,6 +1740,7 @@
     function startRace(trackId) {
       selectedTrackId = trackId;
       activeHazards.length = 0;
+      impactBursts.length = 0;
       const track = TRACKS[selectedTrackId] || TRACKS[0];
       sceneEntities = buildTrackScene(scene, track);
 
@@ -1713,30 +1876,26 @@
             if (r && r.item && raceRunning) {
               const pId = r.item.id;
               if (pId === "TURBO") {
-                // Nitro: impulsa fuertemente la velocidad
-                r.boostTimer = 2.8;
+                r.boostTimer = 2.9;
                 r.slowTimer = 0;
-                r.speed = Math.max(r.speed, 102);
+                r.speed = Math.max(r.speed, 105);
               } else if (pId === "SHIELD") {
-                // Escudo burbuja: protege de misiles y plátanos
-                r.shieldTimer = 7.0;
+                r.shieldTimer = 8.0;
               } else if (pId === "BANANA") {
-                // Plátano: queda detrás en la pista
-                const bx = r.x - Math.sin(r.angle) * 5.0;
-                const bz = r.z - Math.cos(r.angle) * 5.0;
+                const bx = r.x - Math.sin(r.angle) * 5.2;
+                const bz = r.z - Math.cos(r.angle) * 5.2;
                 const mesh = createHazardMesh("BANANA");
                 mesh.position.set(bx, 0, bz);
                 scene.add(mesh);
-                activeHazards.push({ type: "BANANA", owner: r, x: bx, z: bz, angle: r.angle, life: 45, mesh });
+                activeHazards.push({ type: "BANANA", owner: r, armDelay: 0.35, x: bx, z: bz, angle: r.angle, life: 55, mesh });
               } else if (pId === "MISSILE") {
-                // Misil teledirigido
-                const mx = r.x + Math.sin(r.angle) * 5.0;
-                const mz = r.z + Math.cos(r.angle) * 5.0;
+                const mx = r.x + Math.sin(r.angle) * 5.2;
+                const mz = r.z + Math.cos(r.angle) * 5.2;
                 const mesh = createHazardMesh("MISSILE");
                 mesh.position.set(mx, 0, mz);
                 mesh.rotation.y = r.angle;
                 scene.add(mesh);
-                activeHazards.push({ type: "MISSILE", owner: r, x: mx, z: mz, angle: r.angle, life: 8, mesh });
+                activeHazards.push({ type: "MISSILE", owner: r, armDelay: 0, x: mx, z: mz, angle: r.angle, life: 9, mesh });
               }
               r.item = null;
             }
@@ -1778,6 +1937,19 @@
       sceneEntities.itemBoxes.forEach((b) => { b.rotation.y += dt * 2.5; });
       sceneEntities.clouds.forEach((c) => { c.rotation.y += dt * 0.035; });
 
+      // Animación de destellos anime al impactar poderes
+      for (let b = impactBursts.length - 1; b >= 0; b--) {
+        const ib = impactBursts[b];
+        ib.life -= dt;
+        const s = 1 + (0.45 - ib.life) * 14;
+        ib.mesh.scale.set(s, s, s);
+        ib.mesh.material.opacity = Math.max(0, ib.life * 2);
+        if (ib.life <= 0) {
+          scene.remove(ib.mesh);
+          impactBursts.splice(b, 1);
+        }
+      }
+
       const track = TRACKS[selectedTrackId] || TRACKS[0];
 
       if (raceRunning) {
@@ -1785,9 +1957,11 @@
         for (let h = activeHazards.length - 1; h >= 0; h--) {
           const haz = activeHazards[h];
           haz.life -= dt;
+          if (haz.armDelay > 0) haz.armDelay -= dt;
 
           if (haz.type === "BANANA") {
-            haz.mesh.rotation.y += dt * 2.2;
+            haz.mesh.rotation.y += dt * 2.5;
+            haz.mesh.position.y = Math.abs(Math.sin(now * 0.005)) * 0.35;
           } else if (haz.type === "MISSILE") {
             let target = null;
             let bestDist = Infinity;
@@ -1804,10 +1978,10 @@
               let diff = desired - haz.angle;
               while (diff > Math.PI) diff -= Math.PI * 2;
               while (diff < -Math.PI) diff += Math.PI * 2;
-              haz.angle += Math.max(-3.4 * dt, Math.min(3.4 * dt, diff));
+              haz.angle += Math.max(-3.6 * dt, Math.min(3.6 * dt, diff));
             }
-            haz.x += Math.sin(haz.angle) * 118 * dt;
-            haz.z += Math.cos(haz.angle) * 118 * dt;
+            haz.x += Math.sin(haz.angle) * 122 * dt;
+            haz.z += Math.cos(haz.angle) * 122 * dt;
             haz.mesh.position.set(haz.x, 0, haz.z);
             haz.mesh.rotation.y = haz.angle;
           }
@@ -1815,23 +1989,29 @@
           // Colisión de plátano o misil con corredores
           let hit = false;
           racers.forEach((r) => {
-            if (hit || r === haz.owner) return;
-            if (Math.hypot(r.x - haz.x, r.z - haz.z) < 3.6) {
+            if (hit) return;
+            if (haz.type === "MISSILE" && r === haz.owner) return;
+            if (haz.type === "BANANA" && r === haz.owner && haz.armDelay > 0) return;
+
+            if (Math.hypot(r.x - haz.x, r.z - haz.z) < 3.8) {
               hit = true;
-              // Si tiene escudo activo, absorbe el impacto sin sufrir efecto
+              // Si tiene escudo activo, bloquea misiles y plátanos con destello azul
               if (r.shieldTimer > 0) {
+                spawnImpactBurst(r.x, r.y, r.z, 0x38bdf8);
                 return;
               }
               if (haz.type === "MISSILE") {
-                // Efecto Crash Kart: el auto salta girando y queda ralentizado
-                r.vy = 14.5;
-                r.spinTimer = 1.25;
-                r.slowTimer = 2.4;
-                r.speed *= 0.35;
+                // Efecto Crash Kart: el kart salta girando y queda ralentizado
+                spawnImpactBurst(r.x, r.y, r.z, 0xef4444);
+                r.vy = 16.5;
+                r.spinTimer = 1.3;
+                r.slowTimer = 2.7;
+                r.speed *= 0.3;
               } else if (haz.type === "BANANA") {
-                // Plátano: hace girar al carro (trompo) y frena el impulso
-                r.spinTimer = 1.35;
-                r.speed *= 0.45;
+                // Plátano: trompo inmediato y pérdida de velocidad
+                spawnImpactBurst(r.x, r.y, r.z, 0xfacc15);
+                r.spinTimer = 1.45;
+                r.speed *= 0.4;
               }
             }
           });
@@ -1847,9 +2027,9 @@
           if (r.shieldTimer > 0) r.shieldTimer -= dt;
           if (r.slowTimer > 0) r.slowTimer -= dt;
 
-          // Gravedad de salto únicamente cuando le cae un misil
+          // Gravedad del salto provocado únicamente por impacto de misil
           if (r.y > 0 || r.vy > 0) {
-            r.vy -= 34 * dt;
+            r.vy -= 36 * dt;
             r.y += r.vy * dt;
             if (r.y <= 0) {
               r.y = 0;
@@ -1861,15 +2041,15 @@
             r.speed *= 0.96;
           } else if (r.spinTimer > 0) {
             r.spinTimer -= dt;
-            r.angle += dt * 11.5;
+            r.angle += dt * 12;
             r.speed *= 0.93;
           } else {
             let maxSpd = 68;
             if (r.boostTimer > 0) {
-              maxSpd = 104;
+              maxSpd = 106;
               r.boostTimer -= dt;
             } else if (r.slowTimer > 0) {
-              maxSpd = 34;
+              maxSpd = 32;
             }
 
             if (r.input.gas) r.speed += 46 * dt;
@@ -1893,12 +2073,10 @@
 
           const est = estimateTrackT(track, r.x, r.z);
 
-          // Fricción fuera de carretera (si no lleva nitro ni escudo)
           if (est.distSq > (ROAD_WIDTH * 0.65) ** 2 && r.boostTimer <= 0 && r.shieldTimer <= 0) {
             r.speed *= 0.93;
           }
 
-          // Recoger cajas de poder
           sceneEntities.itemBoxes.forEach((box) => {
             if (box.visible && Math.hypot(box.position.x - r.x, box.position.z - r.z) < 4.0) {
               if (!r.item) {
@@ -1909,7 +2087,6 @@
             }
           });
 
-          // Conteo de vueltas
           if (r.lastT > 0.84 && est.t < 0.16) {
             r.lap++;
             if (r.lap > TOTAL_LAPS && !r.finished) {
@@ -1926,11 +2103,12 @@
             r.mesh.position.set(r.x, r.y, r.z);
             r.mesh.rotation.y = r.angle;
             r.mesh.userData.flame.visible = r.boostTimer > 0;
-            r.mesh.userData.shieldSphere.visible = r.shieldTimer > 0;
+            r.mesh.userData.shieldGroup.visible = r.shieldTimer > 0;
+            r.mesh.userData.shieldRing.rotation.z += dt * 3.5;
+            r.mesh.userData.smokeBall.visible = r.slowTimer > 0;
           }
         });
 
-        // Colisión suave entre karts
         for (let i = 0; i < racers.length; i++) {
           for (let j = i + 1; j < racers.length; j++) {
             const a = racers[i];
@@ -2000,7 +2178,8 @@
 
         const tag = document.getElementById(`vtag-${i}`);
         if (tag) {
-          tag.textContent = `${r.avatar} ${r.name} • ${r.rank || i + 1}° • V${Math.min(r.lap, TOTAL_LAPS)}/${TOTAL_LAPS} ${r.item ? r.item.icon : ""}`;
+          const statusIcon = r.shieldTimer > 0 ? "🛡️" : (r.slowTimer > 0 ? "💫" : "");
+          tag.textContent = `${r.avatar} ${r.name} • ${r.rank || i + 1}° • V${Math.min(r.lap, TOTAL_LAPS)}/${TOTAL_LAPS} ${r.item ? r.item.icon : ""} ${statusIcon}`;
         }
 
         drawMinimap(document.getElementById(`minimap-${i}`), track, r);
