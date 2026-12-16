@@ -462,72 +462,88 @@
     renderSlots();
     document.getElementById("btnLaunchTv").onclick = launchSelectedGame;
 
-    const peer = new Peer("VISIONHUB-" + roomCode);
-    peer.on("connection", (conn) => {
-      conn.on("data", (msg) => {
-        if (msg.type === "JOIN") {
-          // Evitar duplicados si el celular reconecta
-          const existingIdx = players.findIndex(p => p.name === msg.name);
-          if (existingIdx !== -1) {
-            players[existingIdx].id = conn.peer;
-            players[existingIdx].conn = conn;
-            players[existingIdx].color = msg.color;
-            players[existingIdx].avatar = msg.avatar;
-            conn.send({ type: "JOINED", isLeader: players[existingIdx].isLeader });
+    let peer = null;
+
+    function initTvPeer() {
+      peer = new Peer("VISIONHUB-" + roomCode);
+
+      peer.on("error", (err) => {
+        // Si el ID anterior aún no se libera en el servidor PeerJS, reintenta en 800ms
+        if (err.type === "unavailable-id") {
+          setTimeout(initTvPeer, 800);
+        }
+      });
+
+      peer.on("connection", (conn) => {
+        conn.on("data", (msg) => {
+          if (msg.type === "JOIN") {
+            // Evitar duplicados si el celular reconecta
+            const existingIdx = players.findIndex(p => p.name === msg.name);
+            if (existingIdx !== -1) {
+              players[existingIdx].id = conn.peer;
+              players[existingIdx].conn = conn;
+              players[existingIdx].color = msg.color;
+              players[existingIdx].avatar = msg.avatar;
+              conn.send({ type: "JOINED", isLeader: players[existingIdx].isLeader });
+              renderSlots();
+              return;
+            }
+
+            if (players.length >= 6) {
+              conn.send({ type: "ROOM_FULL" });
+              return;
+            }
+
+            const hasLeaderAlready = players.some(p => p.isLeader);
+            const isLeader = !hasLeaderAlready && (players.length === 0 || msg.preferLeader);
+
+            const newPlayer = {
+              id: conn.peer,
+              conn,
+              name: msg.name,
+              color: msg.color,
+              avatar: msg.avatar,
+              isLeader
+            };
+
+            if (isLeader) {
+              players.unshift(newPlayer);
+            } else {
+              players.push(newPlayer);
+            }
+
+            conn.send({ type: "JOINED", isLeader });
             renderSlots();
-            return;
           }
 
-          if (players.length >= 6) {
-            conn.send({ type: "ROOM_FULL" });
-            return;
+          if (msg.type === "SELECT_GAME") {
+            const sender = players.find(p => p.id === conn.peer);
+            if (sender && sender.isLeader) {
+              selectedGameId = msg.gameId;
+              renderTvGames();
+            }
           }
 
-          const hasLeaderAlready = players.some(p => p.isLeader);
-          const isLeader = !hasLeaderAlready && (players.length === 0 || msg.preferLeader);
-
-          const newPlayer = {
-            id: conn.peer,
-            conn,
-            name: msg.name,
-            color: msg.color,
-            avatar: msg.avatar,
-            isLeader
-          };
-
-          if (isLeader) {
-            players.unshift(newPlayer);
-          } else {
-            players.push(newPlayer);
+          if (msg.type === "REQUEST_LAUNCH") {
+            const sender = players.find(p => p.id === conn.peer);
+            if (sender && sender.isLeader) {
+              selectedGameId = msg.gameId;
+              launchSelectedGame();
+            }
           }
+        });
 
-          conn.send({ type: "JOINED", isLeader });
-          renderSlots();
-        }
-        if (msg.type === "SELECT_GAME") {
-          const sender = players.find(p => p.id === conn.peer);
-          if (sender && sender.isLeader) {
-            selectedGameId = msg.gameId;
-            renderTvGames();
+        conn.on("close", () => {
+          const idx = players.findIndex(p => p.id === conn.peer);
+          if (idx !== -1) {
+            players.splice(idx, 1);
+            renderSlots();
           }
-        }
-        if (msg.type === "REQUEST_LAUNCH") {
-          const sender = players.find(p => p.id === conn.peer);
-          if (sender && sender.isLeader) {
-            selectedGameId = msg.gameId;
-            launchSelectedGame();
-          }
-        }
+        });
       });
+    }
 
-      conn.on("close", () => {
-        const idx = players.findIndex(p => p.id === conn.peer);
-        if (idx !== -1) {
-          players.splice(idx, 1);
-          renderSlots();
-        }
-      });
-    });
+    initTvPeer();
   }
 </script>
 </body>
