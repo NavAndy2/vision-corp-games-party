@@ -126,7 +126,7 @@
       <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para usar el mando.</p>
     </div>
 
-    <!-- Registro (Solo la primera vez) -->
+    <!-- Registro (Solo la primera vez al escanear QR) -->
     <div id="padRegister" class="pad-box" style="max-width:460px;">
       <div class="brand-tag">SALA <span id="padRoomCode">---</span></div>
       <p id="padConnStatus" style="font-size:0.85rem; color:#94a3b8;">Conectando con la TV...</p>
@@ -182,9 +182,8 @@
   ];
 
   const params = new URLSearchParams(window.location.search);
-  const targetRoom = params.get("room");
+  const targetRoom = (params.get("room") || "").toUpperCase();
   const isHostReturn = params.get("host") === "1";
-  // Contador incremental de sesión para evitar colisiones de ID en PeerJS tras múltiples regresos
   const sessionCycle = parseInt(params.get("v") || "1", 10) || 1;
 
   // ================= MODO CELULAR =================
@@ -193,16 +192,21 @@
     document.getElementById("padHub").style.display = "flex";
     document.getElementById("padRoomCode").textContent = targetRoom;
 
+    const isAutoReturn = params.get("autojoin") === "1";
+
+    // Solo recuperar perfil guardado si viene regresando de un minijuego (autojoin=1)
     let savedProfile = {};
-    try {
-      savedProfile = JSON.parse(sessionStorage.getItem("VISION_PROFILE_" + targetRoom) || "{}");
-    } catch (_) {}
+    if (isAutoReturn) {
+      try {
+        savedProfile = JSON.parse(sessionStorage.getItem("VISION_PROFILE_" + targetRoom) || "{}");
+      } catch (_) {}
+    }
 
     let myName = params.get("name") || savedProfile.name || "";
     let selColor = params.get("color") || savedProfile.color || COLORS[0];
     let selAvatar = params.get("avatar") || savedProfile.avatar || AVATARS[0];
-    let isLeader = params.get("leader") === "1" || Boolean(savedProfile.isLeader);
-    let isReturning = params.get("autojoin") === "1" && Boolean(myName);
+    let isLeader = isAutoReturn && (params.get("leader") === "1" || Boolean(savedProfile.isLeader));
+    let isReturning = isAutoReturn && Boolean(myName);
     let selGame = "car-party";
 
     if (myName) document.getElementById("inputName").value = myName;
@@ -284,8 +288,8 @@
     const peer = new Peer();
     let conn = null;
     let connectedToTv = false;
+    let attemptTimeout = null;
     let retryTimer = null;
-    let currentTargetCycle = sessionCycle;
 
     function setConnectedUi(ok) {
       connectedToTv = ok;
@@ -299,6 +303,10 @@
         document.getElementById("hubSyncBadge").style.color = "#4ade80";
         document.getElementById("btnLaunchMobile").disabled = false;
       } else {
+        document.getElementById("padConnStatus").textContent = "🔄 Conectando con la TV...";
+        document.getElementById("padConnStatus").style.color = "#94a3b8";
+        document.getElementById("btnJoinHub").disabled = true;
+
         document.getElementById("hubSyncBadge").textContent = "🔄 Sincronizando con TV...";
         document.getElementById("hubSyncBadge").style.background = "rgba(56, 189, 248, 0.16)";
         document.getElementById("hubSyncBadge").style.color = "#38bdf8";
@@ -311,13 +319,24 @@
       if (conn) {
         try { conn.close(); } catch (_) {}
       }
+      if (attemptTimeout) clearTimeout(attemptTimeout);
 
-      const hubPeerId = `VISIONHUB-${targetRoom}-V${currentTargetCycle}`;
+      // ID único y fijo de la sala para que tanto el QR nuevo como los regresos conecten siempre
+      const hubPeerId = `VISIONHUB-${targetRoom}`;
       const attempt = peer.connect(hubPeerId, { reliable: true });
       conn = attempt;
 
+      // Si en 1.5s no abre (porque la TV aún está cargando), aborta este intento y prueba de nuevo
+      attemptTimeout = setTimeout(() => {
+        if (!connectedToTv && conn === attempt) {
+          try { attempt.close(); } catch (_) {}
+          connectToTvHub();
+        }
+      }, 1500);
+
       attempt.on("open", () => {
         if (conn !== attempt) return;
+        if (attemptTimeout) clearTimeout(attemptTimeout);
         setConnectedUi(true);
         if (retryTimer) {
           clearInterval(retryTimer);
@@ -350,7 +369,7 @@
           const gameObj = GAMES.find(g => g.id === msg.gameId) || GAMES[0];
           const q = new URLSearchParams({
             room: targetRoom,
-            v: String(msg.v || currentTargetCycle),
+            v: String(msg.v || sessionCycle),
             name: myName,
             color: selColor,
             avatar: selAvatar,
@@ -378,7 +397,7 @@
       if (retryTimer) return;
       retryTimer = setInterval(() => {
         if (!connectedToTv) connectToTvHub();
-      }, 850);
+      }, 1600);
     }
 
     peer.on("open", () => {
@@ -425,7 +444,6 @@
 
     document.getElementById("roomCodeText").textContent = "SALA: " + roomCode;
 
-    // El QR siempre apunta al inicio limpio (v=1); los nuevos escaneos entran al ciclo inicial
     const baseUrl = window.location.origin + window.location.pathname;
     const joinUrl = `${baseUrl}?room=${roomCode}`;
     new QRCode(document.getElementById("qrcode"), {
@@ -504,12 +522,12 @@
 
     function initTvPeer() {
       if (peer) { try { peer.destroy(); } catch (_) {} }
-      peer = new Peer(`VISIONHUB-${roomCode}-V${activeCycle}`);
+      peer = new Peer(`VISIONHUB-${roomCode}`);
 
       peer.on("error", (err) => {
+        // Si el socket anterior aún no termina de cerrarse tras regresar de un juego, reintenta en 450ms
         if (err.type === "unavailable-id") {
-          activeCycle++;
-          setTimeout(initTvPeer, 400);
+          setTimeout(initTvPeer, 450);
         }
       });
 
