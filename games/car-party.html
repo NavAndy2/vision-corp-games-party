@@ -419,6 +419,7 @@
   const params = new URLSearchParams(window.location.search);
   const roomCode = params.get("room") || "DEMO";
   const isHost = params.get("host") === "1";
+  const gameCycle = parseInt(params.get("v") || "2", 10) || 2;
 
   function getTrackPoint(track, t) {
     const a = t * Math.PI * 2;
@@ -560,12 +561,14 @@
     let selectedTrack = 0;
     let leavingToHub = false;
 
-    function goBackToHubMobile() {
+    function goBackToHubMobile(nextV) {
       if (leavingToHub) return;
       leavingToHub = true;
       try { peer.destroy(); } catch (_) {}
+      const targetV = nextV || (gameCycle + 1);
       const q = new URLSearchParams({
         room: roomCode,
+        v: String(targetV),
         name: myName,
         color: myColor,
         avatar: myAvatar,
@@ -578,9 +581,9 @@
     document.getElementById("btnPadBackHub").onclick = () => {
       if (conn && conn.open) {
         conn.send({ type: "REQUEST_RETURN_HUB" });
-        setTimeout(goBackToHubMobile, 350);
+        setTimeout(() => goBackToHubMobile(gameCycle + 1), 350);
       } else {
-        goBackToHubMobile();
+        goBackToHubMobile(gameCycle + 1);
       }
     };
 
@@ -629,17 +632,30 @@
 
     const peer = new Peer();
     let conn = null;
+    let connectedGame = false;
+    let retryGameTimer = null;
     const inputState = { left: false, right: false, gas: false, brake: false };
 
     function connectToGameTv() {
-      if (leavingToHub || !peer.id) return;
-      conn = peer.connect("CARPARTY-" + roomCode, { reliable: true });
+      if (leavingToHub || connectedGame || !peer || peer.destroyed || !peer.id) return;
+      if (conn) {
+        try { conn.close(); } catch (_) {}
+      }
 
-      conn.on("open", () => {
-        conn.send({ type: "REGISTER_RACER", name: myName, color: myColor, avatar: myAvatar });
+      const attempt = peer.connect(`CARPARTY-${roomCode}-V${gameCycle}`, { reliable: true });
+      conn = attempt;
+
+      attempt.on("open", () => {
+        if (conn !== attempt) return;
+        connectedGame = true;
+        if (retryGameTimer) {
+          clearInterval(retryGameTimer);
+          retryGameTimer = null;
+        }
+        attempt.send({ type: "REGISTER_RACER", name: myName, color: myColor, avatar: myAvatar });
       });
 
-      conn.on("data", (msg) => {
+      attempt.on("data", (msg) => {
         if (msg.type === "RACE_STARTED") {
           buildTrackScene(scene, TRACKS[msg.trackId] || TRACKS[0]);
           document.getElementById("padTrackPicker").style.display = "none";
@@ -648,7 +664,7 @@
           document.getElementById("padTrackPicker").style.display = "flex";
         }
         if (msg.type === "RETURN_HUB") {
-          goBackToHubMobile();
+          goBackToHubMobile(msg.v || (gameCycle + 1));
         }
         if (msg.type === "STATE_SYNC") {
           const me = msg.racers.find(r => r.name === myName);
@@ -670,12 +686,25 @@
         }
       });
 
-      conn.on("close", () => {
-        if (!leavingToHub) setTimeout(connectToGameTv, 800);
+      attempt.on("close", () => {
+        if (conn === attempt && !leavingToHub) {
+          connectedGame = false;
+          startGameRetryLoop();
+        }
       });
     }
 
-    peer.on("open", connectToGameTv);
+    function startGameRetryLoop() {
+      if (retryGameTimer || leavingToHub) return;
+      retryGameTimer = setInterval(() => {
+        if (!connectedGame && !leavingToHub) connectToGameTv();
+      }, 750);
+    }
+
+    peer.on("open", () => {
+      connectToGameTv();
+      startGameRetryLoop();
+    });
 
     window.addEventListener("beforeunload", () => {
       try { peer.destroy(); } catch (_) {}
@@ -760,6 +789,7 @@
     let raceStartTime = 0;
     let itemBoxes = [];
     let returningToHub = false;
+    let peer = null;
 
     function renderRacersBar() {
       const bar = document.getElementById("tvRacersBar");
@@ -889,21 +919,22 @@
     function returnAllToHub() {
       if (returningToHub) return;
       returningToHub = true;
+      const nextHubCycle = gameCycle + 1;
 
       racers.forEach((r) => {
         if (r.conn && r.conn.open) {
-          try { r.conn.send({ type: "RETURN_HUB" }); } catch (_) {}
+          try { r.conn.send({ type: "RETURN_HUB", v: nextHubCycle }); } catch (_) {}
         }
       });
       extraConns.forEach((c) => {
         if (c && c.open) {
-          try { c.send({ type: "RETURN_HUB" }); } catch (_) {}
+          try { c.send({ type: "RETURN_HUB", v: nextHubCycle }); } catch (_) {}
         }
       });
 
       setTimeout(() => {
-        try { peer.destroy(); } catch (_) {}
-        window.location.href = `../index.html?room=${roomCode}&host=1`;
+        if (peer) { try { peer.destroy(); } catch (_) {} }
+        window.location.href = `../index.html?room=${roomCode}&host=1&v=${nextHubCycle}`;
       }, 220);
     }
 
@@ -920,51 +951,57 @@
       });
     };
 
-    const peer = new Peer("CARPARTY-" + roomCode);
-    peer.on("connection", (conn) => {
-      extraConns.push(conn);
+    function initGameTvPeer() {
+      if (peer) { try { peer.destroy(); } catch (_) {} }
+      peer = new Peer(`CARPARTY-${roomCode}-V${gameCycle}`);
 
-      conn.on("data", (msg) => {
-        if (msg.type === "REGISTER_RACER") {
-          const r = racers.find((item) => item.name === msg.name) || racers.find((item) => !item.conn);
-          if (r) {
-            r.conn = conn;
-            if (raceRunning) conn.send({ type: "RACE_STARTED", trackId: selectedTrackId });
-          }
-        }
-        if (msg.type === "SELECT_TRACK" && !raceRunning) {
-          selectedTrackId = msg.trackId;
-          renderTrackGrid();
-        }
-        if (msg.type === "START_RACE" && !raceRunning) {
-          startRace(msg.trackId ?? selectedTrackId);
-        }
-        if (msg.type === "REQUEST_RETURN_HUB") {
-          returnAllToHub();
-        }
-        if (msg.type === "INPUT") {
-          const r = racers.find((item) => item.conn === conn);
-          if (r) r.input = msg.input;
-        }
-        if (msg.type === "USE_ITEM") {
-          const r = racers.find((item) => item.conn === conn);
-          if (r && r.item && raceRunning) {
-            if (r.item === "🚀") {
-              r.boostTimer = 2.2;
-            } else if (r.item === "⚡") {
-              racers.forEach((other) => {
-                if (other !== r) other.spinTimer = 1.4;
-              });
+      peer.on("connection", (conn) => {
+        extraConns.push(conn);
+
+        conn.on("data", (msg) => {
+          if (msg.type === "REGISTER_RACER") {
+            const r = racers.find((item) => item.name === msg.name) || racers.find((item) => !item.conn);
+            if (r) {
+              r.conn = conn;
+              if (raceRunning) conn.send({ type: "RACE_STARTED", trackId: selectedTrackId });
             }
-            r.item = null;
           }
-        }
+          if (msg.type === "SELECT_TRACK" && !raceRunning) {
+            selectedTrackId = msg.trackId;
+            renderTrackGrid();
+          }
+          if (msg.type === "START_RACE" && !raceRunning) {
+            startRace(msg.trackId ?? selectedTrackId);
+          }
+          if (msg.type === "REQUEST_RETURN_HUB") {
+            returnAllToHub();
+          }
+          if (msg.type === "INPUT") {
+            const r = racers.find((item) => item.conn === conn);
+            if (r) r.input = msg.input;
+          }
+          if (msg.type === "USE_ITEM") {
+            const r = racers.find((item) => item.conn === conn);
+            if (r && r.item && raceRunning) {
+              if (r.item === "🚀") {
+                r.boostTimer = 2.2;
+              } else if (r.item === "⚡") {
+                racers.forEach((other) => {
+                  if (other !== r) other.spinTimer = 1.4;
+                });
+              }
+              r.item = null;
+            }
+          }
+        });
       });
-    });
+    }
 
     window.addEventListener("beforeunload", () => {
-      try { peer.destroy(); } catch (_) {}
+      if (peer) { try { peer.destroy(); } catch (_) {} }
     });
+
+    initGameTvPeer();
 
     let lastFrame = performance.now();
     let syncAccum = 0;
