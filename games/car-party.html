@@ -481,42 +481,42 @@
     {
       id: 0, name: "VALLE NEÓN", icon: "🌃", shape: "city_loop",
       sky: 0x1d4ed8, sun: 0xfef08a, ground: 0x1e293b, road: 0x334155, border: 0x38bdf8,
-      scale: 540, tunnels: [0.32, 0.78], theme: "city", hasWaterfall: false
+      scale: 540, tunnels: [0.32, 0.78], theme: "city", hasWaterfall: false, grassDensity: 120, grassColor: 0x22c55e
     },
     {
       id: 1, name: "COSTA SOL", icon: "🏖️", shape: "bay_curves",
       sky: 0x38bdf8, sun: 0xfde047, ground: 0xfef08a, road: 0x475569, border: 0xf97316,
-      scale: 570, tunnels: [0.46], theme: "beach", hasWaterfall: true
+      scale: 570, tunnels: [0.46], theme: "beach", hasWaterfall: true, grassDensity: 260, grassColor: 0x65a30d
     },
     {
       id: 2, name: "SELVA TURBO", icon: "🌴", shape: "jungle_serpent",
       sky: 0x34d399, sun: 0xfef9c3, ground: 0x15803d, road: 0x3f3f46, border: 0xfacc15,
-      scale: 580, tunnels: [0.24, 0.68], theme: "jungle", hasWaterfall: true
+      scale: 580, tunnels: [0.24, 0.68], theme: "jungle", hasWaterfall: true, grassDensity: 650, grassColor: 0x4ade80
     },
     {
       id: 3, name: "VOLCÁN ROJO", icon: "🌋", shape: "volcano_claw",
       sky: 0x991b1b, sun: 0xf97316, ground: 0x292524, road: 0x1c1917, border: 0xf97316,
-      scale: 600, tunnels: [0.38, 0.82], theme: "volcano", hasWaterfall: false
+      scale: 600, tunnels: [0.38, 0.82], theme: "volcano", hasWaterfall: false, grassDensity: 0, grassColor: 0x1c1917
     },
     {
       id: 4, name: "ALPES CERO", icon: "❄️", shape: "alpine_slalom",
       sky: 0x7dd3fc, sun: 0xffffff, ground: 0xf8fafc, road: 0x64748b, border: 0x0284c7,
-      scale: 560, tunnels: [0.15, 0.58], theme: "snow", hasWaterfall: true
+      scale: 560, tunnels: [0.15, 0.58], theme: "snow", hasWaterfall: true, grassDensity: 0, grassColor: 0xffffff
     },
     {
       id: 5, name: "CAÑÓN DUNA", icon: "🏜️", shape: "canyon_hairpins",
       sky: 0xfdba74, sun: 0xfef08a, ground: 0xd97706, road: 0x57534e, border: 0xfef08a,
-      scale: 610, tunnels: [0.35, 0.72], theme: "desert", hasWaterfall: false
+      scale: 610, tunnels: [0.35, 0.72], theme: "desert", hasWaterfall: false, grassDensity: 90, grassColor: 0xa3e635
     },
     {
       id: 6, name: "BOSQUE COPA", icon: "🌳", shape: "forest_clover",
       sky: 0x60a5fa, sun: 0xfef08a, ground: 0x22c55e, road: 0x374151, border: 0xf43f5e,
-      scale: 570, tunnels: [0.42, 0.88], theme: "forest", hasWaterfall: true
+      scale: 570, tunnels: [0.42, 0.88], theme: "forest", hasWaterfall: true, grassDensity: 750, grassColor: 0x86efac
     },
     {
       id: 7, name: "GALAXIA X", icon: "🚀", shape: "galaxy_star",
       sky: 0x09090b, sun: 0xe879f9, ground: 0x2e1065, road: 0x18181b, border: 0xe879f9,
-      scale: 630, tunnels: [0.20, 0.52, 0.85], theme: "space", hasWaterfall: false
+      scale: 630, tunnels: [0.20, 0.52, 0.85], theme: "space", hasWaterfall: false, grassDensity: 0, grassColor: 0xe879f9
     }
   ];
 
@@ -533,7 +533,6 @@
   const roomCode = (params.get("room") || "DEMO").toUpperCase();
   const isHost = params.get("host") === "1";
 
-  // Textura Cel-Shading de 3 bandas duras para estética Anime auténtica
   const ANIME_GRADIENT = (() => {
     const data = new Uint8Array([85, 175, 255]);
     const tex = new THREE.DataTexture(data, 3, 1, THREE.LuminanceFormat);
@@ -600,89 +599,175 @@
     return new THREE.Vector3(x, 0, z);
   }
 
-  // ================= NUEVAS ENTIDADES DETALLADAS ESTILO ANIME =================
-
-  // Cascada anime con acantilado, agua cayendo animada y espuma en la base
-  function createWaterfall() {
+  // ================= CASCADA MONTAÑOSA CON DESEMBOCADURA, LAGUNA Y RÍO =================
+  function createMountainWaterfall(theme) {
     const g = new THREE.Group();
-    const cliffGeo = new THREE.BoxGeometry(26, 36, 14);
-    const cliff = new THREE.Mesh(cliffGeo, animeMat(0x475569));
-    cliff.position.set(0, 18, -3);
-    addAnimeOutline(cliff, cliffGeo, 1.03);
+    const isSnow = theme === "snow";
+    const rockColor = isSnow ? 0x64748b : 0x475569;
+    const capColor = isSnow ? 0xffffff : 0x16a34a;
 
-    const waterMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-    const water = new THREE.Mesh(new THREE.BoxGeometry(14, 35, 1.4), waterMat);
-    water.position.set(0, 17.5, 4.2);
+    // 1. Cordillera de 3 picos escalonados detrás de la caída
+    [
+      [0, 32, -16, 26, 64],
+      [-22, 24, -14, 19, 48],
+      [22, 22, -14, 18, 44]
+    ].forEach(([mx, my, mz, rad, h]) => {
+      const mGeo = new THREE.ConeGeometry(rad, h, 8);
+      const peak = new THREE.Mesh(mGeo, animeMat(rockColor));
+      peak.position.set(mx, my, mz);
+      addAnimeOutline(peak, mGeo, 1.025);
+      g.add(peak);
 
-    const streakGroup = new THREE.Group();
-    const streakMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
-    for (let i = 0; i < 6; i++) {
-      const st = new THREE.Mesh(new THREE.BoxGeometry(1.4, 5.5, 1.7), streakMat);
-      st.position.set(-4.5 + i * 1.8, (i * 6) % 30 + 3, 4.3);
-      streakGroup.add(st);
-    }
+      // Vegetación o nieve en la cumbre
+      const capGeo = new THREE.ConeGeometry(rad * 0.45, h * 0.36, 8);
+      const cap = new THREE.Mesh(capGeo, animeMat(capColor));
+      cap.position.set(mx, my + h * 0.33, mz);
+      g.add(cap);
+    });
 
-    const foamGroup = new THREE.Group();
-    for (let f = 0; f < 6; f++) {
-      const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6, 1), streakMat);
-      puff.position.set(-5.5 + f * 2.2, 1.2, 5.2 + (f % 2) * 1.2);
-      foamGroup.add(puff);
-    }
-
-    const pool = new THREE.Mesh(
-      new THREE.CylinderGeometry(11, 11, 0.4, 16),
+    // 2. Desembocadura superior (boca de agua entre rocas de donde nace la cascada)
+    const upperBasin = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.5, 9.5, 1.5, 12),
       new THREE.MeshBasicMaterial({ color: 0x0284c7 })
     );
-    pool.position.set(0, 0.2, 7.5);
+    upperBasin.position.set(0, 36.5, -2.5);
+    g.add(upperBasin);
 
-    g.add(cliff, water, streakGroup, foamGroup, pool);
+    // 3. Cortina principal de agua cayendo desde la desembocadura
+    const water = new THREE.Mesh(
+      new THREE.BoxGeometry(13, 37, 1.6),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    water.position.set(0, 18.5, 3.6);
+    g.add(water);
+
+    // Franjas blancas de corriente en caída
+    const streakGroup = new THREE.Group();
+    const streakMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
+    for (let i = 0; i < 8; i++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(1.1, 6.0, 1.9), streakMat);
+      st.position.set(-4.8 + i * 1.38, (i * 5) % 32 + 3, 3.8);
+      streakGroup.add(st);
+    }
+    g.add(streakGroup);
+
+    // 4. Espuma abundante en el impacto con la laguna
+    const foamGroup = new THREE.Group();
+    for (let f = 0; f < 8; f++) {
+      const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(2.5, 1), streakMat);
+      puff.position.set(-6.0 + f * 1.7, 1.1, 4.8 + (f % 2) * 1.4);
+      foamGroup.add(puff);
+    }
+    g.add(foamGroup);
+
+    // 5. Laguna cristalina con orilla de piedras
+    const lagoon = new THREE.Mesh(
+      new THREE.CylinderGeometry(15.5, 16.5, 0.35, 20),
+      new THREE.MeshBasicMaterial({ color: 0x0284c7 })
+    );
+    lagoon.position.set(0, 0.18, 13.5);
+    const lagoonInner = new THREE.Mesh(
+      new THREE.CylinderGeometry(11.5, 11.5, 0.42, 18),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    lagoonInner.position.set(0, 0.21, 13.5);
+    g.add(lagoon, lagoonInner);
+
+    // 6. Riachuelo serpenteante que sale de la laguna hacia el fondo (lejos de la pista)
+    const riverMat = new THREE.MeshBasicMaterial({ color: 0x0284c7 });
+    const riverHighlight = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+    for (let r = 0; r < 7; r++) {
+      const segZ = 26 + r * 11;
+      const segX = Math.sin(r * 0.7) * 5.5;
+      const rSeg = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.3, 12.5), riverMat);
+      rSeg.position.set(segX, 0.15, segZ);
+      rSeg.rotation.y = Math.cos(r * 0.7) * 0.35;
+
+      const rLine = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.35, 8.0), riverHighlight);
+      rLine.position.set(segX, 0.18, segZ);
+      rLine.rotation.y = rSeg.rotation.y;
+      g.add(rSeg, rLine);
+    }
+
     g.userData = { streakGroup, foamGroup };
     return g;
   }
 
-  // Cabaña rústica detallada con troncos, techo a dos aguas, puerta, ventanas y chimenea
+  // ================= CASAS Y CABAÑAS DE ARQUITECTURA ANIME DETALLADA =================
   function createDetailedCabin() {
     const g = new THREE.Group();
     const logMat = animeMat(0x92400e);
+    const trimMat = animeMat(0x451a03);
     const roofMat = animeMat(0xb91c1c);
     const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-    const doorMat = animeMat(0x451a03);
+    const stoneMat = animeMat(0x64748b);
 
-    const bodyGeo = new THREE.BoxGeometry(10.5, 6.8, 8.8);
+    // Base de piedra
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(11.6, 1.0, 10.2), stoneMat);
+    plinth.position.y = 0.5;
+    g.add(plinth);
+
+    // Cuerpo de troncos horizontales marcados
+    const bodyGeo = new THREE.BoxGeometry(10.8, 6.4, 9.2);
     const body = new THREE.Mesh(bodyGeo, logMat);
-    body.position.y = 3.4;
-    addAnimeOutline(body, bodyGeo, 1.04);
+    body.position.y = 4.0;
+    addAnimeOutline(body, bodyGeo, 1.035);
+    g.add(body);
 
-    // Techo triangular extruido a dos aguas
+    for (let l = 0; l < 5; l++) {
+      const logBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 11.4, 8), trimMat);
+      logBeam.rotation.z = Math.PI / 2;
+      logBeam.position.set(0, 1.6 + l * 1.25, 4.65);
+      g.add(logBeam);
+    }
+
+    // Techo a dos aguas con aleros gruesos
     const roofShape = new THREE.Shape();
-    roofShape.moveTo(-6.4, 0);
-    roofShape.lineTo(0, 4.8);
-    roofShape.lineTo(6.4, 0);
+    roofShape.moveTo(-6.8, 0);
+    roofShape.lineTo(0, 5.2);
+    roofShape.lineTo(6.8, 0);
+    roofShape.lineTo(5.8, -0.5);
+    roofShape.lineTo(0, 4.0);
+    roofShape.lineTo(-5.8, -0.5);
     roofShape.closePath();
-    const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 9.8, bevelEnabled: false });
+    const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 10.6, bevelEnabled: false });
     const roof = new THREE.Mesh(roofGeo, roofMat);
-    roof.position.set(0, 6.6, -4.9);
+    roof.position.set(0, 7.1, -5.3);
     addAnimeOutline(roof, roofGeo, 1.03);
+    g.add(roof);
 
-    // Chimenea de piedra
-    const chimGeo = new THREE.BoxGeometry(1.5, 4.2, 1.5);
-    const chim = new THREE.Mesh(chimGeo, animeMat(0x64748b));
-    chim.position.set(3.2, 9.6, -1.8);
+    // Porche delantero con escalón y columnas
+    const porch = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.5, 2.4), trimMat);
+    porch.position.set(0, 0.75, 5.6);
+    const colL = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 5.8, 8), trimMat);
+    colL.position.set(-1.9, 3.6, 6.4);
+    const colR = colL.clone();
+    colR.position.x = 1.9;
+    const porchRoof = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.5, 2.8), roofMat);
+    porchRoof.position.set(0, 6.5, 5.6);
+    g.add(porch, colL, colR, porchRoof);
+
+    // Puerta, ventanas con marco y chimenea
+    const door = new THREE.Mesh(new THREE.BoxGeometry(2.1, 3.8, 0.35), trimMat);
+    door.position.set(0, 2.6, 4.65);
+
+    [[-3.2, 4.2], [3.2, 4.2]].forEach(([wx, wy]) => {
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.1, 0.25), trimMat);
+      frame.position.set(wx, wy, 4.62);
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 0.35), winMat);
+      glass.position.set(wx, wy, 4.66);
+      g.add(frame, glass);
+    });
+
+    const chimGeo = new THREE.BoxGeometry(1.6, 4.6, 1.6);
+    const chim = new THREE.Mesh(chimGeo, stoneMat);
+    chim.position.set(3.4, 10.2, -2.0);
     addAnimeOutline(chim, chimGeo, 1.05);
 
-    // Puerta y ventanas iluminadas
-    const door = new THREE.Mesh(new THREE.BoxGeometry(2.0, 3.6, 0.3), doorMat);
-    door.position.set(0, 1.8, 4.45);
-    const w1 = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.8, 0.3), winMat);
-    w1.position.set(-2.9, 3.6, 4.45);
-    const w2 = w1.clone();
-    w2.position.x = 2.9;
-
-    g.add(body, roof, chim, door, w1, w2);
+    g.add(door, chim);
     return g;
   }
 
-  // Casa normal estilo anime de 2 pisos con balcón, puerta y ventanas
   function createAnimeHouse() {
     const g = new THREE.Group();
     const wallColors = [0xfef9c3, 0xfecdd3, 0xe0f2fe, 0xffedd5];
@@ -690,56 +775,224 @@
     const wCol = wallColors[Math.floor(Math.random() * wallColors.length)];
     const rCol = roofColors[Math.floor(Math.random() * roofColors.length)];
 
-    const baseGeo = new THREE.BoxGeometry(10.0, 8.2, 8.5);
+    const trimMat = animeMat(0x78350f);
+    const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+    // Zócalo y cuerpo principal de 2 pisos
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.9, 9.6), animeMat(0x94a3b8));
+    plinth.position.y = 0.45;
+
+    const baseGeo = new THREE.BoxGeometry(10.6, 8.6, 9.0);
     const base = new THREE.Mesh(baseGeo, animeMat(wCol));
-    base.position.y = 4.1;
-    addAnimeOutline(base, baseGeo, 1.04);
+    base.position.y = 5.0;
+    addAnimeOutline(base, baseGeo, 1.035);
 
-    const roofGeo = new THREE.ConeGeometry(8.2, 4.8, 4);
+    // Moldura divisoria entre 1er y 2do piso
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.45, 9.4), trimMat);
+    belt.position.y = 5.1;
+
+    // Tejado a dos aguas estilo anime japonés/europeo
+    const roofShape = new THREE.Shape();
+    roofShape.moveTo(-6.5, 0);
+    roofShape.lineTo(0, 4.9);
+    roofShape.lineTo(6.5, 0);
+    roofShape.closePath();
+    const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 10.2, bevelEnabled: false });
     const roof = new THREE.Mesh(roofGeo, animeMat(rCol));
-    roof.position.y = 10.6;
-    roof.rotation.y = Math.PI / 4;
-    addAnimeOutline(roof, roofGeo, 1.04);
+    roof.position.set(0, 9.2, -5.1);
+    addAnimeOutline(roof, roofGeo, 1.03);
 
-    const door = new THREE.Mesh(new THREE.BoxGeometry(2.0, 3.4, 0.3), animeMat(0x78350f));
-    door.position.set(-2.2, 1.7, 4.3);
+    // Ventana circular en el ático
+    const atticWin = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.4, 14), winMat);
+    atticWin.rotation.x = Math.PI / 2;
+    atticWin.position.set(0, 11.2, 5.05);
 
-    const winMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    // Puerta con alero
+    const door = new THREE.Mesh(new THREE.BoxGeometry(2.1, 3.6, 0.35), trimMat);
+    door.position.set(-2.4, 2.6, 4.55);
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.4, 1.4), animeMat(rCol));
+    awning.position.set(-2.4, 4.6, 5.1);
+
+    // Ventanas con marcos y jardineras con flores
     [
-      [2.2, 2.5, 4.3],
-      [-2.2, 6.0, 4.3],
-      [2.2, 6.0, 4.3]
-    ].forEach(([wx, wy, wz]) => {
-      const win = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.8, 0.3), winMat);
-      win.position.set(wx, wy, wz);
-      g.add(win);
+      [2.4, 3.0],
+      [-2.4, 7.1],
+      [2.4, 7.1]
+    ].forEach(([wx, wy]) => {
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.0, 0.25), trimMat);
+      frame.position.set(wx, wy, 4.52);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.5, 0.35), winMat);
+      win.position.set(wx, wy, 4.56);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.45, 0.65), trimMat);
+      box.position.set(wx, wy - 1.15, 4.75);
+      const flowers = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.4, 0.55), animeMat(0xf43f5e));
+      flowers.position.set(wx, wy - 0.85, 4.75);
+      g.add(frame, win, box, flowers);
     });
 
-    g.add(base, roof, door);
+    g.add(plinth, base, belt, roof, atticWin, door, awning);
     return g;
   }
 
-  // Matas de césped / pasto anime
-  function createGrassTuft(colorHex = 0x4ade80) {
+  // ================= ÁRBOLES Y VEGETACIÓN CON MAYOR DISEÑO ANIME =================
+  function createLushForestTree() {
+    const g = new THREE.Group();
+    const barkMat = animeMat(0x78350f);
+
+    // Tronco principal + raíces extendidas en la base
+    const trunkGeo = new THREE.CylinderGeometry(1.0, 1.65, 7.4, 9);
+    const trunk = new THREE.Mesh(trunkGeo, barkMat);
+    trunk.position.y = 3.7;
+    addAnimeOutline(trunk, trunkGeo, 1.04);
+    g.add(trunk);
+
+    [0, 1.57, 3.14, 4.71].forEach((ang) => {
+      const root = new THREE.Mesh(new THREE.ConeGeometry(0.65, 2.4, 6), barkMat);
+      root.position.set(Math.cos(ang) * 1.4, 0.8, Math.sin(ang) * 1.4);
+      root.rotation.z = -Math.cos(ang) * 0.65;
+      root.rotation.x = Math.sin(ang) * 0.65;
+      g.add(root);
+    });
+
+    // Ramas secundarias hacia la copa
+    [[-1.6, 5.8, 0.55], [1.6, 6.1, -0.55]].forEach(([bx, by, rz]) => {
+      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 3.4, 7), barkMat);
+      br.position.set(bx, by, 0);
+      br.rotation.z = rz;
+      g.add(br);
+    });
+
+    // Copa frondosa escalonada de 7 volúmenes cel-shaded
+    const greens = [0x15803d, 0x16a34a, 0x22c55e, 0x4ade80];
+    [
+      [0, 8.6, 0, 4.9, 0],
+      [-3.1, 7.5, 1.8, 3.8, 1],
+      [3.2, 7.8, -1.6, 3.9, 1],
+      [0.3, 11.6, 0.2, 4.0, 3],
+      [-2.1, 10.0, -2.0, 3.4, 2],
+      [2.2, 9.8, 2.0, 3.3, 2],
+      [0, 7.6, -2.9, 3.4, 0]
+    ].forEach(([cx, cy, cz, r, ci]) => {
+      const geo = new THREE.DodecahedronGeometry(r, 1);
+      const puff = new THREE.Mesh(geo, animeMat(greens[ci]));
+      puff.position.set(cx, cy, cz);
+      addAnimeOutline(puff, geo, 1.04);
+      g.add(puff);
+    });
+    return g;
+  }
+
+  function createPalmTree() {
+    const g = new THREE.Group();
+    const trunkMat = animeMat(0x92400e);
+    for (let i = 0; i < 7; i++) {
+      const geo = new THREE.CylinderGeometry(0.42 - i * 0.025, 0.65 - i * 0.03, 2.2, 8);
+      const seg = new THREE.Mesh(geo, trunkMat);
+      seg.position.set(Math.sin(i * 0.28) * 1.1, 1.1 + i * 2.0, 0);
+      seg.rotation.z = -0.16;
+      addAnimeOutline(seg, geo, 1.06);
+      g.add(seg);
+    }
+    const topX = Math.sin(6 * 0.28) * 1.1;
+    const topY = 13.8;
+    const leafMatA = animeMat(0x16a34a);
+    const leafMatB = animeMat(0x22c55e);
+    const leafGeo = new THREE.ConeGeometry(1.7, 6.2, 5);
+
+    // Doble corona de hojas tropicales
+    for (let f = 0; f < 8; f++) {
+      const leaf = new THREE.Mesh(leafGeo, f % 2 === 0 ? leafMatA : leafMatB);
+      leaf.position.set(topX, topY, 0);
+      leaf.rotation.z = f % 2 === 0 ? Math.PI / 2.2 : Math.PI / 2.7;
+      leaf.rotation.y = (f / 8) * Math.PI * 2;
+      leaf.translateY(2.6);
+      addAnimeOutline(leaf, leafGeo, 1.05);
+      g.add(leaf);
+    }
+    const cocoMat = animeMat(0x451a03);
+    [0, 1.6, 3.2, 4.8].forEach((ang) => {
+      const c = new THREE.Mesh(new THREE.SphereGeometry(0.52, 8, 8), cocoMat);
+      c.position.set(topX + Math.cos(ang) * 0.8, topY - 0.6, Math.sin(ang) * 0.8);
+      g.add(c);
+    });
+    return g;
+  }
+
+  function createJungleTree() {
+    const g = new THREE.Group();
+    const barkMat = animeMat(0x5c2d16);
+    const trunkGeo = new THREE.CylinderGeometry(1.3, 2.2, 12.5, 9);
+    const trunk = new THREE.Mesh(trunkGeo, barkMat);
+    trunk.position.y = 6.25;
+    addAnimeOutline(trunk, trunkGeo, 1.04);
+    g.add(trunk);
+
+    const c1Geo = new THREE.CylinderGeometry(7.4, 5.6, 2.8, 10);
+    const c1 = new THREE.Mesh(c1Geo, animeMat(0x15803d));
+    c1.position.y = 12.2;
+    addAnimeOutline(c1, c1Geo, 1.04);
+
+    const c2Geo = new THREE.DodecahedronGeometry(5.2, 1);
+    const c2 = new THREE.Mesh(c2Geo, animeMat(0x22c55e));
+    c2.position.y = 15.4;
+    addAnimeOutline(c2, c2Geo, 1.04);
+
+    const vineMat = animeMat(0x4ade80);
+    [[-4.0, 0], [4.0, 0], [0, 4.0], [0, -4.0]].forEach(([vx, vz]) => {
+      const vine = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 6.2, 6), vineMat);
+      vine.position.set(vx, 8.2, vz);
+      g.add(vine);
+    });
+
+    g.add(c1, c2);
+    return g;
+  }
+
+  function createJungleTotem() {
+    const g = new THREE.Group();
+    const stoneGeo = new THREE.BoxGeometry(3.4, 9.5, 3.4);
+    const stone = new THREE.Mesh(stoneGeo, animeMat(0x64748b));
+    stone.position.y = 4.75;
+    addAnimeOutline(stone, stoneGeo, 1.05);
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+    const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.3), eyeMat);
+    e1.position.set(-0.7, 6.8, 1.75);
+    const e2 = e1.clone();
+    e2.position.x = 0.7;
+    g.add(stone, e1, e2);
+    return g;
+  }
+
+  // Matas de césped / pasto denso estilo anime con opción de florecillas
+  function createGrassTuft(colorHex = 0x4ade80, withFlower = false) {
     const g = new THREE.Group();
     const mat = animeMat(colorHex);
-    const bladeGeo = new THREE.ConeGeometry(0.45, 2.1, 5);
+    const bladeGeo = new THREE.ConeGeometry(0.55, 2.5, 5);
     [
       [0, 0, 0, 0],
-      [-0.6, 0.2, 0.35, 0.2],
-      [0.6, -0.2, -0.35, -0.2],
-      [0.2, 0.5, 0.15, -0.32],
-      [-0.3, -0.5, -0.2, 0.32]
+      [-0.85, 0.3, 0.38, 0.22],
+      [0.85, -0.3, -0.38, -0.22],
+      [0.3, 0.75, 0.18, -0.35],
+      [-0.4, -0.75, -0.22, 0.35],
+      [1.2, 0.5, -0.45, -0.15],
+      [-1.1, -0.4, 0.42, 0.18]
     ].forEach(([bx, bz, rz, rx]) => {
       const b = new THREE.Mesh(bladeGeo, mat);
-      b.position.set(bx, 1.0, bz);
+      b.position.set(bx, 1.2, bz);
       b.rotation.set(rx, 0, rz);
       g.add(b);
     });
+
+    if (withFlower) {
+      const fCols = [0xfef08a, 0xf43f5e, 0xffffff, 0x38bdf8];
+      const fCol = fCols[Math.floor(Math.random() * fCols.length)];
+      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.45, 7, 7), new THREE.MeshBasicMaterial({ color: fCol }));
+      fl.position.set(0.2, 2.4, 0.1);
+      g.add(fl);
+    }
     return g;
   }
 
-  // Grupo de piedras / rocas con contorno anime
   function createRockCluster(colorHex = 0x64748b, withMoss = false) {
     const g = new THREE.Group();
     const rockMat = animeMat(colorHex);
@@ -764,7 +1017,6 @@
     return g;
   }
 
-  // Troncos y ramas caídas en el suelo
   function createFallenBranch(charred = false) {
     const g = new THREE.Group();
     const mat = animeMat(charred ? 0x1c1917 : 0x78350f);
@@ -778,109 +1030,6 @@
     twig.position.set(0.8, 0.8, 0.7);
     twig.rotation.set(0.5, 0.4, 0.8);
     g.add(main, twig);
-    return g;
-  }
-
-  function createPalmTree() {
-    const g = new THREE.Group();
-    const trunkMat = animeMat(0x92400e);
-    for (let i = 0; i < 6; i++) {
-      const geo = new THREE.CylinderGeometry(0.45 - i * 0.03, 0.62 - i * 0.03, 2.3, 8);
-      const seg = new THREE.Mesh(geo, trunkMat);
-      seg.position.set(Math.sin(i * 0.28) * 0.85, 1.15 + i * 2.1, 0);
-      seg.rotation.z = -0.15;
-      addAnimeOutline(seg, geo, 1.06);
-      g.add(seg);
-    }
-    const topX = Math.sin(5 * 0.28) * 0.85;
-    const topY = 12.2;
-    const leafMat = animeMat(0x16a34a);
-    const leafGeo = new THREE.ConeGeometry(1.6, 5.8, 5);
-    for (let f = 0; f < 7; f++) {
-      const leaf = new THREE.Mesh(leafGeo, leafMat);
-      leaf.position.set(topX, topY, 0);
-      leaf.rotation.z = Math.PI / 2.25;
-      leaf.rotation.y = (f / 7) * Math.PI * 2;
-      leaf.translateY(2.4);
-      addAnimeOutline(leaf, leafGeo, 1.05);
-      g.add(leaf);
-    }
-    const cocoMat = animeMat(0x451a03);
-    [0, 2.1, 4.2].forEach((ang) => {
-      const c = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 8), cocoMat);
-      c.position.set(topX + Math.cos(ang) * 0.75, topY - 0.55, Math.sin(ang) * 0.75);
-      g.add(c);
-    });
-    return g;
-  }
-
-  function createJungleTree() {
-    const g = new THREE.Group();
-    const trunkGeo = new THREE.CylinderGeometry(1.2, 1.9, 11.5, 9);
-    const trunk = new THREE.Mesh(trunkGeo, animeMat(0x5c2d16));
-    trunk.position.y = 5.75;
-    addAnimeOutline(trunk, trunkGeo, 1.04);
-    g.add(trunk);
-
-    const c1Geo = new THREE.CylinderGeometry(6.8, 5.2, 2.6, 10);
-    const c1 = new THREE.Mesh(c1Geo, animeMat(0x15803d));
-    c1.position.y = 11.2;
-    addAnimeOutline(c1, c1Geo, 1.04);
-
-    const c2Geo = new THREE.DodecahedronGeometry(4.8, 1);
-    const c2 = new THREE.Mesh(c2Geo, animeMat(0x22c55e));
-    c2.position.y = 14.2;
-    addAnimeOutline(c2, c2Geo, 1.04);
-
-    const vineMat = animeMat(0x4ade80);
-    [[-3.5, 0], [3.5, 0], [0, 3.5], [0, -3.5]].forEach(([vx, vz]) => {
-      const vine = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 5.5, 6), vineMat);
-      vine.position.set(vx, 7.6, vz);
-      g.add(vine);
-    });
-
-    g.add(c1, c2);
-    return g;
-  }
-
-  function createJungleTotem() {
-    const g = new THREE.Group();
-    const stoneGeo = new THREE.BoxGeometry(3.4, 9.5, 3.4);
-    const stone = new THREE.Mesh(stoneGeo, animeMat(0x64748b));
-    stone.position.y = 4.75;
-    addAnimeOutline(stone, stoneGeo, 1.05);
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-    const e1 = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.3), eyeMat);
-    e1.position.set(-0.7, 6.8, 1.75);
-    const e2 = e1.clone();
-    e2.position.x = 0.7;
-    g.add(stone, e1, e2);
-    return g;
-  }
-
-  function createLushForestTree() {
-    const g = new THREE.Group();
-    const trunkGeo = new THREE.CylinderGeometry(0.95, 1.45, 6.8, 8);
-    const trunk = new THREE.Mesh(trunkGeo, animeMat(0x78350f));
-    trunk.position.y = 3.4;
-    addAnimeOutline(trunk, trunkGeo, 1.05);
-    g.add(trunk);
-
-    const greens = [0x16a34a, 0x22c55e, 0x4ade80];
-    [
-      [0, 7.8, 0, 4.6, 0],
-      [-2.7, 6.9, 1.6, 3.5, 1],
-      [2.8, 7.2, -1.4, 3.6, 1],
-      [0.4, 10.4, 0.3, 3.7, 2],
-      [-1.7, 9.2, -1.7, 3.1, 0],
-      [1.8, 9.0, 1.7, 3.0, 2]
-    ].forEach(([cx, cy, cz, r, ci]) => {
-      const geo = new THREE.DodecahedronGeometry(r, 1);
-      const puff = new THREE.Mesh(geo, animeMat(greens[ci]));
-      puff.position.set(cx, cy, cz);
-      addAnimeOutline(puff, geo, 1.04);
-      g.add(puff);
-    });
     return g;
   }
 
@@ -1084,7 +1233,6 @@
     return g;
   }
 
-  // Selector rico de entidades por mapa: árboles, casas/cabañas, piedras, pasto, ramas, etc.
   function createAnimeProp(theme, idx) {
     const mod = idx % 10;
     switch (theme) {
@@ -1093,7 +1241,7 @@
         if (mod === 1) return createDetailedCabin();
         if (mod === 2 || mod === 3) return createPalmTree();
         if (mod === 4 || mod === 5) return createJungleTree();
-        if (mod === 6 || mod === 7) return createGrassTuft(0x22c55e);
+        if (mod === 6 || mod === 7) return createGrassTuft(0x4ade80, true);
         if (mod === 8) return createRockCluster(0x64748b, true);
         return createFallenBranch(false);
 
@@ -1101,7 +1249,7 @@
         if (mod === 0 || mod === 1) return createBeachUmbrella();
         if (mod === 2) return createAnimeHouse();
         if (mod === 3 || mod === 4 || mod === 5) return createPalmTree();
-        if (mod === 6 || mod === 7) return createGrassTuft(0x84cc16);
+        if (mod === 6 || mod === 7) return createGrassTuft(0x84cc16, false);
         return createRockCluster(0x94a3b8, false);
 
       case "forest":
@@ -1109,7 +1257,7 @@
         if (mod === 1) return createAnimeHouse();
         if (mod === 2 || mod === 3) return createAnimeMushroom();
         if (mod === 4 || mod === 5) return createLushForestTree();
-        if (mod === 6 || mod === 7) return createGrassTuft(0x4ade80);
+        if (mod === 6 || mod === 7) return createGrassTuft(0x86efac, true);
         if (mod === 8) return createRockCluster(0x64748b, true);
         return createFallenBranch(false);
 
@@ -1144,11 +1292,9 @@
     }
   }
 
-  // Entrada / Arco de salida temático según cada mapa
   function createThemedStartGate(theme) {
     const gate = new THREE.Group();
     if (theme === "forest" || theme === "snow") {
-      // Arco rústico de cabaña / madera con cartel
       const wood = animeMat(0x78350f);
       const p1 = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 13.5, 10), wood);
       p1.position.set(-ROAD_WIDTH / 2 - 1.0, 6.75, 0);
@@ -1158,7 +1304,6 @@
       beam.position.set(0, 12.6, 0);
       gate.add(p1, p2, beam);
     } else if (theme === "jungle" || theme === "volcano" || theme === "desert") {
-      // Portales de piedra tallada con antorchas brillantes
       const stone = animeMat(theme === "desert" ? 0xd97706 : 0x475569);
       const p1 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 14, 2.6), stone);
       p1.position.set(-ROAD_WIDTH / 2 - 1.2, 7, 0);
@@ -1172,7 +1317,6 @@
       fire2.position.x = ROAD_WIDTH / 2 + 1.2;
       gate.add(p1, p2, top, fire1, fire2);
     } else {
-      // Arco futurista / anime con luz superior
       const pillarMat = animeMat(0xfacc15);
       const leftP = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.2, 13, 12), pillarMat);
       leftP.position.set(-ROAD_WIDTH / 2 - 0.8, 6.5, 0);
@@ -1208,7 +1352,7 @@
   function buildTrackScene(scene, track) {
     while (scene.children.length > 0) scene.remove(scene.children[0]);
     scene.background = new THREE.Color(track.sky);
-    scene.fog = new THREE.Fog(track.sky, 400, 1200);
+    scene.fog = new THREE.Fog(track.sky, 420, 1250);
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.25);
     scene.add(hemi);
@@ -1216,7 +1360,6 @@
     dir.position.set(240, 340, 180);
     scene.add(dir);
 
-    // Sol gigante estilo anime
     const sun = new THREE.Mesh(
       new THREE.CircleGeometry(95, 24),
       new THREE.MeshBasicMaterial({ color: track.sun })
@@ -1224,7 +1367,6 @@
     sun.position.set(0, 180, -980);
     scene.add(sun);
 
-    // Suelo gigante cel-shaded
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(4200, 4200),
       animeMat(track.ground)
@@ -1233,7 +1375,6 @@
     floor.position.y = -0.35;
     scene.add(floor);
 
-    // Nubes estilo anime
     const clouds = [];
     for (let i = 0; i < 36; i++) {
       const cloud = createToonCloud();
@@ -1244,7 +1385,6 @@
       clouds.push(cloud);
     }
 
-    // Carretera con 420 segmentos suaves y puntos cacheados (720) para física precisa sin parones
     const segments = 420;
     const roadMat = animeMat(track.road);
     const curbMatA = animeMat(track.border);
@@ -1289,7 +1429,6 @@
       scene.add(segGroup);
     }
 
-    // Túneles iluminados estilo anime
     (track.tunnels || []).forEach((tt) => {
       const tunnelSegs = 16;
       for (let k = -tunnelSegs / 2; k <= tunnelSegs / 2; k++) {
@@ -1308,42 +1447,78 @@
       }
     });
 
-    // Cascadas animadas en los mapas que corresponden
+    // Cascadas montañosas con desembocadura, laguna y río lejos de la pista
     const waterfalls = [];
     if (track.hasWaterfall) {
-      [0.18, 0.62].forEach((wt) => {
+      [0.16, 0.64].forEach((wt) => {
         const pt = getTrackPoint(track, wt);
         const next = getTrackPoint(track, (wt + 0.008) % 1);
         const yaw = Math.atan2(next.x - pt.x, next.z - pt.z);
-        const wfX = pt.x + Math.cos(yaw) * 44;
-        const wfZ = pt.z - Math.sin(yaw) * 44;
+        const outDirX = Math.cos(yaw);
+        const outDirZ = -Math.sin(yaw);
+
+        // Posicionar montaña lejos del asfalto para que ni la laguna ni el río toquen la pista
+        const wfX = pt.x + outDirX * 115;
+        const wfZ = pt.z + outDirZ * 115;
 
         let blocked = false;
-        for (let s = 0; s < denseSamples.length; s += 4) {
+        for (let s = 0; s < denseSamples.length; s += 3) {
           const sp = denseSamples[s];
-          if ((sp.x - wfX) ** 2 + (sp.z - wfZ) ** 2 < (ROAD_WIDTH + 18) ** 2) {
+          if ((sp.x - wfX) ** 2 + (sp.z - wfZ) ** 2 < (ROAD_WIDTH + 68) ** 2) {
             blocked = true;
             break;
           }
         }
         if (!blocked) {
-          const wf = createWaterfall();
+          const wf = createMountainWaterfall(track.theme);
           wf.position.set(wfX, 0, wfZ);
-          wf.lookAt(pt.x, 0, pt.z);
+          // Orientar la cascada mirando hacia el exterior (alejando el río de la carretera)
+          wf.lookAt(wfX + outDirX * 40, 0, wfZ + outDirZ * 40);
           scene.add(wf);
           waterfalls.push(wf);
         }
       });
     }
 
-    // Relleno abundante de entidades: casas, cabañas, árboles, piedras, césped, ramas
+    // Relleno masivo de praderas de césped/pasto en los mapas que corresponde
+    const grassCount = track.grassDensity || 0;
+    for (let gIdx = 0; gIdx < grassCount; gIdx++) {
+      const t = (gIdx / grassCount + (gIdx % 7) * 0.003) % 1;
+      const pt = getTrackPoint(track, t);
+      const next = getTrackPoint(track, (t + 0.008) % 1);
+      const yaw = Math.atan2(next.x - pt.x, next.z - pt.z);
+      const side = gIdx % 2 === 0 ? 1 : -1;
+      const offset = ROAD_WIDTH * 0.8 + 4 + (gIdx % 18) * 11;
+
+      const gx = pt.x + Math.cos(yaw) * side * offset;
+      const gz = pt.z - Math.sin(yaw) * side * offset;
+
+      let onRoad = false;
+      for (let s = 0; s < denseSamples.length; s += 4) {
+        const sp = denseSamples[s];
+        if ((sp.x - gx) ** 2 + (sp.z - gz) ** 2 < (ROAD_WIDTH * 0.72) ** 2) {
+          onRoad = true;
+          break;
+        }
+      }
+      if (onRoad) continue;
+
+      const tuft = createGrassTuft(track.grassColor, gIdx % 5 === 0);
+      tuft.position.set(gx, 0, gz);
+      tuft.rotation.y = (gIdx * 1.9) % (Math.PI * 2);
+      const gScale = 0.85 + (gIdx % 4) * 0.25;
+      tuft.scale.set(gScale, gScale, gScale);
+      scene.add(tuft);
+    }
+
+    // Relleno de árboles, casas, cabañas, piedras y ramas por todo el entorno
     for (let i = 0; i < 540; i++) {
       const t = (i / 540 + 0.01) % 1;
       const pt = getTrackPoint(track, t);
       const next = getTrackPoint(track, (t + 0.008) % 1);
       const yaw = Math.atan2(next.x - pt.x, next.z - pt.z);
       const side = i % 2 === 0 ? 1 : -1;
-      const offset = ROAD_WIDTH * 0.95 + 8 + (i % 11) * 21;
+      const offset = ROAD_WIDTH * 0.98 + 9 + (i % 11) * 21;
 
       const decoX = pt.x + Math.cos(yaw) * side * offset;
       const decoZ = pt.z - Math.sin(yaw) * side * offset;
@@ -1351,7 +1526,7 @@
       let tooClose = false;
       for (let s = 0; s < denseSamples.length; s += 3) {
         const sp = denseSamples[s];
-        if ((sp.x - decoX) ** 2 + (sp.z - decoZ) ** 2 < (ROAD_WIDTH + 8) ** 2) {
+        if ((sp.x - decoX) ** 2 + (sp.z - decoZ) ** 2 < (ROAD_WIDTH + 9) ** 2) {
           tooClose = true;
           break;
         }
@@ -1366,7 +1541,6 @@
       scene.add(prop);
     }
 
-    // Entrada / Arco de meta temático
     const startPt = getTrackPoint(track, 0);
     const nextPt = getTrackPoint(track, 0.006);
     const startAngle = Math.atan2(nextPt.x - startPt.x, nextPt.z - startPt.z);
@@ -1375,7 +1549,6 @@
     gate.rotation.y = startAngle;
     scene.add(gate);
 
-    // Cajas de poderes
     const itemBoxes = [];
     [0.09, 0.22, 0.36, 0.50, 0.64, 0.78, 0.91].forEach((tPos) => {
       const pt = getTrackPoint(track, tPos);
@@ -1835,7 +2008,7 @@
       slowTimer: 0,
       shieldTimer: 0,
       mesh: null,
-      cam: new THREE.PerspectiveCamera(65, 1, 0.1, 1180)
+      cam: new THREE.PerspectiveCamera(65, 1, 0.1, 1220)
     }));
 
     const extraConns = [];
@@ -2162,7 +2335,6 @@
     let lastFrame = performance.now();
     let syncAccum = 0;
 
-    // Cálculo exacto sobre los 720 puntos cacheados del circuito para evitar parones falsos
     function estimateTrackT(samples, x, z) {
       if (!samples || samples.length === 0) return { t: 0, distSq: 0 };
       let bestIdx = 0;
@@ -2187,12 +2359,11 @@
       sceneEntities.itemBoxes.forEach((b) => { b.rotation.y += dt * 2.5; });
       sceneEntities.clouds.forEach((c) => { c.rotation.y += dt * 0.035; });
 
-      // Animación continua de cascadas
       sceneEntities.waterfalls.forEach((wf) => {
         if (wf.userData.streakGroup) {
           wf.userData.streakGroup.children.forEach((st) => {
-            st.position.y -= dt * 28;
-            if (st.position.y < 3) st.position.y = 33;
+            st.position.y -= dt * 30;
+            if (st.position.y < 3) st.position.y = 35;
           });
         }
         if (wf.userData.foamGroup) {
@@ -2331,7 +2502,6 @@
 
           const est = estimateTrackT(sceneEntities.denseSamples, r.x, r.z);
 
-          // Solo ralentiza levemente cuando realmente te sales fuera de los bordes de la carretera
           if (est.distSq > (ROAD_WIDTH * 0.95) ** 2 && r.boostTimer <= 0 && r.shieldTimer <= 0) {
             r.speed *= Math.pow(0.45, dt);
           }
