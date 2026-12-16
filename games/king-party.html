@@ -1,1 +1,1339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VISION CORP — EL REY DE LA COLINA</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    /* ================= VISTA TV ================= */
+    #tvScreen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #0b1120;
+      overflow: hidden;
+    }
 
+    #tvCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tv-top-bar {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .score-board {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .score-card {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-left-width: 6px;
+      border-radius: 14px;
+      padding: 8px 14px;
+      min-width: 148px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .score-card.is-king {
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.45);
+    }
+
+    .timer-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 8px 20px;
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-hub-back {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #introOverlay, #podiumOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(circle at top, rgba(30, 41, 59, 0.95) 0%, rgba(11, 17, 32, 0.98) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #podiumOverlay {
+      display: none;
+    }
+
+    .arena-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 780px;
+      width: 100%;
+      margin: 18px 0;
+    }
+
+    .arena-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 16px 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .arena-card.selected {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .podium-list {
+      width: 100%;
+      max-width: 520px;
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .podium-row {
+      background: var(--panel);
+      padding: 14px 18px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+
+    #countdownBanner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 5rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-shadow: 0 6px 0 #9a3412, 0 12px 30px rgba(0, 0, 0, 0.8);
+      z-index: 35;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* ================= VISTA CELULAR MANDO ================= */
+    #padScreen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      overflow: hidden;
+    }
+
+    .pad-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .pad-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .pov-guide-frame {
+      position: absolute;
+      top: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(38vh, 175px);
+      height: min(38vh, 175px);
+      border-radius: 18px;
+      border: 3px solid rgba(250, 204, 21, 0.6);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      background: #020617;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    #povCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pov-guide-label {
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 1px 3px #000;
+    }
+
+    #padSetupOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(15, 23, 42, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .pad-arenas-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 560px;
+      margin: 12px 0;
+    }
+
+    .pad-arena-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px 6px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .pad-arena-btn.selected {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.22);
+    }
+
+    .pad-controls {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 16px 24px;
+      pointer-events: none;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 64px);
+      grid-template-rows: repeat(2, 64px);
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 14px;
+      align-items: flex-end;
+    }
+
+    .ctrl-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      border: 3px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-size: 1.55rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .ctrl-btn:active, .ctrl-btn.pressed {
+      background: rgba(250, 204, 21, 0.5);
+      border-color: var(--gold);
+      transform: translateY(3px) scale(0.96);
+    }
+
+    .btn-dash {
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      border-color: #fed7aa;
+      box-shadow: 0 6px 0 #7c2d12;
+      flex-direction: column;
+      font-size: 1.8rem;
+    }
+
+    .btn-jump {
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      border-color: #bfdbfe;
+      box-shadow: 0 5px 0 #1e3a8a;
+      flex-direction: column;
+      font-size: 1.6rem;
+    }
+
+    .btn-power {
+      width: 120px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      border-color: #fef08a;
+      color: #111827;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 0 #a16207;
+      gap: 6px;
+    }
+
+    .sub-lbl {
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PANTALLA TV ================= -->
+  <div id="tvScreen">
+    <div class="tv-top-bar">
+      <div class="score-board" id="tvScoreBoard"></div>
+      <div class="timer-box" id="tvTimerBox">👑 01:30</div>
+      <button id="btnTvBackHub" class="btn-hub-back">⬅ VOLVER AL INICIO</button>
+    </div>
+
+    <div id="countdownBanner">3</div>
+
+    <!-- Selección de arena -->
+    <div id="introOverlay">
+      <div class="brand-tag">VISION CORP // EL REY DE LA COLINA • SALA <span id="tvRoomLabel">---</span></div>
+      <h1 style="font-size:2.3rem; font-weight:900; margin-bottom:6px;">CONQUISTA LA CIMA</h1>
+      <p style="color:#cbd5e1; max-width:580px;">Mantente dentro del aro dorado para sumar puntos. ¡Empuja a tus rivales fuera de la colina antes de que acabe el tiempo!</p>
+      <div class="arena-grid" id="tvArenaGrid"></div>
+      <button id="btnStartTv" class="btn-start" style="max-width:360px;">👑 COMENZAR BATALLA</button>
+    </div>
+
+    <canvas id="tvCanvas"></canvas>
+
+    <!-- Podio final -->
+    <div id="podiumOverlay">
+      <div class="brand-tag">TIEMPO AGOTADO</div>
+      <h1 style="font-size:2.6rem; font-weight:900; color:var(--gold);">👑 NUEVO REY DE LA COLINA</h1>
+      <div class="podium-list" id="podiumList"></div>
+      <div style="display:flex; gap:14px; max-width:520px; width:100%;">
+        <button id="btnReplayTv" class="btn-start">🔄 REVANCHA</button>
+        <button id="btnFinishHubTv" class="btn-start" style="background:linear-gradient(180deg,#3b82f6,#1d4ed8); box-shadow:0 6px 0 #1e3a8a;">🏠 VOLVER AL INICIO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PANTALLA CELULAR MANDO ================= -->
+  <div id="padScreen">
+    <div id="rotatePrompt">
+      <div class="phone-anim">📱</div>
+      <h2 style="color:var(--gold); margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
+      <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para jugar.</p>
+    </div>
+
+    <div class="pad-hud-top">
+      <div class="pad-pill" id="padPlayerBadge">👑 JUGADOR</div>
+      <div class="pad-pill" id="padScoreInfo">0 PTS • #1</div>
+      <button id="btnPadBackHub" class="btn-hub-back" style="pointer-events:auto; padding:6px 12px; font-size:0.8rem;">🏠 INICIO</button>
+    </div>
+
+    <div class="pov-guide-frame">
+      <canvas id="povCanvas"></canvas>
+      <div class="pov-guide-label">TU PERSONAJE</div>
+    </div>
+
+    <div id="padSetupOverlay">
+      <div id="padLeaderBox" style="display:none; width:100%; max-width:580px;">
+        <div class="brand-tag">👑 ERES EL LÍDER — ELIGE ARENA</div>
+        <div class="pad-arenas-row" id="padArenaRow"></div>
+        <button id="btnStartPad" class="btn-start" style="max-width:320px; padding:11px;" disabled>🔄 ENLAZANDO CON TV...</button>
+      </div>
+      <div id="padGuestWait" style="display:none;">
+        <div style="font-size:2.2rem; margin-bottom:6px;">👑</div>
+        <h3 style="color:var(--gold);">LISTOS PARA LA CIMA</h3>
+        <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie la batalla...</p>
+      </div>
+    </div>
+
+    <div class="pad-controls">
+      <!-- Cruceta de movimiento 360° -->
+      <div class="dpad-grid">
+        <div></div>
+        <button class="ctrl-btn" id="btnUp">▲</button>
+        <div></div>
+        <button class="ctrl-btn" id="btnLeft">◀</button>
+        <button class="ctrl-btn" id="btnDown">▼</button>
+        <button class="ctrl-btn" id="btnRight">▶</button>
+      </div>
+
+      <!-- Poder + Salto + Embestida -->
+      <div class="action-group">
+        <button class="ctrl-btn btn-power" id="btnPower">
+          <span id="btnPowerIcon">🎁</span>
+          <span class="sub-lbl" id="btnPowerLbl">PODER</span>
+        </button>
+        <div class="action-row">
+          <button class="ctrl-btn btn-jump" id="btnJump">
+            <span>⬆️</span>
+            <span class="sub-lbl">SALTAR</span>
+          </button>
+          <button class="ctrl-btn btn-dash" id="btnDash">
+            <span>💥</span>
+            <span class="sub-lbl">EMPUJAR</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const ARENAS = [
+    {
+      id: 0, name: "MONTE ESMERALDA", icon: "⛰️",
+      sky: 0x38bdf8, ground: 0x15803d, hillBase: 0x22c55e, hillMid: 0x4ade80, hillTop: 0xfef08a, rock: 0x64748b
+    },
+    {
+      id: 1, name: "TEMPLO VOLCÁN", icon: "🌋",
+      sky: 0x7f1d1d, ground: 0x1c1917, hillBase: 0x44403c, hillMid: 0x78716c, hillTop: 0xf97316, rock: 0x292524
+    },
+    {
+      id: 2, name: "CUMBRE GLACIAL", icon: "❄️",
+      sky: 0x7dd3fc, ground: 0xe2e8f0, hillBase: 0x93c5fd, hillMid: 0xbae6fd, hillTop: 0xffffff, rock: 0x475569
+    }
+  ];
+
+  const HILL_POWERUPS = [
+    { id: "SUPER_PUSH", icon: "💪", label: "MEGA EMPUJE" },
+    { id: "SHIELD", icon: "🛡️", label: "ANCLA" },
+    { id: "SPEED", icon: "⚡", label: "TURBO" }
+  ];
+
+  const GAME_DURATION = 90;
+  const params = new URLSearchParams(window.location.search);
+  const roomCode = (params.get("room") || "DEMO").toUpperCase();
+  const isHost = params.get("host") === "1";
+
+  const ANIME_GRADIENT = (() => {
+    const data = new Uint8Array([85, 175, 255]);
+    const tex = new THREE.DataTexture(data, 3, 1, THREE.LuminanceFormat);
+    tex.minFilter = THREE.NearestFilter;
+    tex.magFilter = THREE.NearestFilter;
+    tex.needsUpdate = true;
+    return tex;
+  })();
+
+  function animeMat(colorHex) {
+    return new THREE.MeshToonMaterial({ color: colorHex, gradientMap: ANIME_GRADIENT });
+  }
+
+  function addAnimeOutline(mesh, geo, scale = 1.05) {
+    const out = new THREE.Mesh(
+      geo,
+      new THREE.MeshBasicMaterial({ color: 0x090d16, side: THREE.BackSide })
+    );
+    out.scale.set(scale, scale, scale);
+    mesh.add(out);
+  }
+
+  // Altura de la colina según la distancia radial al centro (0,0)
+  function getHillHeight(x, z) {
+    const dist = Math.hypot(x, z);
+    if (dist <= 11) return 9.0;       // Meseta superior
+    if (dist <= 18) return 9.0 - ((dist - 11) / 7) * 4.5; // Rampa superior
+    if (dist <= 26) return 4.5;       // Terraza intermedia
+    if (dist <= 34) return 4.5 - ((dist - 26) / 8) * 4.5; // Rampa inferior
+    return 0;                         // Llano exterior
+  }
+
+  function createAnimeTree(colorLeaf = 0x16a34a) {
+    const g = new THREE.Group();
+    const trunkGeo = new THREE.CylinderGeometry(0.8, 1.3, 6.2, 8);
+    const trunk = new THREE.Mesh(trunkGeo, animeMat(0x78350f));
+    trunk.position.y = 3.1;
+    addAnimeOutline(trunk, trunkGeo, 1.05);
+    g.add(trunk);
+
+    [
+      [0, 7.6, 0, 4.0],
+      [-2.3, 6.5, 1.4, 3.0],
+      [2.3, 6.7, -1.4, 3.1],
+      [0, 10.0, 0, 3.2]
+    ].forEach(([cx, cy, cz, r]) => {
+      const geo = new THREE.DodecahedronGeometry(r, 1);
+      const puff = new THREE.Mesh(geo, animeMat(colorLeaf));
+      puff.position.set(cx, cy, cz);
+      addAnimeOutline(puff, geo, 1.04);
+      g.add(puff);
+    });
+    return g;
+  }
+
+  function buildArenaScene(scene, arena) {
+    while (scene.children.length > 0) scene.remove(scene.children[0]);
+    scene.background = new THREE.Color(arena.sky);
+    scene.fog = new THREE.Fog(arena.sky, 140, 420);
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.25);
+    scene.add(hemi);
+    const dir = new THREE.DirectionalLight(0xffffff, 1.0);
+    dir.position.set(80, 140, 70);
+    scene.add(dir);
+
+    // Suelo base
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(64, 68, 2, 32),
+      animeMat(arena.ground)
+    );
+    floor.position.y = -1;
+    scene.add(floor);
+
+    // Plataforma inferior de la colina
+    const tier1Geo = new THREE.CylinderGeometry(26, 34, 4.5, 32);
+    const tier1 = new THREE.Mesh(tier1Geo, animeMat(arena.hillBase));
+    tier1.position.y = 2.25;
+    addAnimeOutline(tier1, tier1Geo, 1.015);
+    scene.add(tier1);
+
+    // Meseta superior de la colina
+    const tier2Geo = new THREE.CylinderGeometry(11, 18, 4.5, 32);
+    const tier2 = new THREE.Mesh(tier2Geo, animeMat(arena.hillMid));
+    tier2.position.y = 6.75;
+    addAnimeOutline(tier2, tier2Geo, 1.02);
+    scene.add(tier2);
+
+    // Pilares decorativos alrededor de la colina
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2;
+      const px = Math.cos(ang) * 42;
+      const pz = Math.sin(ang) * 42;
+      const pilGeo = new THREE.BoxGeometry(2.8, 9, 2.8);
+      const pil = new THREE.Mesh(pilGeo, animeMat(arena.rock));
+      pil.position.set(px, 4.5, pz);
+      addAnimeOutline(pil, pilGeo, 1.05);
+      scene.add(pil);
+
+      if (i % 2 === 0) {
+        const tree = createAnimeTree(arena.id === 2 ? 0x38bdf8 : arena.id === 1 ? 0xea580c : 0x22c55e);
+        tree.position.set(Math.cos(ang + 0.38) * 50, 0, Math.sin(ang + 0.38) * 50);
+        scene.add(tree);
+      }
+    }
+
+    // Aro dorado objetivo (Zona del Rey)
+    const zoneGroup = new THREE.Group();
+    const ringMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(8.2, 0.45, 10, 36),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+    );
+    ringMesh.rotation.x = Math.PI / 2;
+
+    const beamMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.0, 8.0, 12, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+    );
+    beamMesh.position.y = 6;
+
+    const crownMesh = new THREE.Mesh(
+      new THREE.ConeGeometry(1.5, 2.2, 5),
+      animeMat(0xfacc15)
+    );
+    crownMesh.position.y = 5.5;
+    zoneGroup.add(ringMesh, beamMesh, crownMesh);
+    zoneGroup.position.set(0, 9.15, 0);
+    scene.add(zoneGroup);
+
+    // Cajas de poder en la terraza intermedia
+    const itemBoxes = [];
+    [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach((ang) => {
+      const boxGroup = new THREE.Group();
+      const cubeGeo = new THREE.BoxGeometry(2.2, 2.2, 2.2);
+      const cube = new THREE.Mesh(cubeGeo, animeMat(0xfacc15));
+      addAnimeOutline(cube, cubeGeo, 1.07);
+      boxGroup.add(cube);
+      boxGroup.position.set(Math.cos(ang) * 21.5, 5.8, Math.sin(ang) * 21.5);
+      scene.add(boxGroup);
+      itemBoxes.push(boxGroup);
+    });
+
+    return { zoneGroup, crownMesh, itemBoxes };
+  }
+
+  function createBrawlerMesh(colorHex) {
+    const g = new THREE.Group();
+    const bodyMat = animeMat(colorHex);
+    const whiteMat = animeMat(0xffffff);
+    const darkMat = animeMat(0x0f172a);
+
+    // Cuerpo estilo chibi anime
+    const torsoGeo = new THREE.CylinderGeometry(1.05, 1.25, 2.1, 12);
+    const torso = new THREE.Mesh(torsoGeo, bodyMat);
+    torso.position.y = 1.4;
+    addAnimeOutline(torso, torsoGeo, 1.06);
+
+    const headGeo = new THREE.SphereGeometry(1.15, 16, 16);
+    const head = new THREE.Mesh(headGeo, whiteMat);
+    head.position.y = 3.1;
+    addAnimeOutline(head, headGeo, 1.06);
+
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.48, 0.55), darkMat);
+    visor.position.set(0, 3.15, 0.85);
+
+    // Guantes grandes para empujar
+    const gloveGeo = new THREE.SphereGeometry(0.55, 10, 10);
+    const gloveL = new THREE.Mesh(gloveGeo, bodyMat);
+    gloveL.position.set(-1.45, 1.6, 0.65);
+    const gloveR = gloveL.clone();
+    gloveR.position.x = 1.45;
+
+    // Corona de rey (visible solo cuando vas en 1er lugar)
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.1, 5), animeMat(0xfacc15));
+    crown.position.y = 4.65;
+    crown.visible = false;
+
+    // Escudo ancla
+    const shield = new THREE.Mesh(
+      new THREE.TorusGeometry(1.8, 0.16, 8, 20),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    shield.rotation.x = Math.PI / 2;
+    shield.position.y = 1.2;
+    shield.visible = false;
+
+    g.add(torso, head, visor, gloveL, gloveR, crown, shield);
+    g.userData = { crown, shield, gloveL, gloveR };
+    return g;
+  }
+
+  // =========================================================================
+  // MODO CELULAR (MANDO HORIZONTAL + VISTA GUÍA)
+  // =========================================================================
+  if (!isHost) {
+    document.body.classList.add("is-controller");
+    document.getElementById("padScreen").style.display = "block";
+
+    const myName = params.get("name") || "JUGADOR";
+    const myColor = params.get("color") || "#ef4444";
+    const myAvatar = params.get("avatar") || "👑";
+    const isLeader = params.get("leader") === "1";
+
+    document.getElementById("padPlayerBadge").textContent = `${myAvatar} ${myName}`;
+    document.getElementById("padPlayerBadge").style.borderLeft = `4px solid ${myColor}`;
+
+    let selectedArena = 0;
+    let leavingToHub = false;
+
+    function goBackToHubMobile() {
+      if (leavingToHub) return;
+      leavingToHub = true;
+      try { peer.destroy(); } catch (_) {}
+      const q = new URLSearchParams({
+        room: roomCode,
+        name: myName,
+        color: myColor,
+        avatar: myAvatar,
+        leader: isLeader ? "1" : "0",
+        autojoin: "1"
+      });
+      setTimeout(() => {
+        window.location.href = `../index.html?${q.toString()}`;
+      }, 150);
+    }
+
+    document.getElementById("btnPadBackHub").onclick = () => {
+      if (conn && conn.open) {
+        try { conn.send({ type: "REQUEST_RETURN_HUB" }); } catch (_) {}
+        setTimeout(goBackToHubMobile, 300);
+      } else {
+        goBackToHubMobile();
+      }
+    };
+
+    if (isLeader) {
+      document.getElementById("padLeaderBox").style.display = "block";
+      const row = document.getElementById("padArenaRow");
+      ARENAS.forEach((ar) => {
+        const btn = document.createElement("button");
+        btn.className = "pad-arena-btn" + (ar.id === 0 ? " selected" : "");
+        btn.innerHTML = `<div style="font-size:1.4rem;">${ar.icon}</div>${ar.name}`;
+        btn.onclick = () => {
+          selectedArena = ar.id;
+          document.querySelectorAll(".pad-arena-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          if (conn && conn.open) conn.send({ type: "SELECT_ARENA", arenaId: ar.id });
+        };
+        row.appendChild(btn);
+      });
+    } else {
+      document.getElementById("padGuestWait").style.display = "block";
+    }
+
+    const povCanvas = document.getElementById("povCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas: povCanvas, antialias: false });
+    renderer.setSize(180, 180);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 300);
+    buildArenaScene(scene, ARENAS[0]);
+
+    const playerMeshes = {};
+    let myPose = { x: 0, y: 0, z: 22 };
+
+    function renderPov() {
+      requestAnimationFrame(renderPov);
+      camera.position.set(myPose.x, myPose.y + 14, myPose.z + 16);
+      camera.lookAt(myPose.x, myPose.y + 2, myPose.z);
+      renderer.render(scene, camera);
+    }
+    renderPov();
+
+    const peer = new Peer();
+    let conn = null;
+    let connectedGame = false;
+    let connectingGame = false;
+    let gameTimeout = null;
+    let retryGameTimer = null;
+    const inputState = { up: false, down: false, left: false, right: false };
+
+    function setConnectedUi(ok) {
+      connectedGame = ok;
+      const btn = document.getElementById("btnStartPad");
+      if (btn) {
+        btn.disabled = !ok;
+        btn.textContent = ok ? "👑 INICIAR BATALLA" : "🔄 ENLAZANDO CON TV...";
+      }
+    }
+
+    function connectToTv() {
+      if (leavingToHub || connectedGame || connectingGame || !peer || peer.destroyed || !peer.id) return;
+      connectingGame = true;
+      if (conn) { try { conn.close(); } catch (_) {} }
+      if (gameTimeout) clearTimeout(gameTimeout);
+
+      const attempt = peer.connect(`KOTH-${roomCode}`, { reliable: true });
+      conn = attempt;
+
+      gameTimeout = setTimeout(() => {
+        if (!connectedGame && conn === attempt && !leavingToHub) {
+          connectingGame = false;
+          try { attempt.close(); } catch (_) {}
+          connectToTv();
+        }
+      }, 4500);
+
+      attempt.on("open", () => {
+        if (conn !== attempt) return;
+        connectingGame = false;
+        if (gameTimeout) clearTimeout(gameTimeout);
+        setConnectedUi(true);
+        if (retryGameTimer) { clearInterval(retryGameTimer); retryGameTimer = null; }
+        attempt.send({ type: "REGISTER_PLAYER", name: myName, color: myColor, avatar: myAvatar });
+        if (isLeader) attempt.send({ type: "SELECT_ARENA", arenaId: selectedArena });
+      });
+
+      attempt.on("data", (msg) => {
+        if (msg.type === "MATCH_STARTED") {
+          buildArenaScene(scene, ARENAS[msg.arenaId] || ARENAS[0]);
+          document.getElementById("padSetupOverlay").style.display = "none";
+        }
+        if (msg.type === "BACK_TO_SETUP") {
+          document.getElementById("padSetupOverlay").style.display = "flex";
+        }
+        if (msg.type === "RETURN_HUB") {
+          goBackToHubMobile();
+        }
+        if (msg.type === "STATE_SYNC") {
+          const me = msg.players.find((p) => p.name === myName);
+          if (me) {
+            myPose = { x: me.x, y: me.y, z: me.z };
+            document.getElementById("padScoreInfo").textContent = `${Math.floor(me.score)} PTS • #${me.rank}`;
+            document.getElementById("btnPowerIcon").textContent = me.power ? me.power.icon : "🎁";
+            document.getElementById("btnPowerLbl").textContent = me.power ? me.power.label : "VACÍO";
+          }
+          msg.players.forEach((p) => {
+            if (!playerMeshes[p.name]) {
+              playerMeshes[p.name] = createBrawlerMesh(p.color);
+              scene.add(playerMeshes[p.name]);
+            }
+            playerMeshes[p.name].position.set(p.x, p.y, p.z);
+            playerMeshes[p.name].rotation.y = p.angle;
+          });
+        }
+      });
+
+      attempt.on("close", () => {
+        if (conn === attempt && !leavingToHub) {
+          connectingGame = false;
+          setConnectedUi(false);
+          if (!retryGameTimer) retryGameTimer = setInterval(connectToTv, 1400);
+        }
+      });
+    }
+
+    peer.on("open", () => {
+      connectToTv();
+      retryGameTimer = setInterval(connectToTv, 1400);
+    });
+
+    document.getElementById("btnStartPad").onclick = () => {
+      if (conn && conn.open && isLeader) {
+        conn.send({ type: "START_MATCH", arenaId: selectedArena });
+      }
+    };
+
+    function bindHold(id, key) {
+      const el = document.getElementById(id);
+      const setV = (v) => {
+        inputState[key] = v;
+        el.classList.toggle("pressed", v);
+        if (conn && conn.open) conn.send({ type: "INPUT", input: inputState });
+      };
+      el.addEventListener("touchstart", (e) => { e.preventDefault(); setV(true); });
+      el.addEventListener("touchend", (e) => { e.preventDefault(); setV(false); });
+      el.addEventListener("mousedown", () => setV(true));
+      el.addEventListener("mouseup", () => setV(false));
+      el.addEventListener("mouseleave", () => setV(false));
+    }
+
+    bindHold("btnUp", "up");
+    bindHold("btnDown", "down");
+    bindHold("btnLeft", "left");
+    bindHold("btnRight", "right");
+
+    document.getElementById("btnJump").addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      if (conn && conn.open) conn.send({ type: "ACTION_JUMP" });
+    });
+    document.getElementById("btnJump").onclick = () => {
+      if (conn && conn.open) conn.send({ type: "ACTION_JUMP" });
+    };
+
+    document.getElementById("btnDash").addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      if (conn && conn.open) conn.send({ type: "ACTION_DASH" });
+    });
+    document.getElementById("btnDash").onclick = () => {
+      if (conn && conn.open) conn.send({ type: "ACTION_DASH" });
+    };
+
+    document.getElementById("btnPower").addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      if (conn && conn.open) conn.send({ type: "ACTION_POWER" });
+    });
+    document.getElementById("btnPower").onclick = () => {
+      if (conn && conn.open) conn.send({ type: "ACTION_POWER" });
+    };
+  }
+
+  // =========================================================================
+  // MODO TV (PANTALLA PRINCIPAL DE BATALLA EN LA COLINA)
+  // =========================================================================
+  else {
+    document.getElementById("tvScreen").style.display = "block";
+    document.getElementById("tvRoomLabel").textContent = roomCode;
+
+    let savedPlayers = [];
+    try { savedPlayers = JSON.parse(sessionStorage.getItem("VISION_PLAYERS") || "[]"); } catch (_) {}
+    if (savedPlayers.length === 0) {
+      savedPlayers = [{ name: "JUGADOR 1", color: "#ef4444", avatar: "🦊" }];
+    }
+
+    const players = savedPlayers.slice(0, 4).map((p, idx) => ({
+      idx,
+      name: p.name,
+      color: p.color,
+      avatar: p.avatar,
+      conn: null,
+      input: { up: false, down: false, left: false, right: false },
+      x: 0,
+      y: 0,
+      z: 0,
+      vx: 0,
+      vy: 0,
+      vz: 0,
+      angle: 0,
+      score: 0,
+      rank: idx + 1,
+      dashCooldown: 0,
+      dashTimer: 0,
+      power: null,
+      superPushTimer: 0,
+      anchorTimer: 0,
+      speedTimer: 0,
+      mesh: null
+    }));
+
+    const extraConns = [];
+    let selectedArenaId = 0;
+    let matchRunning = false;
+    let timeLeft = GAME_DURATION;
+    let zoneTarget = { x: 0, z: 0 };
+    let zoneShiftTimer = 22;
+    let sceneObjects = { zoneGroup: null, crownMesh: null, itemBoxes: [] };
+    let returningToHub = false;
+    let peer = null;
+
+    function renderArenaGrid() {
+      const grid = document.getElementById("tvArenaGrid");
+      grid.innerHTML = "";
+      ARENAS.forEach((ar) => {
+        const card = document.createElement("div");
+        card.className = "arena-card" + (ar.id === selectedArenaId ? " selected" : "");
+        card.innerHTML = `<div style="font-size:2.3rem;">${ar.icon}</div><div style="font-weight:900; margin-top:6px;">${ar.name}</div>`;
+        card.onclick = () => {
+          selectedArenaId = ar.id;
+          renderArenaGrid();
+        };
+        grid.appendChild(card);
+      });
+    }
+    renderArenaGrid();
+
+    function updateScoreBoard() {
+      const board = document.getElementById("tvScoreBoard");
+      board.innerHTML = "";
+      players.forEach((p) => {
+        const isKing = p.rank === 1 && p.score > 0;
+        const card = document.createElement("div");
+        card.className = "score-card" + (isKing ? " is-king" : "");
+        card.style.borderLeftColor = p.color;
+        card.innerHTML = `
+          <div style="font-weight:900; font-size:0.95rem;">${isKing ? "👑 " : ""}${p.avatar} ${p.name}</div>
+          <div style="font-size:1.25rem; font-weight:900; color:var(--gold); margin-top:2px;">${Math.floor(p.score)} PTS</div>
+        `;
+        board.appendChild(card);
+      });
+    }
+    updateScoreBoard();
+
+    const tvCanvas = document.getElementById("tvCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas: tvCanvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 500);
+    camera.position.set(0, 44, 58);
+    camera.lookAt(0, 6, 0);
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function startMatch(arenaId) {
+      selectedArenaId = arenaId;
+      sceneObjects = buildArenaScene(scene, ARENAS[selectedArenaId] || ARENAS[0]);
+      zoneTarget = { x: 0, z: 0 };
+      zoneShiftTimer = 22;
+      timeLeft = GAME_DURATION;
+
+      players.forEach((p, idx) => {
+        const ang = (idx / players.length) * Math.PI * 2;
+        p.x = Math.cos(ang) * 28;
+        p.z = Math.sin(ang) * 28;
+        p.y = getHillHeight(p.x, p.z);
+        p.vx = 0;
+        p.vy = 0;
+        p.vz = 0;
+        p.score = 0;
+        p.power = null;
+        p.dashCooldown = 0;
+        p.dashTimer = 0;
+        p.superPushTimer = 0;
+        p.anchorTimer = 0;
+        p.speedTimer = 0;
+        p.mesh = createBrawlerMesh(p.color);
+        p.mesh.position.set(p.x, p.y, p.z);
+        scene.add(p.mesh);
+
+        if (p.conn && p.conn.open) {
+          p.conn.send({ type: "MATCH_STARTED", arenaId: selectedArenaId });
+        }
+      });
+
+      document.getElementById("introOverlay").style.display = "none";
+      document.getElementById("podiumOverlay").style.display = "none";
+
+      const banner = document.getElementById("countdownBanner");
+      banner.style.display = "block";
+      let count = 3;
+      banner.textContent = count;
+      matchRunning = false;
+
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) banner.textContent = count;
+        else if (count === 0) {
+          banner.textContent = "¡A LA CIMA!";
+          matchRunning = true;
+        } else {
+          banner.style.display = "none";
+          clearInterval(timer);
+        }
+      }, 750);
+    }
+
+    function returnAllToHub() {
+      if (returningToHub) return;
+      returningToHub = true;
+      players.forEach((p) => {
+        if (p.conn && p.conn.open) { try { p.conn.send({ type: "RETURN_HUB" }); } catch (_) {} }
+      });
+      extraConns.forEach((c) => {
+        if (c && c.open) { try { c.send({ type: "RETURN_HUB" }); } catch (_) {} }
+      });
+      setTimeout(() => {
+        if (peer) { try { peer.destroy(); } catch (_) {} }
+        setTimeout(() => {
+          window.location.href = `../index.html?room=${roomCode}&host=1`;
+        }, 180);
+      }, 200);
+    }
+
+    document.getElementById("btnStartTv").onclick = () => startMatch(selectedArenaId);
+    document.getElementById("btnTvBackHub").onclick = returnAllToHub;
+    document.getElementById("btnFinishHubTv").onclick = returnAllToHub;
+    document.getElementById("btnReplayTv").onclick = () => {
+      matchRunning = false;
+      document.getElementById("podiumOverlay").style.display = "none";
+      document.getElementById("introOverlay").style.display = "flex";
+      players.forEach((p) => {
+        if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
+      });
+    };
+
+    function initTvPeer() {
+      if (peer) { try { peer.destroy(); } catch (_) {} }
+      peer = new Peer(`KOTH-${roomCode}`);
+
+      peer.on("error", (err) => {
+        if (err.type === "unavailable-id") setTimeout(initTvPeer, 500);
+      });
+
+      peer.on("connection", (conn) => {
+        extraConns.push(conn);
+        conn.on("data", (msg) => {
+          if (msg.type === "REGISTER_PLAYER") {
+            const p = players.find((it) => it.name === msg.name) || players.find((it) => !it.conn);
+            if (p) {
+              p.conn = conn;
+              if (matchRunning) conn.send({ type: "MATCH_STARTED", arenaId: selectedArenaId });
+            }
+          }
+          if (msg.type === "SELECT_ARENA" && !matchRunning) {
+            selectedArenaId = msg.arenaId;
+            renderArenaGrid();
+          }
+          if (msg.type === "START_MATCH" && !matchRunning) {
+            startMatch(msg.arenaId ?? selectedArenaId);
+          }
+          if (msg.type === "REQUEST_RETURN_HUB") {
+            returnAllToHub();
+          }
+          if (msg.type === "INPUT") {
+            const p = players.find((it) => it.conn === conn);
+            if (p) p.input = msg.input;
+          }
+          if (msg.type === "ACTION_JUMP" && matchRunning) {
+            const p = players.find((it) => it.conn === conn);
+            const floorY = getHillHeight(p ? p.x : 0, p ? p.z : 0);
+            if (p && p.y <= floorY + 0.25) {
+              p.vy = 18.5;
+            }
+          }
+          if (msg.type === "ACTION_DASH" && matchRunning) {
+            const p = players.find((it) => it.conn === conn);
+            if (p && p.dashCooldown <= 0) {
+              p.dashTimer = 0.28;
+              p.dashCooldown = 1.35;
+              p.vx += Math.sin(p.angle) * 34;
+              p.vz += Math.cos(p.angle) * 34;
+            }
+          }
+          if (msg.type === "ACTION_POWER" && matchRunning) {
+            const p = players.find((it) => it.conn === conn);
+            if (p && p.power) {
+              if (p.power.id === "SUPER_PUSH") p.superPushTimer = 6.0;
+              if (p.power.id === "SHIELD") p.anchorTimer = 6.0;
+              if (p.power.id === "SPEED") p.speedTimer = 6.0;
+              p.power = null;
+            }
+          }
+        });
+      });
+    }
+    initTvPeer();
+
+    let lastFrame = performance.now();
+    let syncAccum = 0;
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min((now - lastFrame) / 1000, 0.05);
+      lastFrame = now;
+
+      if (sceneObjects.crownMesh) sceneObjects.crownMesh.rotation.y += dt * 2.2;
+      sceneObjects.itemBoxes.forEach((b) => { b.rotation.y += dt * 2.4; });
+
+      if (matchRunning) {
+        timeLeft -= dt;
+        const mins = Math.floor(Math.max(0, timeLeft) / 60);
+        const secs = Math.floor(Math.max(0, timeLeft) % 60);
+        document.getElementById("tvTimerBox").textContent =
+          `👑 ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+        // Cambio periódico de la zona de conquista para dinamismo
+        zoneShiftTimer -= dt;
+        if (zoneShiftTimer <= 0) {
+          zoneShiftTimer = 20;
+          const spots = [
+            { x: 0, z: 0 },
+            { x: 18, z: 0 },
+            { x: -18, z: 0 },
+            { x: 0, z: 18 },
+            { x: 0, z: -18 }
+          ];
+          zoneTarget = spots[Math.floor(Math.random() * spots.length)];
+          if (sceneObjects.zoneGroup) {
+            sceneObjects.zoneGroup.position.set(
+              zoneTarget.x,
+              getHillHeight(zoneTarget.x, zoneTarget.z) + 0.15,
+              zoneTarget.z
+            );
+          }
+        }
+
+        players.forEach((p) => {
+          if (p.dashCooldown > 0) p.dashCooldown -= dt;
+          if (p.dashTimer > 0) p.dashTimer -= dt;
+          if (p.superPushTimer > 0) p.superPushTimer -= dt;
+          if (p.anchorTimer > 0) p.anchorTimer -= dt;
+          if (p.speedTimer > 0) p.speedTimer -= dt;
+
+          const mx = (p.input.right ? 1 : 0) - (p.input.left ? 1 : 0);
+          const mz = (p.input.down ? 1 : 0) - (p.input.up ? 1 : 0);
+          const moveSpd = p.speedTimer > 0 ? 25 : 17.5;
+
+          if (mx !== 0 || mz !== 0) {
+            const len = Math.hypot(mx, mz);
+            const nx = mx / len;
+            const nz = mz / len;
+            p.vx += nx * moveSpd * 7 * dt;
+            p.vz += nz * moveSpd * 7 * dt;
+            p.angle = Math.atan2(nx, nz);
+          }
+
+          // Fricción horizontal
+          p.vx *= Math.pow(0.015, dt);
+          p.vz *= Math.pow(0.015, dt);
+
+          const nextX = p.x + p.vx * dt;
+          const nextZ = p.z + p.vz * dt;
+          const nextFloorY = getHillHeight(nextX, nextZ);
+
+          // Permitir subir si salta o si el escalón es suave (rampa)
+          if (p.y + 1.4 >= nextFloorY) {
+            p.x = nextX;
+            p.z = nextZ;
+          } else {
+            p.vx *= -0.35;
+            p.vz *= -0.35;
+          }
+
+          // Límite circular de la arena
+          const radial = Math.hypot(p.x, p.z);
+          if (radial > 56) {
+            p.x = (p.x / radial) * 56;
+            p.z = (p.z / radial) * 56;
+          }
+
+          // Gravedad y suelo de la colina
+          const floorY = getHillHeight(p.x, p.z);
+          p.vy -= 42 * dt;
+          p.y += p.vy * dt;
+          if (p.y <= floorY) {
+            p.y = floorY;
+            p.vy = 0;
+          }
+
+          // Recoger cajas de poder
+          sceneObjects.itemBoxes.forEach((box) => {
+            if (box.visible && Math.hypot(box.position.x - p.x, box.position.z - p.z) < 3.4) {
+              if (!p.power) {
+                p.power = HILL_POWERUPS[Math.floor(Math.random() * HILL_POWERUPS.length)];
+              }
+              box.visible = false;
+              setTimeout(() => { box.visible = true; }, 5000);
+            }
+          });
+
+          // Sumar puntos si está dentro del aro dorado
+          const distToZone = Math.hypot(p.x - zoneTarget.x, p.z - zoneTarget.z);
+          if (distToZone <= 8.2 && Math.abs(p.y - getHillHeight(zoneTarget.x, zoneTarget.z)) < 2.2) {
+            p.score += 10 * dt;
+          }
+
+          if (p.mesh) {
+            p.mesh.position.set(p.x, p.y, p.z);
+            p.mesh.rotation.y = p.angle;
+            p.mesh.userData.shield.visible = p.anchorTimer > 0;
+            const gloveScale = p.superPushTimer > 0 ? 1.65 : 1.0;
+            p.mesh.userData.gloveL.scale.set(gloveScale, gloveScale, gloveScale);
+            p.mesh.userData.gloveR.scale.set(gloveScale, gloveScale, gloveScale);
+          }
+        });
+
+        // Colisiones y empujes entre jugadores
+        for (let i = 0; i < players.length; i++) {
+          for (let j = i + 1; j < players.length; j++) {
+            const a = players[i];
+            const b = players[j];
+            const dx = b.x - a.x;
+            const dz = b.z - a.z;
+            const dist = Math.hypot(dx, dz);
+            if (dist > 0.01 && dist < 3.0 && Math.abs(a.y - b.y) < 2.5) {
+              const nx = dx / dist;
+              const nz = dz / dist;
+              const overlap = (3.0 - dist) * 0.5;
+              a.x -= nx * overlap;
+              a.z -= nz * overlap;
+              b.x += nx * overlap;
+              b.z += nz * overlap;
+
+              const forceA = (a.dashTimer > 0 ? 36 : 10) * (a.superPushTimer > 0 ? 1.7 : 1.0);
+              const forceB = (b.dashTimer > 0 ? 36 : 10) * (b.superPushTimer > 0 ? 1.7 : 1.0);
+
+              if (b.anchorTimer <= 0) {
+                b.vx += nx * forceA;
+                b.vz += nz * forceA;
+              }
+              if (a.anchorTimer <= 0) {
+                a.vx -= nx * forceB;
+                a.vz -= nz * forceB;
+              }
+            }
+          }
+        }
+
+        // Ordenar ranking y actualizar corona del líder
+        const sorted = [...players].sort((a, b) => b.score - a.score);
+        sorted.forEach((p, idx) => {
+          p.rank = idx + 1;
+          if (p.mesh) p.mesh.userData.crown.visible = idx === 0 && p.score > 0;
+        });
+        updateScoreBoard();
+
+        if (timeLeft <= 0) {
+          matchRunning = false;
+          const list = document.getElementById("podiumList");
+          list.innerHTML = "";
+          sorted.forEach((p, idx) => {
+            const row = document.createElement("div");
+            row.className = "podium-row";
+            row.style.borderLeft = `6px solid ${p.color}`;
+            row.innerHTML = `<span>#${idx + 1} ${p.avatar} ${p.name}</span><span>${Math.floor(p.score)} PTS</span>`;
+            list.appendChild(row);
+          });
+          document.getElementById("podiumOverlay").style.display = "flex";
+        }
+      }
+
+      // Cámara orbital suave alrededor de la colina
+      const camAng = now * 0.00018;
+      camera.position.set(Math.sin(camAng) * 56, 42, Math.cos(camAng) * 56);
+      camera.lookAt(0, 6, 0);
+      renderer.render(scene, camera);
+
+      syncAccum += dt;
+      if (syncAccum >= 0.05) {
+        syncAccum = 0;
+        const payload = {
+          type: "STATE_SYNC",
+          players: players.map((p) => ({
+            name: p.name,
+            color: p.color,
+            x: p.x,
+            y: p.y,
+            z: p.z,
+            angle: p.angle,
+            score: p.score,
+            rank: p.rank,
+            power: p.power
+          }))
+        };
+        players.forEach((p) => {
+          if (p.conn && p.conn.open) p.conn.send(payload);
+        });
+      }
+    }
+
+    requestAnimationFrame(loop);
+  }
+</script>
+</body>
+</html>
