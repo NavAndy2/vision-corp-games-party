@@ -575,11 +575,21 @@
         name: myName,
         color: myColor,
         avatar: myAvatar,
+        leader: isLeader ? "1" : "0",
         autojoin: "1"
       });
       window.location.href = `../index.html?${q.toString()}`;
     }
-    document.getElementById("btnPadBackHub").onclick = goBackToHubMobile;
+    document.getElementById("btnPadBackHub").onclick = () => {
+      if (isLeader && conn && conn.open) {
+        // Avisar a la TV para que regrese ella y todos los demás jugadores al Hub
+        conn.send({ type: "REQUEST_RETURN_HUB" });
+        // Respaldo por si la TV tarda en responder
+        setTimeout(goBackToHubMobile, 600);
+      } else {
+        goBackToHubMobile();
+      }
+    };
 
     if (isLeader) {
       document.getElementById("padLeaderTrackBox").style.display = "block";
@@ -646,6 +656,9 @@
         }
         if (msg.type === "RETURN_HUB") {
           goBackToHubMobile();
+        }
+        if (msg.type === "REQUEST_RETURN_HUB") {
+          returnAllToHub();
         }
         if (msg.type === "STATE_SYNC") {
           const me = msg.racers.find(r => r.name === myName);
