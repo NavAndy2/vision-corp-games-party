@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VISION CORP — PARTY HUB</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    /* ================= VISTA TV HUB ================= */
+    #tvHub {
+      display: none; width: 100%; height: 100%;
+      flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+    }
+    h1 { font-size: 2.8rem; font-weight: 900; text-shadow: 0 4px 0 #c2410c; margin-bottom: 16px; }
+    .hub-grid {
+      display: flex; gap: 24px; max-width: 1220px; width: 100%; align-items: stretch;
+    }
+    .qr-card {
+      background: #fff; padding: 18px; border-radius: 22px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    }
+    .room-code { margin-top: 10px; color: #111827; font-weight: 900; font-size: 1.4rem; letter-spacing: 3px; }
+    .hub-panel {
+      background: var(--panel); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 24px; padding: 20px; flex: 1;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .slots-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .slot-item {
+      background: rgba(255,255,255,0.06); border-radius: 12px; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; border-left: 5px solid #475569;
+    }
+    .games-showcase {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px;
+    }
+    .game-card {
+      background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.15);
+      border-radius: 16px; padding: 14px; text-align: left; cursor: pointer; transition: 0.15s;
+    }
+    .game-card.selected {
+      border-color: var(--gold); background: rgba(255, 200, 59, 0.18);
+    }
+    .game-badge {
+      display: inline-block; font-size: 0.68rem; font-weight: 900;
+      padding: 2px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.2); color: #38bdf8;
+    }
+
+    /* ================= VISTA CELULAR HUB ================= */
+    #padHub {
+      display: none; width: 100%; height: 100%;
+      align-items: center; justify-content: center; padding: 14px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    }
+    .pad-box {
+      width: 100%; max-width: 680px; background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 22px;
+      padding: 18px; text-align: center;
+    }
+    .pad-input {
+      width: 100%; max-width: 340px; padding: 10px; border-radius: 12px;
+      border: 2px solid #334155; background: #0f172a; color: #fff;
+      font-size: 1.05rem; font-weight: 800; text-align: center; margin: 8px 0;
+    }
+    .picker-row { display: flex; justify-content: center; gap: 10px; margin: 8px 0 12px; flex-wrap: wrap; }
+    .color-dot { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+    .color-dot.selected { border-color: #fff; transform: scale(1.15); }
+    .avatar-dot {
+      font-size: 1.4rem; padding: 5px 9px; border-radius: 10px;
+      background: rgba(255,255,255,0.06); border: 2px solid transparent; cursor: pointer;
+    }
+    .avatar-dot.selected { border-color: var(--gold); background: rgba(255,200,59,0.2); }
+  </style>
+</head>
+<body>
+
+  <!-- ================= VISTA TV HUB ================= -->
+  <div id="tvHub">
+    <div class="brand-tag">VISION CORP // CONSOLA PARTY</div>
+    <h1>ELIGE TU MINIJUEGO</h1>
+
+    <div class="hub-grid">
+      <div class="qr-card">
+        <div id="qrcode"></div>
+        <div class="room-code" id="roomCodeText">---</div>
+        <small style="color:#374151; font-weight:700; margin-top:4px;">Escanea con tu celular (Máx. 6)</small>
+      </div>
+
+      <div class="hub-panel">
+        <div>
+          <h3 style="color:var(--gold); margin-bottom:8px; text-align:left;">JUGADORES CONECTADOS (MÁX. 6)</h3>
+          <div class="slots-grid" id="slotsGrid"></div>
+        </div>
+
+        <div>
+          <h3 style="color:var(--gold); margin-bottom:8px; text-align:left;">CATÁLOGO DE JUEGOS</h3>
+          <div class="games-showcase" id="tvGamesList"></div>
+          <button id="btnLaunchTv" class="btn-start" disabled>🚀 INICIAR JUEGO SELECCIONADO</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VISTA CELULAR HUB ================= -->
+  <div id="padHub">
+    <div id="rotatePrompt">
+      <div class="phone-anim">📱</div>
+      <h2 style="color:var(--gold); margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
+      <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para usar el mando.</p>
+    </div>
+
+    <!-- Registro -->
+    <div id="padRegister" class="pad-box" style="max-width:460px;">
+      <div class="brand-tag">SALA <span id="padRoomCode">---</span></div>
+      <p id="padConnStatus" style="font-size:0.85rem; color:#94a3b8;">Conectando con la TV...</p>
+      <input id="inputName" class="pad-input" type="text" maxlength="10" placeholder="TU APODO" />
+      <div class="picker-row" id="avatarPicker"></div>
+      <div class="picker-row" id="colorPicker"></div>
+      <button id="btnJoinHub" class="btn-start" disabled>✅ ENTRAR A LA SALA</button>
+    </div>
+
+    <!-- Selector de Minijuego (Líder J1) / Espera -->
+    <div id="padGameSelect" class="pad-box" style="display:none;">
+      <div id="leaderGameMenu" style="display:none;">
+        <div class="brand-tag">👑 ERES EL LÍDER — ELIGE EL JUEGO</div>
+        <div class="games-showcase" id="mobileGamesList" style="margin-top:10px;"></div>
+        <button id="btnLaunchMobile" class="btn-start">🎮 ABRIR JUEGO EN TV</button>
+      </div>
+      <div id="guestWaitMenu" style="display:none; padding:16px;">
+        <div style="font-size:2.5rem; margin-bottom:8px;">⏳</div>
+        <h3 style="color:var(--gold);">¡LISTO EN EL LOBBY!</h3>
+        <p style="color:#cbd5e1; margin-top:6px;">Esperando a que el Jugador 1 elija el minijuego...</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const COLORS = ["#ef4444", "#2563eb", "#eab308", "#16a34a", "#a855f7", "#ec4899"];
+  const AVATARS = ["🦊", "🐼", "🐸", "🦁", "🐵", "🐯", "🤖", "👾"];
+
+  const GAMES = [
+    {
+      id: "car-party",
+      file: "games/car-party.html",
+      icon: "🏎️",
+      title: "CAR-PARTY",
+      maxPlayers: 4,
+      badge: "1 - 4 JUGADORES • SPLIT SCREEN",
+      desc: "Carreras 3D con poderes, 8 pistas y cámara POV en tu celular."
+    },
+    {
+      id: "king-party",
+      file: "games/king-party.html",
+      icon: "👑",
+      title: "KING-PARTY",
+      maxPlayers: 6,
+      badge: "2 - 6 JUGADORES • PANTALLA ÚNICA",
+      desc: "Peleas estilo Rey de la Colina en arena 3D sin pantalla dividida."
+    }
+  ];
+
+  const params = new URLSearchParams(window.location.search);
+  const targetRoom = params.get("room");
+  const isHostReturn = params.get("host") === "1";
+
+  // ================= MODO CELULAR =================
+  if (targetRoom && !isHostReturn) {
+    document.body.classList.add("is-controller");
+    document.getElementById("padHub").style.display = "flex";
+    document.getElementById("padRoomCode").textContent = targetRoom;
+
+    // Si regresa de un minijuego, recupera sus datos automáticamente
+    let myName = params.get("name") || "";
+    let selColor = params.get("color") || COLORS[0];
+    let selAvatar = params.get("avatar") || AVATARS[0];
+    let selGame = "car-party";
+    let isLeader = false;
+
+    if (myName) document.getElementById("inputName").value = myName;
+
+    AVATARS.forEach((av) => {
+      const el = document.createElement("div");
+      el.className = "avatar-dot" + (av === selAvatar ? " selected" : "");
+      el.textContent = av;
+      el.onclick = () => {
+        document.querySelectorAll(".avatar-dot").forEach(d => d.classList.remove("selected"));
+        el.classList.add("selected");
+        selAvatar = av;
+      };
+      document.getElementById("avatarPicker").appendChild(el);
+    });
+
+    COLORS.forEach((col) => {
+      const el = document.createElement("div");
+      el.className = "color-dot" + (col === selColor ? " selected" : "");
+      el.style.background = col;
+      el.onclick = () => {
+        document.querySelectorAll(".color-dot").forEach(d => d.classList.remove("selected"));
+        el.classList.add("selected");
+        selColor = col;
+      };
+      document.getElementById("colorPicker").appendChild(el);
+    });
+
+    function renderMobileGames() {
+      const box = document.getElementById("mobileGamesList");
+      box.innerHTML = "";
+      GAMES.forEach(g => {
+        const card = document.createElement("div");
+        card.className = "game-card" + (g.id === selGame ? " selected" : "");
+        card.innerHTML = `
+          <div style="font-size:1.8rem;">${g.icon}</div>
+          <div style="font-weight:900; font-size:1.05rem; margin:2px 0;">${g.title}</div>
+          <div class="game-badge">${g.badge}</div>
+        `;
+        card.onclick = () => {
+          selGame = g.id;
+          renderMobileGames();
+          if (conn && conn.open) conn.send({ type: "SELECT_GAME", gameId: g.id });
+        };
+        box.appendChild(card);
+      });
+    }
+
+    const peer = new Peer();
+    let conn = null;
+
+    peer.on("open", () => {
+      conn = peer.connect("VISIONHUB-" + targetRoom);
+      conn.on("open", () => {
+        document.getElementById("padConnStatus").textContent = "✅ Conectado al Hub TV";
+        document.getElementById("padConnStatus").style.color = "#4ade80";
+        document.getElementById("btnJoinHub").disabled = false;
+
+        // Si ya venía registrado de otro minijuego, re-entra sin pedir clic
+        if (params.get("autojoin") === "1" && myName) {
+          conn.send({ type: "JOIN", name: myName, color: selColor, avatar: selAvatar });
+        }
+      });
+
+      conn.on("data", (msg) => {
+        if (msg.type === "JOINED") {
+          isLeader = msg.isLeader;
+          document.getElementById("padRegister").style.display = "none";
+          document.getElementById("padGameSelect").style.display = "block";
+          if (isLeader) {
+            document.getElementById("leaderGameMenu").style.display = "block";
+            renderMobileGames();
+          } else {
+            document.getElementById("guestWaitMenu").style.display = "block";
+          }
+        }
+        if (msg.type === "ROOM_FULL") {
+          alert("La sala ya tiene 6 jugadores conectados.");
+        }
+        // Salto automático al archivo del minijuego seleccionado
+        if (msg.type === "LAUNCH_GAME") {
+          const gameObj = GAMES.find(g => g.id === msg.gameId) || GAMES[0];
+          const q = new URLSearchParams({
+            room: targetRoom,
+            name: myName,
+            color: selColor,
+            avatar: selAvatar,
+            leader: isLeader ? "1" : "0"
+          });
+          window.location.href = `${gameObj.file}?${q.toString()}`;
+        }
+      });
+    });
+
+    document.getElementById("btnJoinHub").onclick = () => {
+      myName = document.getElementById("inputName").value.trim().toUpperCase() || "JUGADOR";
+      conn.send({ type: "JOIN", name: myName, color: selColor, avatar: selAvatar });
+    };
+
+    document.getElementById("btnLaunchMobile").onclick = () => {
+      if (conn && conn.open && isLeader) {
+        conn.send({ type: "REQUEST_LAUNCH", gameId: selGame });
+      }
+    };
+  }
+
+  // ================= MODO TV HUB =================
+  else {
+    document.getElementById("tvHub").style.display = "flex";
+    const roomCode = (isHostReturn && targetRoom)
+      ? targetRoom
+      : Math.random().toString(36).substring(2, 6).toUpperCase();
+
+    document.getElementById("roomCodeText").textContent = "SALA: " + roomCode;
+
+    const baseUrl = window.location.origin + window.location.pathname;
+    const joinUrl = `${baseUrl}?room=${roomCode}`;
+    new QRCode(document.getElementById("qrcode"), {
+      text: joinUrl, width: 185, height: 185, colorDark: "#111827", colorLight: "#ffffff"
+    });
+
+    const players = [];
+    let selectedGameId = "car-party";
+
+    function renderTvGames() {
+      const box = document.getElementById("tvGamesList");
+      box.innerHTML = "";
+      GAMES.forEach(g => {
+        const card = document.createElement("div");
+        card.className = "game-card" + (g.id === selectedGameId ? " selected" : "");
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:2rem;">${g.icon}</span>
+            <span class="game-badge">${g.badge}</span>
+          </div>
+          <div style="font-size:1.2rem; font-weight:900; margin-top:6px;">${g.title}</div>
+          <div style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">${g.desc}</div>
+        `;
+        card.onclick = () => {
+          selectedGameId = g.id;
+          renderTvGames();
+        };
+        box.appendChild(card);
+      });
+    }
+
+    function renderSlots() {
+      const grid = document.getElementById("slotsGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 6; i++) {
+        const p = players[i];
+        const div = document.createElement("div");
+        div.className = "slot-item";
+        if (p) {
+          div.style.borderLeftColor = p.color;
+          div.innerHTML = `<span>${p.avatar} ${p.name} ${i === 0 ? "👑" : ""}</span><span style="color:${p.color};">LISTO</span>`;
+        } else {
+          div.innerHTML = `<span style="color:#64748b;">Jugador ${i + 1} vacío</span><span style="color:#475569;">QR</span>`;
+        }
+        grid.appendChild(div);
+      }
+      document.getElementById("btnLaunchTv").disabled = players.length === 0;
+    }
+
+    function launchSelectedGame() {
+      if (players.length === 0) return;
+      const gameObj = GAMES.find(g => g.id === selectedGameId) || GAMES[0];
+
+      // Avisar a los celulares conectados para que abran el minijuego
+      players.forEach(p => {
+        if (p.conn && p.conn.open) {
+          p.conn.send({ type: "LAUNCH_GAME", gameId: gameObj.id });
+        }
+      });
+
+      // Guardar jugadores en sesión y saltar al archivo del minijuego
+      sessionStorage.setItem("VISION_PLAYERS", JSON.stringify(
+        players.slice(0, gameObj.maxPlayers).map(p => ({ name: p.name, color: p.color, avatar: p.avatar }))
+      ));
+
+      setTimeout(() => {
+        window.location.href = `${gameObj.file}?room=${roomCode}&host=1`;
+      }, 250);
+    }
+
+    renderTvGames();
+    renderSlots();
+    document.getElementById("btnLaunchTv").onclick = launchSelectedGame;
+
+    const peer = new Peer("VISIONHUB-" + roomCode);
+    peer.on("connection", (conn) => {
+      conn.on("data", (msg) => {
+        if (msg.type === "JOIN") {
+          if (players.length >= 6) {
+            conn.send({ type: "ROOM_FULL" });
+            return;
+          }
+          const isLeader = players.length === 0;
+          players.push({ id: conn.peer, conn, name: msg.name, color: msg.color, avatar: msg.avatar });
+          conn.send({ type: "JOINED", isLeader });
+          renderSlots();
+        }
+        if (msg.type === "SELECT_GAME" && players[0]?.id === conn.peer) {
+          selectedGameId = msg.gameId;
+          renderTvGames();
+        }
+        if (msg.type === "REQUEST_LAUNCH" && players[0]?.id === conn.peer) {
+          selectedGameId = msg.gameId;
+          launchSelectedGame();
+        }
+      });
+
+      conn.on("close", () => {
+        const idx = players.findIndex(p => p.id === conn.peer);
+        if (idx !== -1) {
+          players.splice(idx, 1);
+          renderSlots();
+        }
+      });
+    });
+  }
+</script>
+</body>
+</html>
