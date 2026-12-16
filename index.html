@@ -191,7 +191,6 @@
     document.getElementById("padHub").style.display = "flex";
     document.getElementById("padRoomCode").textContent = targetRoom;
 
-    // Recuperar perfil guardado (por URL o sessionStorage de la misma sala)
     let savedProfile = {};
     try {
       savedProfile = JSON.parse(sessionStorage.getItem("VISION_PROFILE_" + targetRoom) || "{}");
@@ -222,10 +221,7 @@
         const el = document.createElement("div");
         el.className = "avatar-dot" + (av === selAvatar ? " selected" : "");
         el.textContent = av;
-        el.onclick = () => {
-          selAvatar = av;
-          renderPickers();
-        };
+        el.onclick = () => { selAvatar = av; renderPickers(); };
         avBox.appendChild(el);
       });
 
@@ -233,10 +229,7 @@
         const el = document.createElement("div");
         el.className = "color-dot" + (col === selColor ? " selected" : "");
         el.style.background = col;
-        el.onclick = () => {
-          selColor = col;
-          renderPickers();
-        };
+        el.onclick = () => { selColor = col; renderPickers(); };
         colBox.appendChild(el);
       });
     }
@@ -276,7 +269,6 @@
       }
     }
 
-    // Si regresa desde un minijuego, salta DIRECTO al selector de juegos sin mostrar registro
     if (isReturning) {
       showGameSelectScreen();
     }
@@ -292,17 +284,9 @@
     let connectedToTv = false;
     let retryTimer = null;
 
-    function connectToTvHub() {
-      if (connectedToTv || !peer.id) return;
-      if (conn) {
-        try { conn.close(); } catch (_) {}
-      }
-      conn = peer.connect("VISIONHUB-" + targetRoom, { reliable: true });
-
-      conn.on("open", () => {
-        connectedToTv = true;
-        if (retryTimer) clearInterval(retryTimer);
-
+    function setConnectedUi(ok) {
+      connectedToTv = ok;
+      if (ok) {
         document.getElementById("padConnStatus").textContent = "✅ Conectado al Hub TV";
         document.getElementById("padConnStatus").style.color = "#4ade80";
         document.getElementById("btnJoinHub").disabled = false;
@@ -311,10 +295,33 @@
         document.getElementById("hubSyncBadge").style.background = "rgba(74, 222, 128, 0.18)";
         document.getElementById("hubSyncBadge").style.color = "#4ade80";
         document.getElementById("btnLaunchMobile").disabled = false;
+      } else {
+        document.getElementById("hubSyncBadge").textContent = "🔄 Sincronizando con TV...";
+        document.getElementById("hubSyncBadge").style.background = "rgba(56, 189, 248, 0.16)";
+        document.getElementById("hubSyncBadge").style.color = "#38bdf8";
+        document.getElementById("btnLaunchMobile").disabled = true;
+      }
+    }
 
-        // Si volvió de un minijuego, re-ingresa automáticamente al Hub de la TV
+    function connectToTvHub() {
+      if (connectedToTv || !peer || peer.destroyed || !peer.id) return;
+      if (conn) {
+        try { conn.close(); } catch (_) {}
+      }
+
+      const attempt = peer.connect("VISIONHUB-" + targetRoom, { reliable: true });
+      conn = attempt;
+
+      attempt.on("open", () => {
+        if (conn !== attempt) return;
+        setConnectedUi(true);
+        if (retryTimer) {
+          clearInterval(retryTimer);
+          retryTimer = null;
+        }
+
         if (isReturning && myName) {
-          conn.send({
+          attempt.send({
             type: "JOIN",
             name: myName,
             color: selColor,
@@ -324,7 +331,7 @@
         }
       });
 
-      conn.on("data", (msg) => {
+      attempt.on("data", (msg) => {
         if (msg.type === "JOINED") {
           isLeader = msg.isLeader;
           saveLocalProfile();
@@ -335,6 +342,7 @@
         }
         if (msg.type === "LAUNCH_GAME") {
           saveLocalProfile();
+          try { peer.destroy(); } catch (_) {}
           const gameObj = GAMES.find(g => g.id === msg.gameId) || GAMES[0];
           const q = new URLSearchParams({
             room: targetRoom,
@@ -347,17 +355,39 @@
         }
       });
 
-      conn.on("close", () => {
-        connectedToTv = false;
+      attempt.on("close", () => {
+        if (conn === attempt) {
+          setConnectedUi(false);
+          startRetryLoop();
+        }
       });
+
+      attempt.on("error", () => {
+        if (conn === attempt) {
+          setConnectedUi(false);
+        }
+      });
+    }
+
+    function startRetryLoop() {
+      if (retryTimer) return;
+      retryTimer = setInterval(() => {
+        if (!connectedToTv) connectToTvHub();
+      }, 900);
     }
 
     peer.on("open", () => {
       connectToTvHub();
-      // Reintentar cada 700ms por si la TV aún está terminando de volver del minijuego
-      retryTimer = setInterval(() => {
-        if (!connectedToTv) connectToTvHub();
-      }, 700);
+      startRetryLoop();
+    });
+
+    peer.on("error", () => {
+      setConnectedUi(false);
+      startRetryLoop();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      try { peer.destroy(); } catch (_) {}
     });
 
     document.getElementById("btnJoinHub").onclick = () => {
@@ -398,6 +428,7 @@
 
     const players = [];
     let selectedGameId = "car-party";
+    let peer = null;
 
     function renderTvGames() {
       const box = document.getElementById("tvGamesList");
@@ -454,21 +485,20 @@
       ));
 
       setTimeout(() => {
+        if (peer) { try { peer.destroy(); } catch (_) {} }
         window.location.href = `${gameObj.file}?room=${roomCode}&host=1`;
-      }, 250);
+      }, 280);
     }
 
     renderTvGames();
     renderSlots();
     document.getElementById("btnLaunchTv").onclick = launchSelectedGame;
 
-    let peer = null;
-
     function initTvPeer() {
+      if (peer) { try { peer.destroy(); } catch (_) {} }
       peer = new Peer("VISIONHUB-" + roomCode);
 
       peer.on("error", (err) => {
-        // Si el ID anterior aún no se libera en el servidor PeerJS, reintenta en 800ms
         if (err.type === "unavailable-id") {
           setTimeout(initTvPeer, 800);
         }
@@ -477,7 +507,6 @@
       peer.on("connection", (conn) => {
         conn.on("data", (msg) => {
           if (msg.type === "JOIN") {
-            // Evitar duplicados si el celular reconecta
             const existingIdx = players.findIndex(p => p.name === msg.name);
             if (existingIdx !== -1) {
               players[existingIdx].id = conn.peer;
@@ -542,6 +571,10 @@
         });
       });
     }
+
+    window.addEventListener("beforeunload", () => {
+      if (peer) { try { peer.destroy(); } catch (_) {} }
+    });
 
     initTvPeer();
   }
