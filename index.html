@@ -77,6 +77,16 @@
       background: rgba(255,255,255,0.06); border: 2px solid transparent; cursor: pointer;
     }
     .avatar-dot.selected { border-color: var(--gold); background: rgba(255,200,59,0.2); }
+    .sync-badge {
+      display: inline-block; font-size: 0.78rem; font-weight: 800;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+      background: rgba(56, 189, 248, 0.16); color: #38bdf8;
+    }
+    .btn-edit-profile {
+      background: transparent; border: 1px solid rgba(255,255,255,0.2);
+      color: #94a3b8; font-size: 0.75rem; font-weight: 700;
+      padding: 5px 12px; border-radius: 999px; margin-top: 10px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -116,7 +126,7 @@
       <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para usar el mando.</p>
     </div>
 
-    <!-- Registro -->
+    <!-- Registro (Solo la primera vez) -->
     <div id="padRegister" class="pad-box" style="max-width:460px;">
       <div class="brand-tag">SALA <span id="padRoomCode">---</span></div>
       <p id="padConnStatus" style="font-size:0.85rem; color:#94a3b8;">Conectando con la TV...</p>
@@ -126,18 +136,23 @@
       <button id="btnJoinHub" class="btn-start" disabled>✅ ENTRAR A LA SALA</button>
     </div>
 
-    <!-- Selector de Minijuego (Líder J1) / Espera -->
+    <!-- Selector de Minijuego (Líder J1) / Espera (Destino directo al volver de un juego) -->
     <div id="padGameSelect" class="pad-box" style="display:none;">
+      <div class="sync-badge" id="hubSyncBadge">🔄 Sincronizando con TV...</div>
+
       <div id="leaderGameMenu" style="display:none;">
         <div class="brand-tag">👑 ERES EL LÍDER — ELIGE EL JUEGO</div>
         <div class="games-showcase" id="mobileGamesList" style="margin-top:10px;"></div>
-        <button id="btnLaunchMobile" class="btn-start">🎮 ABRIR JUEGO EN TV</button>
+        <button id="btnLaunchMobile" class="btn-start" disabled>🎮 ABRIR JUEGO EN TV</button>
       </div>
-      <div id="guestWaitMenu" style="display:none; padding:16px;">
-        <div style="font-size:2.5rem; margin-bottom:8px;">⏳</div>
-        <h3 style="color:var(--gold);">¡LISTO EN EL LOBBY!</h3>
-        <p style="color:#cbd5e1; margin-top:6px;">Esperando a que el Jugador 1 elija el minijuego...</p>
+
+      <div id="guestWaitMenu" style="display:none; padding:12px;">
+        <div style="font-size:2.3rem; margin-bottom:6px;">🎮</div>
+        <h3 style="color:var(--gold);" id="guestWelcomeTitle">¡LISTO EN EL LOBBY!</h3>
+        <p style="color:#cbd5e1; margin-top:6px;">Esperando a que el Jugador 1 elija el siguiente minijuego...</p>
       </div>
+
+      <button id="btnChangeProfile" class="btn-edit-profile">✏️ Cambiar nombre o ícono</button>
     </div>
   </div>
 
@@ -176,38 +191,56 @@
     document.getElementById("padHub").style.display = "flex";
     document.getElementById("padRoomCode").textContent = targetRoom;
 
-    // Si regresa de un minijuego, recupera sus datos automáticamente
-    let myName = params.get("name") || "";
-    let selColor = params.get("color") || COLORS[0];
-    let selAvatar = params.get("avatar") || AVATARS[0];
+    // Recuperar perfil guardado (por URL o sessionStorage de la misma sala)
+    let savedProfile = {};
+    try {
+      savedProfile = JSON.parse(sessionStorage.getItem("VISION_PROFILE_" + targetRoom) || "{}");
+    } catch (_) {}
+
+    let myName = params.get("name") || savedProfile.name || "";
+    let selColor = params.get("color") || savedProfile.color || COLORS[0];
+    let selAvatar = params.get("avatar") || savedProfile.avatar || AVATARS[0];
+    let isLeader = params.get("leader") === "1" || Boolean(savedProfile.isLeader);
+    let isReturning = params.get("autojoin") === "1" && Boolean(myName);
     let selGame = "car-party";
-    let isLeader = false;
 
     if (myName) document.getElementById("inputName").value = myName;
 
-    AVATARS.forEach((av) => {
-      const el = document.createElement("div");
-      el.className = "avatar-dot" + (av === selAvatar ? " selected" : "");
-      el.textContent = av;
-      el.onclick = () => {
-        document.querySelectorAll(".avatar-dot").forEach(d => d.classList.remove("selected"));
-        el.classList.add("selected");
-        selAvatar = av;
-      };
-      document.getElementById("avatarPicker").appendChild(el);
-    });
+    function saveLocalProfile() {
+      sessionStorage.setItem("VISION_PROFILE_" + targetRoom, JSON.stringify({
+        name: myName, color: selColor, avatar: selAvatar, isLeader
+      }));
+    }
 
-    COLORS.forEach((col) => {
-      const el = document.createElement("div");
-      el.className = "color-dot" + (col === selColor ? " selected" : "");
-      el.style.background = col;
-      el.onclick = () => {
-        document.querySelectorAll(".color-dot").forEach(d => d.classList.remove("selected"));
-        el.classList.add("selected");
-        selColor = col;
-      };
-      document.getElementById("colorPicker").appendChild(el);
-    });
+    function renderPickers() {
+      const avBox = document.getElementById("avatarPicker");
+      const colBox = document.getElementById("colorPicker");
+      avBox.innerHTML = "";
+      colBox.innerHTML = "";
+
+      AVATARS.forEach((av) => {
+        const el = document.createElement("div");
+        el.className = "avatar-dot" + (av === selAvatar ? " selected" : "");
+        el.textContent = av;
+        el.onclick = () => {
+          selAvatar = av;
+          renderPickers();
+        };
+        avBox.appendChild(el);
+      });
+
+      COLORS.forEach((col) => {
+        const el = document.createElement("div");
+        el.className = "color-dot" + (col === selColor ? " selected" : "");
+        el.style.background = col;
+        el.onclick = () => {
+          selColor = col;
+          renderPickers();
+        };
+        colBox.appendChild(el);
+      });
+    }
+    renderPickers();
 
     function renderMobileGames() {
       const box = document.getElementById("mobileGamesList");
@@ -229,39 +262,79 @@
       });
     }
 
+    function showGameSelectScreen() {
+      document.getElementById("padRegister").style.display = "none";
+      document.getElementById("padGameSelect").style.display = "block";
+      if (isLeader) {
+        document.getElementById("leaderGameMenu").style.display = "block";
+        document.getElementById("guestWaitMenu").style.display = "none";
+        renderMobileGames();
+      } else {
+        document.getElementById("leaderGameMenu").style.display = "none";
+        document.getElementById("guestWaitMenu").style.display = "block";
+        document.getElementById("guestWelcomeTitle").textContent = `${selAvatar} ${myName} — ¡LISTO!`;
+      }
+    }
+
+    // Si regresa desde un minijuego, salta DIRECTO al selector de juegos sin mostrar registro
+    if (isReturning) {
+      showGameSelectScreen();
+    }
+
+    document.getElementById("btnChangeProfile").onclick = () => {
+      isReturning = false;
+      document.getElementById("padGameSelect").style.display = "none";
+      document.getElementById("padRegister").style.display = "block";
+    };
+
     const peer = new Peer();
     let conn = null;
+    let connectedToTv = false;
+    let retryTimer = null;
 
-    peer.on("open", () => {
-      conn = peer.connect("VISIONHUB-" + targetRoom);
+    function connectToTvHub() {
+      if (connectedToTv || !peer.id) return;
+      if (conn) {
+        try { conn.close(); } catch (_) {}
+      }
+      conn = peer.connect("VISIONHUB-" + targetRoom, { reliable: true });
+
       conn.on("open", () => {
+        connectedToTv = true;
+        if (retryTimer) clearInterval(retryTimer);
+
         document.getElementById("padConnStatus").textContent = "✅ Conectado al Hub TV";
         document.getElementById("padConnStatus").style.color = "#4ade80";
         document.getElementById("btnJoinHub").disabled = false;
 
-        // Si ya venía registrado de otro minijuego, re-entra sin pedir clic
-        if (params.get("autojoin") === "1" && myName) {
-          conn.send({ type: "JOIN", name: myName, color: selColor, avatar: selAvatar });
+        document.getElementById("hubSyncBadge").textContent = "✅ Conectado con la TV";
+        document.getElementById("hubSyncBadge").style.background = "rgba(74, 222, 128, 0.18)";
+        document.getElementById("hubSyncBadge").style.color = "#4ade80";
+        document.getElementById("btnLaunchMobile").disabled = false;
+
+        // Si volvió de un minijuego, re-ingresa automáticamente al Hub de la TV
+        if (isReturning && myName) {
+          conn.send({
+            type: "JOIN",
+            name: myName,
+            color: selColor,
+            avatar: selAvatar,
+            preferLeader: isLeader
+          });
         }
       });
 
       conn.on("data", (msg) => {
         if (msg.type === "JOINED") {
           isLeader = msg.isLeader;
-          document.getElementById("padRegister").style.display = "none";
-          document.getElementById("padGameSelect").style.display = "block";
-          if (isLeader) {
-            document.getElementById("leaderGameMenu").style.display = "block";
-            renderMobileGames();
-          } else {
-            document.getElementById("guestWaitMenu").style.display = "block";
-          }
+          saveLocalProfile();
+          showGameSelectScreen();
         }
         if (msg.type === "ROOM_FULL") {
           alert("La sala ya tiene 6 jugadores conectados.");
         }
-        // Salto automático al archivo del minijuego seleccionado
         if (msg.type === "LAUNCH_GAME") {
+          saveLocalProfile();
           const gameObj = GAMES.find(g => g.id === msg.gameId) || GAMES[0];
           const q = new URLSearchParams({
             room: targetRoom,
@@ -273,11 +346,32 @@
           window.location.href = `${gameObj.file}?${q.toString()}`;
         }
       });
+
+      conn.on("close", () => {
+        connectedToTv = false;
+      });
+    }
+
+    peer.on("open", () => {
+      connectToTvHub();
+      // Reintentar cada 700ms por si la TV aún está terminando de volver del minijuego
+      retryTimer = setInterval(() => {
+        if (!connectedToTv) connectToTvHub();
+      }, 700);
     });
 
     document.getElementById("btnJoinHub").onclick = () => {
       myName = document.getElementById("inputName").value.trim().toUpperCase() || "JUGADOR";
-      conn.send({ type: "JOIN", name: myName, color: selColor, avatar: selAvatar });
+      saveLocalProfile();
+      if (conn && conn.open) {
+        conn.send({
+          type: "JOIN",
+          name: myName,
+          color: selColor,
+          avatar: selAvatar,
+          preferLeader: isLeader
+        });
+      }
     };
 
     document.getElementById("btnLaunchMobile").onclick = () => {
@@ -336,7 +430,7 @@
         div.className = "slot-item";
         if (p) {
           div.style.borderLeftColor = p.color;
-          div.innerHTML = `<span>${p.avatar} ${p.name} ${i === 0 ? "👑" : ""}</span><span style="color:${p.color};">LISTO</span>`;
+          div.innerHTML = `<span>${p.avatar} ${p.name} ${p.isLeader ? "👑" : ""}</span><span style="color:${p.color};">LISTO</span>`;
         } else {
           div.innerHTML = `<span style="color:#64748b;">Jugador ${i + 1} vacío</span><span style="color:#475569;">QR</span>`;
         }
@@ -349,14 +443,12 @@
       if (players.length === 0) return;
       const gameObj = GAMES.find(g => g.id === selectedGameId) || GAMES[0];
 
-      // Avisar a los celulares conectados para que abran el minijuego
       players.forEach(p => {
         if (p.conn && p.conn.open) {
           p.conn.send({ type: "LAUNCH_GAME", gameId: gameObj.id });
         }
       });
 
-      // Guardar jugadores en sesión y saltar al archivo del minijuego
       sessionStorage.setItem("VISION_PLAYERS", JSON.stringify(
         players.slice(0, gameObj.maxPlayers).map(p => ({ name: p.name, color: p.color, avatar: p.avatar }))
       ));
@@ -374,22 +466,57 @@
     peer.on("connection", (conn) => {
       conn.on("data", (msg) => {
         if (msg.type === "JOIN") {
+          // Evitar duplicados si el celular reconecta
+          const existingIdx = players.findIndex(p => p.name === msg.name);
+          if (existingIdx !== -1) {
+            players[existingIdx].id = conn.peer;
+            players[existingIdx].conn = conn;
+            players[existingIdx].color = msg.color;
+            players[existingIdx].avatar = msg.avatar;
+            conn.send({ type: "JOINED", isLeader: players[existingIdx].isLeader });
+            renderSlots();
+            return;
+          }
+
           if (players.length >= 6) {
             conn.send({ type: "ROOM_FULL" });
             return;
           }
-          const isLeader = players.length === 0;
-          players.push({ id: conn.peer, conn, name: msg.name, color: msg.color, avatar: msg.avatar });
+
+          const hasLeaderAlready = players.some(p => p.isLeader);
+          const isLeader = !hasLeaderAlready && (players.length === 0 || msg.preferLeader);
+
+          const newPlayer = {
+            id: conn.peer,
+            conn,
+            name: msg.name,
+            color: msg.color,
+            avatar: msg.avatar,
+            isLeader
+          };
+
+          if (isLeader) {
+            players.unshift(newPlayer);
+          } else {
+            players.push(newPlayer);
+          }
+
           conn.send({ type: "JOINED", isLeader });
           renderSlots();
         }
-        if (msg.type === "SELECT_GAME" && players[0]?.id === conn.peer) {
-          selectedGameId = msg.gameId;
-          renderTvGames();
+        if (msg.type === "SELECT_GAME") {
+          const sender = players.find(p => p.id === conn.peer);
+          if (sender && sender.isLeader) {
+            selectedGameId = msg.gameId;
+            renderTvGames();
+          }
         }
-        if (msg.type === "REQUEST_LAUNCH" && players[0]?.id === conn.peer) {
-          selectedGameId = msg.gameId;
-          launchSelectedGame();
+        if (msg.type === "REQUEST_LAUNCH") {
+          const sender = players.find(p => p.id === conn.peer);
+          if (sender && sender.isLeader) {
+            selectedGameId = msg.gameId;
+            launchSelectedGame();
+          }
         }
       });
 
