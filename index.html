@@ -184,6 +184,8 @@
   const params = new URLSearchParams(window.location.search);
   const targetRoom = params.get("room");
   const isHostReturn = params.get("host") === "1";
+  // Contador incremental de sesión para evitar colisiones de ID en PeerJS tras múltiples regresos
+  const sessionCycle = parseInt(params.get("v") || "1", 10) || 1;
 
   // ================= MODO CELULAR =================
   if (targetRoom && !isHostReturn) {
@@ -283,6 +285,7 @@
     let conn = null;
     let connectedToTv = false;
     let retryTimer = null;
+    let currentTargetCycle = sessionCycle;
 
     function setConnectedUi(ok) {
       connectedToTv = ok;
@@ -309,7 +312,8 @@
         try { conn.close(); } catch (_) {}
       }
 
-      const attempt = peer.connect("VISIONHUB-" + targetRoom, { reliable: true });
+      const hubPeerId = `VISIONHUB-${targetRoom}-V${currentTargetCycle}`;
+      const attempt = peer.connect(hubPeerId, { reliable: true });
       conn = attempt;
 
       attempt.on("open", () => {
@@ -346,6 +350,7 @@
           const gameObj = GAMES.find(g => g.id === msg.gameId) || GAMES[0];
           const q = new URLSearchParams({
             room: targetRoom,
+            v: String(msg.v || currentTargetCycle),
             name: myName,
             color: selColor,
             avatar: selAvatar,
@@ -373,7 +378,7 @@
       if (retryTimer) return;
       retryTimer = setInterval(() => {
         if (!connectedToTv) connectToTvHub();
-      }, 900);
+      }, 850);
     }
 
     peer.on("open", () => {
@@ -420,6 +425,7 @@
 
     document.getElementById("roomCodeText").textContent = "SALA: " + roomCode;
 
+    // El QR siempre apunta al inicio limpio (v=1); los nuevos escaneos entran al ciclo inicial
     const baseUrl = window.location.origin + window.location.pathname;
     const joinUrl = `${baseUrl}?room=${roomCode}`;
     new QRCode(document.getElementById("qrcode"), {
@@ -429,6 +435,7 @@
     const players = [];
     let selectedGameId = "car-party";
     let peer = null;
+    let activeCycle = sessionCycle;
 
     function renderTvGames() {
       const box = document.getElementById("tvGamesList");
@@ -473,10 +480,11 @@
     function launchSelectedGame() {
       if (players.length === 0) return;
       const gameObj = GAMES.find(g => g.id === selectedGameId) || GAMES[0];
+      const nextCycle = activeCycle + 1;
 
       players.forEach(p => {
         if (p.conn && p.conn.open) {
-          p.conn.send({ type: "LAUNCH_GAME", gameId: gameObj.id });
+          p.conn.send({ type: "LAUNCH_GAME", gameId: gameObj.id, v: nextCycle });
         }
       });
 
@@ -486,7 +494,7 @@
 
       setTimeout(() => {
         if (peer) { try { peer.destroy(); } catch (_) {} }
-        window.location.href = `${gameObj.file}?room=${roomCode}&host=1`;
+        window.location.href = `${gameObj.file}?room=${roomCode}&host=1&v=${nextCycle}`;
       }, 280);
     }
 
@@ -496,11 +504,12 @@
 
     function initTvPeer() {
       if (peer) { try { peer.destroy(); } catch (_) {} }
-      peer = new Peer("VISIONHUB-" + roomCode);
+      peer = new Peer(`VISIONHUB-${roomCode}-V${activeCycle}`);
 
       peer.on("error", (err) => {
         if (err.type === "unavailable-id") {
-          setTimeout(initTvPeer, 800);
+          activeCycle++;
+          setTimeout(initTvPeer, 400);
         }
       });
 
