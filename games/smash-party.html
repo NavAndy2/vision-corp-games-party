@@ -56,14 +56,14 @@
     }
 
     .fighter-hud-card {
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 2px solid rgba(255, 255, 255, 0.22);
       border-radius: 16px;
       padding: 8px 14px;
       display: flex;
       align-items: center;
       gap: 10px;
-      min-width: 175px;
+      min-width: 190px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
       transition: 0.15s;
     }
@@ -71,6 +71,11 @@
     .fighter-hud-card.ko-out {
       opacity: 0.4;
       filter: grayscale(1);
+    }
+
+    .fighter-hud-card.ult-ready {
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.75);
+      border-color: #facc15 !important;
     }
 
     .hud-avatar-ring {
@@ -105,10 +110,25 @@
     }
 
     .hud-dmg-value {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 900;
       line-height: 1;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+
+    .hud-ult-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .hud-ult-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fef08a);
+      transition: width 0.12s;
     }
 
     .btn-hub-back {
@@ -143,7 +163,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
-      max-width: 820px;
+      max-width: 860px;
       width: 100%;
       margin: 18px 0;
     }
@@ -231,13 +251,13 @@
 
     .skill-banner-center {
       position: absolute;
-      top: 52px;
+      top: 50px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(234, 179, 8, 0.45);
       border-radius: 14px;
-      padding: 8px 16px;
+      padding: 6px 14px;
       text-align: center;
       pointer-events: none;
       z-index: 8;
@@ -288,13 +308,13 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 16px 28px;
+      padding: 16px 24px;
       pointer-events: none;
     }
 
     .joystick-zone {
-      width: 156px;
-      height: 156px;
+      width: 152px;
+      height: 152px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
       border: 3px solid rgba(255, 255, 255, 0.24);
@@ -308,8 +328,8 @@
     }
 
     .joystick-knob {
-      width: 64px;
-      height: 64px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #fde047 0%, #d97706 85%);
       border: 3px solid #f8fafc;
@@ -325,13 +345,19 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 12px;
+      gap: 10px;
       pointer-events: auto;
+    }
+
+    .skills-top-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
     }
 
     .action-row {
       display: flex;
-      gap: 14px;
+      gap: 12px;
       align-items: flex-end;
     }
 
@@ -353,37 +379,37 @@
     }
 
     .btn-attack {
-      width: 96px;
-      height: 96px;
-      border-radius: 28px;
+      width: 92px;
+      height: 92px;
+      border-radius: 26px;
       background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
       border-color: #fca5a5;
       box-shadow: 0 6px 0 #7f1d1d;
       flex-direction: column;
-      font-size: 1.8rem;
+      font-size: 1.75rem;
     }
 
     .btn-jump {
-      width: 82px;
-      height: 82px;
+      width: 80px;
+      height: 80px;
       border-radius: 24px;
       background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
       border-color: #93c5fd;
       box-shadow: 0 5px 0 #1e3a8a;
       flex-direction: column;
-      font-size: 1.65rem;
+      font-size: 1.6rem;
     }
 
     .btn-special {
-      width: 162px;
-      height: 60px;
-      border-radius: 18px;
-      background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
-      border-color: #fef08a;
-      color: #111827;
-      font-size: 1.15rem;
-      box-shadow: 0 5px 0 #854d0e, 0 0 18px rgba(234, 179, 8, 0.45);
-      gap: 6px;
+      width: 132px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+      border-color: #bae6fd;
+      color: #fff;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 0 #0c4a6e, 0 0 14px rgba(14, 165, 233, 0.45);
+      gap: 5px;
     }
 
     .btn-special.cooldown {
@@ -393,10 +419,36 @@
       box-shadow: 0 4px 0 #090d16;
     }
 
+    .btn-ult {
+      width: 136px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      border-color: #fef08a;
+      color: #111827;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 0 #78350f, 0 0 22px rgba(250, 204, 21, 0.85);
+      gap: 5px;
+      animation: ultPulse 0.9s infinite alternate;
+    }
+
+    .btn-ult.charging {
+      background: rgba(30, 41, 59, 0.92);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #94a3b8;
+      box-shadow: 0 4px 0 #090d16;
+      animation: none;
+    }
+
+    @keyframes ultPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
     .sub-lbl {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 900;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
   </style>
 </head>
@@ -418,7 +470,7 @@
     <div id="introOverlay">
       <div class="brand-tag">VISION CORP // SMASH PARTY • SALA <span id="tvRoomLabel">---</span></div>
       <h1 style="font-size:2.4rem; font-weight:900; margin-bottom:6px;">ARENA DE COMBATE ANIME</h1>
-      <p style="color:#cbd5e1; max-width:620px;">Acumula daño en tus rivales, usa la habilidad especial de tu héroe y lánzalos fuera del escenario.</p>
+      <p style="color:#cbd5e1; max-width:650px;">Ejecuta combos de 3 golpes, desata la técnica especial de tu héroe y carga tu Ultimate para lanzar a tus rivales fuera de la arena.</p>
       <div class="arena-grid" id="tvArenaGrid"></div>
       <button id="btnStartTv" class="btn-start" style="max-width:360px;">⚔️ ¡A PELEAR!</button>
     </div>
@@ -452,8 +504,8 @@
     </div>
 
     <div class="skill-banner-center">
-      <div style="font-size:0.7rem; color:#94a3b8; font-weight:800;">HABILIDAD ESPECIAL DEL HÉROE</div>
-      <div id="padSkillDesc" style="font-size:0.9rem; font-weight:900; color:#facc15;">⚡ GOLPE RELÁMPAGO</div>
+      <div id="padHeroTitle" style="font-size:0.68rem; color:#94a3b8; font-weight:800;">GUERRERO ANIME</div>
+      <div id="padSkillDesc" style="font-size:0.85rem; font-weight:900; color:#38bdf8;">⚡ TÉCNICA ESPECIAL</div>
     </div>
 
     <div id="padSetupOverlay">
@@ -475,10 +527,16 @@
       </div>
 
       <div class="action-group">
-        <button class="ctrl-btn btn-special" id="btnSpecial">
-          <span id="btnSpecialIcon">⚡</span>
-          <span class="sub-lbl" id="btnSpecialLbl">ESPECIAL</span>
-        </button>
+        <div class="skills-top-row">
+          <button class="ctrl-btn btn-ult charging" id="btnUltimate">
+            <span id="btnUltIcon">🔥</span>
+            <span class="sub-lbl" id="btnUltLbl">ULT 0%</span>
+          </button>
+          <button class="ctrl-btn btn-special" id="btnSpecial">
+            <span id="btnSpecialIcon">⚡</span>
+            <span class="sub-lbl" id="btnSpecialLbl">ESPECIAL</span>
+          </button>
+        </div>
         <div class="action-row">
           <button class="ctrl-btn btn-jump" id="btnJump">
             <span>⬆️</span>
@@ -486,7 +544,7 @@
           </button>
           <button class="ctrl-btn btn-attack" id="btnAttack">
             <span>👊</span>
-            <span class="sub-lbl">GOLPE</span>
+            <span class="sub-lbl">COMBO</span>
           </button>
         </div>
       </div>
@@ -498,71 +556,218 @@
     {
       id: 0,
       name: "NEO-TOKIO SKYLINE",
-      desc: "Plataforma recta futurista con soportes neón, rascacielos y aeronaves",
+      desc: "Metrópolis cyberpunk con tren bala, hologramas neón, haces de luz y aeronaves",
       icon: "🌃",
-      skyTop: "#132347",
-      skyMid: "#29487d",
-      skyBot: "#6495c4",
+      skyTop: "#090f24",
+      skyMid: "#1e3a6e",
+      skyBot: "#3b82f6",
       mainTrim: "#f59e0b",
       mainGlow: "#fef08a",
-      platTrim: "#ef4444",
-      platGlow: "#fca5a5",
-      cityColor: "#1b2e52",
-      cityHighlight: "#38bdf8"
+      platTrim: "#f43f5e",
+      platGlow: "#fda4af",
+      cityColor: "#111c38",
+      cityHighlight: "#38bdf8",
+      particleType: "SPARKS"
     },
     {
       id: 1,
       name: "DOJO DEL CIELO",
-      desc: "Puente sagrado flotante entre nubes doradas y templos orientales",
+      desc: "Santuario suspendido entre nubes doradas, pagodas y pétalos de cerezo",
       icon: "⛩️",
-      skyTop: "#1e1b4b",
-      skyMid: "#581c87",
-      skyBot: "#d97706",
+      skyTop: "#241038",
+      skyMid: "#6b21a8",
+      skyBot: "#f59e0b",
       mainTrim: "#dc2626",
       mainGlow: "#fde047",
       platTrim: "#f59e0b",
       platGlow: "#fef3c7",
-      cityColor: "#311042",
-      cityHighlight: "#f472b6"
+      cityColor: "#2e1045",
+      cityHighlight: "#f472b6",
+      particleType: "SAKURA"
     },
     {
       id: 2,
       name: "FORJA DE OBSIDIANA",
-      desc: "Plataforma de acero templado sobre río de magma y chispas ardientes",
+      desc: "Plataforma de acero templado sobre lago de lava viva y engranajes gigantes",
       icon: "🌋",
-      skyTop: "#140b0e",
-      skyMid: "#3b1419",
-      skyBot: "#7f1d1d",
+      skyTop: "#120608",
+      skyMid: "#450a0a",
+      skyBot: "#9a3412",
       mainTrim: "#ea580c",
-      mainGlow: "#fdba74",
-      platTrim: "#f97316",
-      platGlow: "#fed7aa",
-      cityColor: "#240e12",
-      cityHighlight: "#fb923c"
+      mainGlow: "#fed7aa",
+      platTrim: "#ef4444",
+      platGlow: "#fecaca",
+      cityColor: "#1f090c",
+      cityHighlight: "#fb923c",
+      particleType: "EMBERS"
     }
   ];
 
-  // Habilidad especial única según el personaje seleccionado en el Hub
-  function getCharacterSkill(avatar) {
-    const skills = {
-      "🦊": { id: "DASH_STRIKE", name: "PASO ZORRO", icon: "🔥", color: "#f97316" },
-      "🐺": { id: "DASH_STRIKE", name: "GARRA LOBO", icon: "💨", color: "#38bdf8" },
-      "🐼": { id: "QUAKE_SLAM", name: "ONDA PANDA", icon: "💥", color: "#e2e8f0" },
-      "🐻": { id: "QUAKE_SLAM", name: "RUGIDO OSO", icon: "🪨", color: "#d97706" },
-      "🐯": { id: "BEAM_WAVE", name: "ZARPA TIGRE", icon: "⚡", color: "#f59e0b" },
-      "🦁": { id: "BEAM_WAVE", name: "SOL DE LEÓN", icon: "☀️", color: "#facc15" },
-      "🐉": { id: "FIRE_ORB", name: "ALIENTO DRAGÓN", icon: "🐉", color: "#22c55e" },
-      "🤖": { id: "LASER_SHOT", name: "LÁSER MECHA", icon: "🔫", color: "#38bdf8" },
-      "👽": { id: "LASER_SHOT", name: "PULSO OVNI", icon: "🛸", color: "#a3e635" },
-      "🐸": { id: "SPIN_RISE", name: "TORNADO RANA", icon: "🌀", color: "#4ade80" },
-      "🐵": { id: "SPIN_RISE", name: "GIRO MONO", icon: "🍌", color: "#facc15" },
-      "🐰": { id: "STAR_SHOT", name: "ESTRELLA VELOZ", icon: "⭐", color: "#f472b6" },
-      "🐱": { id: "STAR_SHOT", name: "CORTE FELINO", icon: "✨", color: "#fde047" },
-      "🐶": { id: "STAR_SHOT", name: "IMPULSO CANINO", icon: "🦴", color: "#fb923c" },
-      "🐨": { id: "QUAKE_SLAM", name: "IMPACTO KOALA", icon: "🌿", color: "#94a3b8" },
-      "👑": { id: "ROYAL_SLASH", name: "JUICIO REAL", icon: "👑", color: "#facc15" }
+  // Perfil anime completo + 2 habilidades únicas por personaje
+  function getCharacterProfile(avatar) {
+    const profiles = {
+      "🦊": {
+        title: "SHINOBI KITSUNE",
+        weapon: "KATANA",
+        headgear: "FOX_EARS",
+        hairColor: "#ea580c",
+        accent: "#fb923c",
+        eyeColor: "#fde047",
+        skill: { id: "DASH_STRIKE", name: "CORTE RELÁMPAGO", icon: "⚡", color: "#fb923c" },
+        ult: { id: "NINE_SLASHES", name: "DANZA DE 9 COLAS", icon: "🦊", color: "#f97316" }
+      },
+      "🐺": {
+        title: "LOBO PLATEADO",
+        weapon: "CLAWS",
+        headgear: "WOLF_EARS",
+        hairColor: "#cbd5e1",
+        accent: "#38bdf8",
+        eyeColor: "#38bdf8",
+        skill: { id: "DASH_STRIKE", name: "COLMILLO SOMBRA", icon: "💨", color: "#38bdf8" },
+        ult: { id: "NINE_SLASHES", name: "LUNA SANGRIENTA", icon: "🌙", color: "#60a5fa" }
+      },
+      "🐼": {
+        title: "MONJE DEL BAMBÚ",
+        weapon: "STAFF",
+        headgear: "PANDA_EARS",
+        hairColor: "#f8fafc",
+        accent: "#4ade80",
+        eyeColor: "#22c55e",
+        skill: { id: "QUAKE_SLAM", name: "IMPACTO SÍSMICO", icon: "💥", color: "#4ade80" },
+        ult: { id: "METEOR_DROP", name: "METEORO JADE", icon: "☄️", color: "#22c55e" }
+      },
+      "🐻": {
+        title: "TITÁN BERSERKER",
+        weapon: "HAMMER",
+        headgear: "BEAR_EARS",
+        hairColor: "#92400e",
+        accent: "#f59e0b",
+        eyeColor: "#ef4444",
+        skill: { id: "QUAKE_SLAM", name: "FISURA TERRESTRE", icon: "🪨", color: "#f59e0b" },
+        ult: { id: "METEOR_DROP", name: "CATACLISMO", icon: "🌋", color: "#ea580c" }
+      },
+      "🐯": {
+        title: "SAMURÁI TIGRE",
+        weapon: "KATANA",
+        headgear: "TIGER_MANE",
+        hairColor: "#f97316",
+        accent: "#facc15",
+        eyeColor: "#fef08a",
+        skill: { id: "BEAM_WAVE", name: "ZARPA DE TRUENO", icon: "⚡", color: "#facc15" },
+        ult: { id: "MEGA_BEAM", name: "RUGIDO CELESTIAL", icon: "🐯", color: "#f59e0b" }
+      },
+      "🦁": {
+        title: "PALADÍN SOLAR",
+        weapon: "GREATSWORD",
+        headgear: "LION_MANE",
+        hairColor: "#eab308",
+        accent: "#fef08a",
+        eyeColor: "#fb923c",
+        skill: { id: "BEAM_WAVE", name: "OLEADA SOLAR", icon: "☀️", color: "#fde047" },
+        ult: { id: "MEGA_BEAM", name: "SUPERNOVA REAL", icon: "🌟", color: "#facc15" }
+      },
+      "🐉": {
+        title: "CABALLERO DRAGÓN",
+        weapon: "SPEAR",
+        headgear: "DRAGON_HORNS",
+        hairColor: "#16a34a",
+        accent: "#4ade80",
+        eyeColor: "#ef4444",
+        skill: { id: "FIRE_ORB", name: "ESFERA MAGMA", icon: "🔥", color: "#f97316" },
+        ult: { id: "METEOR_DROP", name: "LLUVIA DRACÓNICA", icon: "🐉", color: "#ef4444" }
+      },
+      "🤖": {
+        title: "MECHA VALKYRIE",
+        weapon: "BLASTER",
+        headgear: "MECHA_VISOR",
+        hairColor: "#38bdf8",
+        accent: "#0ea5e9",
+        eyeColor: "#f43f5e",
+        skill: { id: "LASER_SHOT", name: "HAZ DE PLASMA", icon: "🔫", color: "#38bdf8" },
+        ult: { id: "MEGA_BEAM", name: "CAÑÓN ORBITAL", icon: "🛰️", color: "#06b6d4" }
+      },
+      "👽": {
+        title: "EMPERADOR CÓSMICO",
+        weapon: "ORB",
+        headgear: "ALIEN_ANTENNA",
+        hairColor: "#a3e635",
+        accent: "#c084fc",
+        eyeColor: "#e879f9",
+        skill: { id: "LASER_SHOT", name: "PULSO GRAVITÓN", icon: "🛸", color: "#c084fc" },
+        ult: { id: "METEOR_DROP", name: "AGUJERO NEGRO", icon: "🌌", color: "#a855f7" }
+      },
+      "🐸": {
+        title: "NINJA DEL ESTANQUE",
+        weapon: "KUNAI",
+        headgear: "FROG_HOOD",
+        hairColor: "#22c55e",
+        accent: "#38bdf8",
+        eyeColor: "#fde047",
+        skill: { id: "SPIN_RISE", name: "TORNADO ACUÁTICO", icon: "🌀", color: "#38bdf8" },
+        ult: { id: "NINE_SLASHES", name: "TORMENTA SHURIKEN", icon: "💠", color: "#22c55e" }
+      },
+      "🐵": {
+        title: "REY MONO WUKONG",
+        weapon: "STAFF",
+        headgear: "CROWN_BAND",
+        hairColor: "#d97706",
+        accent: "#facc15",
+        eyeColor: "#ef4444",
+        skill: { id: "SPIN_RISE", name: "TORBELLINO DORADO", icon: "🌪️", color: "#facc15" },
+        ult: { id: "METEOR_DROP", name: "BASTÓN GIGANTE", icon: "⚡", color: "#f59e0b" }
+      },
+      "🐰": {
+        title: "ESTELA LUNAR",
+        weapon: "KUNAI",
+        headgear: "BUNNY_EARS",
+        hairColor: "#f472b6",
+        accent: "#fbcfe8",
+        eyeColor: "#38bdf8",
+        skill: { id: "STAR_SHOT", name: "ABANICO ESTELAR", icon: "⭐", color: "#f472b6" },
+        ult: { id: "NINE_SLASHES", name: "DESTELLO LUNAR", icon: "💖", color: "#ec4899" }
+      },
+      "🐱": {
+        title: "ESGRIMISTA NEKO",
+        weapon: "KATANA",
+        headgear: "CAT_EARS",
+        hairColor: "#fde047",
+        accent: "#fb7185",
+        eyeColor: "#4ade80",
+        skill: { id: "STAR_SHOT", name: "GARRAS DE LUZ", icon: "✨", color: "#fde047" },
+        ult: { id: "NINE_SLASHES", name: "CORTE DIMENSIONAL", icon: "⚡", color: "#f43f5e" }
+      },
+      "🐶": {
+        title: "GUARDIÁN LEAL",
+        weapon: "GREATSWORD",
+        headgear: "DOG_EARS",
+        hairColor: "#fb923c",
+        accent: "#38bdf8",
+        eyeColor: "#facc15",
+        skill: { id: "STAR_SHOT", name: "ONDA DE VALOR", icon: "🛡️", color: "#38bdf8" },
+        ult: { id: "MEGA_BEAM", name: "ESPADA DEL HÉROE", icon: "⚔️", color: "#60a5fa" }
+      },
+      "🐨": {
+        title: "SABIO ONÍRICO",
+        weapon: "ORB",
+        headgear: "KOALA_EARS",
+        hairColor: "#94a3b8",
+        accent: "#818cf8",
+        eyeColor: "#c084fc",
+        skill: { id: "QUAKE_SLAM", name: "ONDA PSÍQUICA", icon: "🔮", color: "#818cf8" },
+        ult: { id: "METEOR_DROP", name: "LLUVIA ASTRAL", icon: "🌠", color: "#6366f1" }
+      },
+      "👑": {
+        title: "SOBERANO SUPREMO",
+        weapon: "GREATSWORD",
+        headgear: "ROYAL_CROWN",
+        hairColor: "#facc15",
+        accent: "#fef08a",
+        eyeColor: "#38bdf8",
+        skill: { id: "ROYAL_SLASH", name: "PILAR DE JUICIO", icon: "👑", color: "#facc15" },
+        ult: { id: "MEGA_BEAM", name: "EXCALIBUR DIVINA", icon: "⚜️", color: "#fde047" }
+      }
     };
-    return skills[avatar] || { id: "DASH_STRIKE", name: "GOLPE ANIME", icon: "⚡", color: "#facc15" };
+    return profiles[avatar] || profiles["🦊"];
   }
 
   const MATCH_SECONDS = 180;
@@ -581,13 +786,15 @@
     const myColor = params.get("color") || "#ef4444";
     const myAvatar = params.get("avatar") || "🦊";
     const isLeader = params.get("leader") === "1";
-    const mySkill = getCharacterSkill(myAvatar);
+    const myProfile = getCharacterProfile(myAvatar);
 
     document.getElementById("padPlayerBadge").textContent = `${myAvatar} ${myName}`;
     document.getElementById("padPlayerBadge").style.borderLeft = `4px solid ${myColor}`;
-    document.getElementById("padSkillDesc").textContent = `${mySkill.icon} ${mySkill.name}`;
-    document.getElementById("btnSpecialIcon").textContent = mySkill.icon;
-    document.getElementById("btnSpecialLbl").textContent = mySkill.name;
+    document.getElementById("padHeroTitle").textContent = myProfile.title;
+    document.getElementById("padSkillDesc").textContent = `${myProfile.skill.icon} ${myProfile.skill.name}  •  ${myProfile.ult.icon} ${myProfile.ult.name}`;
+    document.getElementById("btnSpecialIcon").textContent = myProfile.skill.icon;
+    document.getElementById("btnSpecialLbl").textContent = myProfile.skill.name;
+    document.getElementById("btnUltIcon").textContent = myProfile.ult.icon;
 
     let selectedArena = 0;
     let leavingToHub = false;
@@ -696,13 +903,23 @@
           if (me) {
             const hearts = me.stocks > 0 ? "❤️".repeat(me.stocks) : "💀 ELIMINADO";
             document.getElementById("padStockDmg").textContent = `${hearts} • ${Math.floor(me.damage)}%`;
+
             const spBtn = document.getElementById("btnSpecial");
             if (me.specialCd > 0) {
               spBtn.classList.add("cooldown");
               document.getElementById("btnSpecialLbl").textContent = `${me.specialCd.toFixed(1)}s`;
             } else {
               spBtn.classList.remove("cooldown");
-              document.getElementById("btnSpecialLbl").textContent = mySkill.name;
+              document.getElementById("btnSpecialLbl").textContent = myProfile.skill.name;
+            }
+
+            const ultBtn = document.getElementById("btnUltimate");
+            if (me.ultCharge >= 100) {
+              ultBtn.classList.remove("charging");
+              document.getElementById("btnUltLbl").textContent = "¡ULT LISTA!";
+            } else {
+              ultBtn.classList.add("charging");
+              document.getElementById("btnUltLbl").textContent = `ULT ${Math.floor(me.ultCharge)}%`;
             }
           }
         }
@@ -730,7 +947,7 @@
 
     const joyZone = document.getElementById("joystickZone");
     const joyKnob = document.getElementById("joystickKnob");
-    const maxRadius = 48;
+    const maxRadius = 46;
     let activeTouchId = null;
 
     function sendJoy() {
@@ -790,33 +1007,25 @@
     });
     joyZone.addEventListener("touchcancel", resetJoy);
 
-    document.getElementById("btnJump").addEventListener("touchstart", (e) => {
-      e.preventDefault();
-      if (conn && conn.open) conn.send({ type: "ACTION_JUMP" });
-    });
-    document.getElementById("btnJump").onclick = () => {
-      if (conn && conn.open) conn.send({ type: "ACTION_JUMP" });
+    const bindActionBtn = (id, type) => {
+      const el = document.getElementById(id);
+      el.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        if (conn && conn.open) conn.send({ type });
+      });
+      el.onclick = () => {
+        if (conn && conn.open) conn.send({ type });
+      };
     };
 
-    document.getElementById("btnAttack").addEventListener("touchstart", (e) => {
-      e.preventDefault();
-      if (conn && conn.open) conn.send({ type: "ACTION_ATTACK" });
-    });
-    document.getElementById("btnAttack").onclick = () => {
-      if (conn && conn.open) conn.send({ type: "ACTION_ATTACK" });
-    };
-
-    document.getElementById("btnSpecial").addEventListener("touchstart", (e) => {
-      e.preventDefault();
-      if (conn && conn.open) conn.send({ type: "ACTION_SPECIAL" });
-    });
-    document.getElementById("btnSpecial").onclick = () => {
-      if (conn && conn.open) conn.send({ type: "ACTION_SPECIAL" });
-    };
+    bindActionBtn("btnJump", "ACTION_JUMP");
+    bindActionBtn("btnAttack", "ACTION_ATTACK");
+    bindActionBtn("btnSpecial", "ACTION_SPECIAL");
+    bindActionBtn("btnUltimate", "ACTION_ULTIMATE");
   }
 
   // =========================================================================
-  // MODO TV (MOTOR DE COMBATE PLATAFORMA RECTA 2D ESTILO ANIME)
+  // MODO TV (MOTOR DE COMBATE PLATAFORMA RECTA 2.5D ESTILO ANIME)
   // =========================================================================
   else {
     document.getElementById("tvScreen").style.display = "block";
@@ -831,49 +1040,70 @@
       ];
     }
 
-    // Coordenadas lógicas de escenario recto (1600 x 900)
     const STAGE_W = 1600;
     const STAGE_H = 900;
-    const MAIN_PLATFORM = { x: 260, y: 720, w: 1080, h: 180 };
+    const MAIN_PLATFORM = { x: 250, y: 720, w: 1100, h: 180 };
     const SIDE_PLATFORMS = [
-      { x: 245, y: 475, w: 360, h: 24 },
-      { x: 995, y: 475, w: 360, h: 24 }
+      { x: 235, y: 470, w: 365, h: 24 },
+      { x: 1000, y: 470, w: 365, h: 24 }
     ];
 
-    const players = savedPlayers.slice(0, 4).map((p, idx) => ({
-      idx,
-      tag: `J${idx + 1}`,
-      name: p.name,
-      color: p.color,
-      avatar: p.avatar || "🦊",
-      skill: getCharacterSkill(p.avatar || "🦊"),
-      conn: null,
-      joy: { x: 0, y: 0 },
-      x: 500 + idx * 180,
-      y: 620,
-      vx: 0,
-      vy: 0,
-      facing: idx % 2 === 0 ? 1 : -1,
-      grounded: false,
-      jumpsLeft: 2,
-      dropThroughTimer: 0,
-      damage: 0,
-      stocks: 3,
-      kos: 0,
-      attackTimer: 0,
-      specialTimer: 0,
-      specialCooldown: 0,
-      hitstunTimer: 0,
-      invulnTimer: 0,
-      hitSet: new Set()
-    }));
+    const players = savedPlayers.slice(0, 4).map((p, idx) => {
+      const prof = getCharacterProfile(p.avatar || "🦊");
+      return {
+        idx,
+        tag: `J${idx + 1}`,
+        name: p.name,
+        color: p.color,
+        avatar: p.avatar || "🦊",
+        profile: prof,
+        skill: prof.skill,
+        ult: prof.ult,
+        conn: null,
+        joy: { x: 0, y: 0 },
+        x: 480 + idx * 200,
+        y: 620,
+        vx: 0,
+        vy: 0,
+        facing: idx % 2 === 0 ? 1 : -1,
+        grounded: false,
+        jumpsLeft: 2,
+        dropThroughTimer: 0,
+        damage: 0,
+        stocks: 3,
+        kos: 0,
+        ultCharge: 0,
+        comboStep: 0,
+        comboResetTimer: 0,
+        attackTimer: 0,
+        specialTimer: 0,
+        specialCooldown: 0,
+        ultActiveTimer: 0,
+        hitstunTimer: 0,
+        invulnTimer: 0,
+        afterImages: [],
+        hitSet: new Set()
+      };
+    });
 
     const projectiles = [];
+    const beams = [];
     const effects = [];
+    const particles = [];
+    const ambientMotes = Array.from({ length: 42 }, () => ({
+      x: Math.random() * STAGE_W,
+      y: Math.random() * STAGE_H,
+      vx: -25 - Math.random() * 40,
+      vy: 15 + Math.random() * 35,
+      size: 3 + Math.random() * 5,
+      phase: Math.random() * Math.PI * 2
+    }));
+
     const airShips = [
-      { x: 420, y: 110, speed: 24, scale: 1 },
-      { x: 1150, y: 175, speed: -18, scale: 0.8 }
+      { x: 350, y: 115, speed: 34, scale: 1.05 },
+      { x: 1220, y: 185, speed: -24, scale: 0.85 }
     ];
+    let bulletTrainX = -400;
 
     const extraConns = [];
     let selectedArenaId = 0;
@@ -881,6 +1111,7 @@
     let timeLeft = MATCH_SECONDS;
     let screenShake = 0;
     let hitstop = 0;
+    let ultCutIn = null;
     let returningToHub = false;
     let peer = null;
 
@@ -891,7 +1122,7 @@
         const card = document.createElement("div");
         card.className = "arena-card" + (ar.id === selectedArenaId ? " selected" : "");
         card.innerHTML = `
-          <div style="font-size:2.3rem;">${ar.icon}</div>
+          <div style="font-size:2.4rem;">${ar.icon}</div>
           <div style="font-weight:900; margin-top:6px;">${ar.name}</div>
           <div style="font-size:0.78rem; color:#cbd5e1; margin-top:4px;">${ar.desc}</div>
         `;
@@ -916,7 +1147,8 @@
       hud.innerHTML = "";
       players.forEach((p) => {
         const card = document.createElement("div");
-        card.className = "fighter-hud-card" + (p.stocks <= 0 ? " ko-out" : "");
+        const isUltReady = p.ultCharge >= 100 && p.stocks > 0;
+        card.className = "fighter-hud-card" + (p.stocks <= 0 ? " ko-out" : "") + (isUltReady ? " ult-ready" : "");
         card.style.borderColor = p.color;
         const dmgColor = getDamageColor(p.damage);
         card.innerHTML = `
@@ -924,9 +1156,10 @@
             <span>${p.avatar}</span>
             <span class="hud-stock-badge">${Math.max(0, p.stocks)}</span>
           </div>
-          <div>
-            <div style="font-size:0.78rem; font-weight:900; color:#cbd5e1;">${p.tag} • ${p.name}</div>
+          <div style="flex:1;">
+            <div style="font-size:0.76rem; font-weight:900; color:#cbd5e1;">${p.tag} • ${p.name}</div>
             <div class="hud-dmg-value" style="color:${dmgColor};">${Math.floor(p.damage)}%</div>
+            <div class="hud-ult-bar"><div class="hud-ult-fill" style="width:${Math.min(100, p.ultCharge)}%;"></div></div>
           </div>
         `;
         hud.appendChild(card);
@@ -944,91 +1177,253 @@
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
-    function spawnEffect(x, y, color, radius = 65, type = "RING") {
-      effects.push({ x, y, color, radius, type, life: 0.35, maxLife: 0.35 });
+    function spawnEffect(x, y, color, radius = 65, type = "RING", angle = 0) {
+      effects.push({ x, y, color, radius, type, angle, life: 0.36, maxLife: 0.36 });
+    }
+
+    function spawnBurstParticles(x, y, color, count = 14, speed = 360) {
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const spd = speed * (0.45 + Math.random() * 0.75);
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - 90,
+          color,
+          size: 4 + Math.random() * 6,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7
+        });
+      }
     }
 
     function respawnPlayer(p) {
       p.x = 620 + p.idx * 120;
-      p.y = 220;
+      p.y = 200;
       p.vx = 0;
       p.vy = 0;
       p.damage = 0;
       p.jumpsLeft = 2;
       p.hitstunTimer = 0;
       p.invulnTimer = 2.2;
-      spawnEffect(p.x, p.y, "#fde047", 80, "RING");
+      spawnEffect(p.x, p.y - 40, "#fde047", 95, "RING");
+      spawnBurstParticles(p.x, p.y - 40, "#fde047", 18, 320);
     }
 
     function triggerAttack(p) {
       if (p.stocks <= 0 || p.hitstunTimer > 0 || p.attackTimer > 0) return;
-      p.attackTimer = 0.24;
+      p.comboStep = p.comboResetTimer > 0 ? (p.comboStep % 3) + 1 : 1;
+      p.comboResetTimer = 0.85;
+      p.attackTimer = p.comboStep === 3 ? 0.3 : 0.2;
       p.hitSet.clear();
-      spawnEffect(p.x + p.facing * 54, p.y - 45, p.color, 58, "SLASH");
+
+      if (p.comboStep === 3) {
+        p.vx = p.facing * 240;
+        spawnEffect(p.x + p.facing * 64, p.y - 50, p.profile.accent, 82, "CRESCENT", p.facing);
+        spawnBurstParticles(p.x + p.facing * 64, p.y - 50, p.profile.accent, 10, 260);
+      } else {
+        spawnEffect(p.x + p.facing * 54, p.y - 48, p.color, 58, "SLASH", p.facing * (p.comboStep === 1 ? 0.4 : -0.4));
+      }
     }
 
     function triggerSpecial(p) {
       if (p.stocks <= 0 || p.hitstunTimer > 0 || p.specialCooldown > 0) return;
-      p.specialCooldown = 3.2;
-      p.specialTimer = 0.32;
+      p.specialCooldown = 3.0;
+      p.specialTimer = 0.34;
       p.hitSet.clear();
 
       const sk = p.skill;
       if (sk.id === "DASH_STRIKE") {
-        p.vx = p.facing * 980;
-        p.vy = -80;
-        spawnEffect(p.x, p.y - 45, sk.color, 85, "RING");
+        p.vx = p.facing * 1120;
+        p.vy = -70;
+        spawnEffect(p.x, p.y - 50, sk.color, 95, "CRESCENT", p.facing);
+        spawnBurstParticles(p.x, p.y - 45, sk.color, 18, 420);
       } else if (sk.id === "QUAKE_SLAM") {
-        p.vy = -260;
-        spawnEffect(p.x, p.y, sk.color, 165, "QUAKE");
+        p.vy = -340;
+        spawnEffect(p.x, p.y, sk.color, 190, "QUAKE");
+        spawnBurstParticles(p.x, p.y, sk.color, 22, 460);
         players.forEach((other) => {
           if (other.idx !== p.idx && other.stocks > 0 && other.invulnTimer <= 0) {
-            if (Math.hypot(other.x - p.x, other.y - p.y) < 185) {
-              applySmashHit(p, other, 18, (other.x >= p.x ? 1 : -1) * 420, -680);
+            if (Math.hypot(other.x - p.x, other.y - p.y) < 205) {
+              applySmashHit(p, other, 19, (other.x >= p.x ? 1 : -1) * 440, -720);
             }
           }
         });
       } else if (sk.id === "SPIN_RISE") {
-        p.vy = -780;
-        p.vx = p.facing * 260;
-        spawnEffect(p.x, p.y - 40, sk.color, 95, "RING");
+        p.vy = -820;
+        p.vx = p.facing * 310;
+        spawnEffect(p.x, p.y - 45, sk.color, 110, "RING");
+        spawnBurstParticles(p.x, p.y - 45, sk.color, 18, 380);
+      } else if (sk.id === "LASER_SHOT") {
+        beams.push({
+          ownerIdx: p.idx,
+          x: p.x + p.facing * 45,
+          y: p.y - 52,
+          dir: p.facing,
+          length: 920,
+          color: sk.color,
+          life: 0.28,
+          maxLife: 0.28,
+          hitSet: new Set()
+        });
+        screenShake = 10;
+        spawnBurstParticles(p.x + p.facing * 45, p.y - 52, sk.color, 16, 350);
+      } else if (sk.id === "ROYAL_SLASH") {
+        const targetX = p.x + p.facing * 150;
+        beams.push({
+          ownerIdx: p.idx,
+          x: targetX,
+          y: p.y - 320,
+          dir: 0,
+          isVertical: true,
+          length: 340,
+          color: sk.color,
+          life: 0.34,
+          maxLife: 0.34,
+          hitSet: new Set()
+        });
+        spawnEffect(targetX, p.y, sk.color, 120, "QUAKE");
+        spawnBurstParticles(targetX, p.y - 40, sk.color, 20, 400);
+      } else if (sk.id === "STAR_SHOT") {
+        [-0.22, 0, 0.22].forEach((ang) => {
+          projectiles.push({
+            ownerIdx: p.idx,
+            x: p.x + p.facing * 50,
+            y: p.y - 50,
+            vx: p.facing * Math.cos(ang) * 860,
+            vy: Math.sin(ang) * 860,
+            radius: 16,
+            shape: "STAR",
+            color: sk.color,
+            damage: 8,
+            knockBase: 340,
+            life: 1.2
+          });
+        });
+        p.vx = -p.facing * 260;
+        spawnBurstParticles(p.x + p.facing * 45, p.y - 50, sk.color, 12, 300);
       } else {
-        // Proyectiles especiales: FIRE_ORB, LASER_SHOT, BEAM_WAVE, STAR_SHOT, ROYAL_SLASH
-        const spd = sk.id === "LASER_SHOT" ? 1150 : 760;
-        const rad = sk.id === "FIRE_ORB" || sk.id === "ROYAL_SLASH" ? 30 : 20;
+        // FIRE_ORB / BEAM_WAVE
+        const isWave = sk.id === "BEAM_WAVE";
         projectiles.push({
           ownerIdx: p.idx,
           x: p.x + p.facing * 55,
-          y: p.y - 46,
-          vx: p.facing * spd,
+          y: p.y - 50,
+          vx: p.facing * (isWave ? 880 : 760),
           vy: 0,
-          radius: rad,
+          radius: isWave ? 36 : 32,
+          shape: isWave ? "CRESCENT" : "ORB",
+          dir: p.facing,
           color: sk.color,
-          icon: sk.icon,
-          damage: sk.id === "FIRE_ORB" ? 20 : 14,
-          knockBase: sk.id === "ROYAL_SLASH" ? 560 : 440,
+          damage: isWave ? 17 : 21,
+          knockBase: 490,
           life: 1.5
         });
-        spawnEffect(p.x + p.facing * 45, p.y - 46, sk.color, 45, "RING");
+        spawnEffect(p.x + p.facing * 45, p.y - 50, sk.color, 55, "RING");
       }
+    }
+
+    function triggerUltimate(p) {
+      if (p.stocks <= 0 || p.ultCharge < 100) return;
+      p.ultCharge = 0;
+      p.ultActiveTimer = 0.7;
+      p.invulnTimer = 1.1;
+      hitstop = 0.16;
+      screenShake = 22;
+
+      ultCutIn = {
+        name: p.name,
+        ultName: p.ult.name,
+        avatar: p.avatar,
+        color: p.color,
+        accent: p.ult.color,
+        life: 0.95,
+        maxLife: 0.95
+      };
+
+      spawnEffect(p.x, p.y - 50, p.ult.color, 180, "RING");
+      spawnBurstParticles(p.x, p.y - 50, p.ult.color, 32, 560);
+
+      const u = p.ult;
+      if (u.id === "MEGA_BEAM") {
+        beams.push({
+          ownerIdx: p.idx,
+          x: p.x + p.facing * 40,
+          y: p.y - 52,
+          dir: p.facing,
+          length: 1450,
+          thick: 54,
+          isUlt: true,
+          color: u.color,
+          life: 0.55,
+          maxLife: 0.55,
+          hitSet: new Set()
+        });
+      } else if (u.id === "METEOR_DROP") {
+        for (let i = 0; i < 6; i++) {
+          const dropX = 340 + i * 185 + (Math.random() - 0.5) * 60;
+          projectiles.push({
+            ownerIdx: p.idx,
+            x: dropX - p.facing * 120,
+            y: -80 - i * 95,
+            vx: p.facing * 240,
+            vy: 980,
+            radius: 38,
+            shape: "ORB",
+            color: u.color,
+            damage: 24,
+            knockBase: 640,
+            life: 2.0
+          });
+        }
+      } else {
+        // NINE_SLASHES: Tormenta de ráfagas cortantes en toda la zona frontal y aérea
+        for (let i = 0; i < 7; i++) {
+          const ang = -0.45 + i * 0.15;
+          projectiles.push({
+            ownerIdx: p.idx,
+            x: p.x + p.facing * 50,
+            y: p.y - 55,
+            vx: p.facing * Math.cos(ang) * 1020,
+            vy: Math.sin(ang) * 1020,
+            radius: 34,
+            shape: "CRESCENT",
+            dir: p.facing,
+            color: u.color,
+            damage: 18,
+            knockBase: 580,
+            life: 1.4
+          });
+        }
+      }
+      updateSmashHud();
     }
 
     function applySmashHit(attacker, target, dmg, baseVx, baseVy) {
       target.damage += dmg;
-      const scale = 1 + target.damage / 62;
+      attacker.ultCharge = Math.min(100, attacker.ultCharge + dmg * 1.45);
+      target.ultCharge = Math.min(100, target.ultCharge + dmg * 0.95);
+
+      const scale = 1 + target.damage / 58;
       target.vx = baseVx * scale;
       target.vy = baseVy * scale;
-      target.hitstunTimer = Math.min(0.65, 0.18 + target.damage * 0.0025);
-      hitstop = 0.045;
-      screenShake = Math.min(18, 6 + target.damage * 0.08);
-      spawnEffect(target.x, target.y - 45, attacker.color, 72, "IMPACT");
+      target.hitstunTimer = Math.min(0.68, 0.18 + target.damage * 0.0026);
+      hitstop = Math.max(hitstop, 0.048);
+      screenShake = Math.min(22, 7 + target.damage * 0.09);
+
+      spawnEffect(target.x, target.y - 50, attacker.profile.accent, 85, "IMPACT");
+      spawnBurstParticles(target.x, target.y - 50, attacker.profile.accent, 14, 380);
     }
 
     function startMatch(arenaId) {
       selectedArenaId = arenaId;
       timeLeft = MATCH_SECONDS;
       projectiles.length = 0;
+      beams.length = 0;
       effects.length = 0;
+      particles.length = 0;
+      ultCutIn = null;
 
       players.forEach((p, idx) => {
         p.x = 460 + idx * 220;
@@ -1039,12 +1434,16 @@
         p.damage = 0;
         p.stocks = 3;
         p.kos = 0;
+        p.ultCharge = 0;
+        p.comboStep = 0;
         p.jumpsLeft = 2;
         p.attackTimer = 0;
         p.specialTimer = 0;
         p.specialCooldown = 0;
+        p.ultActiveTimer = 0;
         p.hitstunTimer = 0;
         p.invulnTimer = 1.0;
+        p.afterImages = [];
 
         if (p.conn && p.conn.open) {
           p.conn.send({ type: "MATCH_STARTED", arenaId: selectedArenaId });
@@ -1143,7 +1542,10 @@
               p.conn = conn;
               if (msg.avatar) {
                 p.avatar = msg.avatar;
-                p.skill = getCharacterSkill(msg.avatar);
+                const prof = getCharacterProfile(msg.avatar);
+                p.profile = prof;
+                p.skill = prof.skill;
+                p.ult = prof.ult;
               }
               if (msg.color) p.color = msg.color;
               updateSmashHud();
@@ -1173,10 +1575,11 @@
           if (msg.type === "ACTION_JUMP" && matchRunning) {
             const p = players.find((it) => it.conn === conn);
             if (p && p.stocks > 0 && p.hitstunTimer <= 0 && p.jumpsLeft > 0) {
-              p.vy = -760;
+              p.vy = -780;
               p.grounded = false;
               p.jumpsLeft--;
-              spawnEffect(p.x, p.y, "#93c5fd", 38, "RING");
+              spawnEffect(p.x, p.y, "#93c5fd", 44, "RING");
+              spawnBurstParticles(p.x, p.y, "#bae6fd", 8, 200);
             }
           }
           if (msg.type === "ACTION_ATTACK" && matchRunning) {
@@ -1187,14 +1590,18 @@
             const p = players.find((it) => it.conn === conn);
             if (p) triggerSpecial(p);
           }
+          if (msg.type === "ACTION_ULTIMATE" && matchRunning) {
+            const p = players.find((it) => it.conn === conn);
+            if (p) triggerUltimate(p);
+          }
         });
       });
     }
     initTvPeer();
 
-    // ==================== DIBUJADO ESTILO ANIME EN CANVAS ====================
+    // ==================== ESCENARIOS 2.5D ESTILO ANIME ====================
     function drawAnimeStage(arena, now) {
-      // Cielo degradado anime
+      // 1. Cielo atmosférico degradado
       const skyGrd = ctx.createLinearGradient(0, 0, 0, STAGE_H);
       skyGrd.addColorStop(0, arena.skyTop);
       skyGrd.addColorStop(0.55, arena.skyMid);
@@ -1202,73 +1609,206 @@
       ctx.fillStyle = skyGrd;
       ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
-      // Sol / Luna anime en el cielo
-      ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
-      ctx.beginPath();
-      ctx.arc(360, 180, 110, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Edificios / Siluetas de fondo con luces neón
-      const buildings = [
-        [60, 220, 190, 520],
-        [270, 160, 170, 580],
-        [490, 290, 220, 450],
-        [770, 190, 210, 550],
-        [1040, 250, 180, 490],
-        [1260, 140, 260, 600]
-      ];
-      buildings.forEach(([bx, by, bw, bh], i) => {
-        ctx.fillStyle = arena.cityColor;
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
-        ctx.lineWidth = 4;
-        ctx.strokeRect(bx, by, bw, bh);
-
-        // Ventanas iluminadas estilo anime
-        ctx.fillStyle = i % 2 === 0 ? "rgba(254, 240, 138, 0.35)" : "rgba(125, 211, 252, 0.35)";
-        for (let wy = by + 28; wy < by + bh - 60; wy += 34) {
-          for (let wx = bx + 20; wx < bx + bw - 26; wx += 26) {
-            if ((wx + wy) % 3 !== 0) ctx.fillRect(wx, wy, 12, 16);
-          }
-        }
-      });
-
-      // Carteles neón verticales laterales (como en la imagen de referencia)
+      // Haces de luz volumétricos diagonales en el cielo
       ctx.save();
-      ctx.strokeStyle = arena.cityHighlight;
-      ctx.lineWidth = 4;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
-      ctx.beginPath();
-      ctx.roundRect(75, 430, 58, 220, 14);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.roundRect(1455, 520, 58, 190, 14);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+      for (let r = 0; r < 4; r++) {
+        ctx.beginPath();
+        ctx.moveTo(180 + r * 360, 0);
+        ctx.lineTo(320 + r * 360, 0);
+        ctx.lineTo(540 + r * 360, STAGE_H);
+        ctx.lineTo(340 + r * 360, STAGE_H);
+        ctx.closePath();
+        ctx.fill();
+      }
       ctx.restore();
 
-      // Aeronaves volando en el cielo
+      // Astro anime (Luna llena / Sol eclipse)
+      ctx.save();
+      const moonGrd = ctx.createRadialGradient(340, 175, 20, 340, 175, 145);
+      moonGrd.addColorStop(0, "rgba(255, 255, 255, 0.45)");
+      moonGrd.addColorStop(0.6, "rgba(254, 240, 138, 0.14)");
+      moonGrd.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = moonGrd;
+      ctx.beginPath();
+      ctx.arc(340, 175, 145, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Capa de fondo específica por arena
+      if (arena.id === 0) {
+        // NEO-TOKIO: Rascacielos futuristas + Tren Bala + Hologramas
+        const buildings = [
+          [50, 210, 195, 530],
+          [265, 150, 175, 590],
+          [485, 280, 225, 460],
+          [765, 180, 215, 560],
+          [1035, 240, 185, 500],
+          [1255, 130, 275, 610]
+        ];
+        buildings.forEach(([bx, by, bw, bh], i) => {
+          ctx.fillStyle = arena.cityColor;
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeStyle = "#090d16";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(bx, by, bw, bh);
+
+          // Antena luminosa en edificios altos
+          if (i % 2 === 1) {
+            ctx.strokeStyle = arena.cityHighlight;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(bx + bw / 2, by);
+            ctx.lineTo(bx + bw / 2, by - 45);
+            ctx.stroke();
+            ctx.fillStyle = "#f43f5e";
+            ctx.beginPath();
+            ctx.arc(bx + bw / 2, by - 48, 5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Ventanas iluminadas estilo anime
+          ctx.fillStyle = i % 2 === 0 ? "rgba(254, 240, 138, 0.36)" : "rgba(56, 189, 248, 0.36)";
+          for (let wy = by + 28; wy < by + bh - 65; wy += 32) {
+            for (let wx = bx + 20; wx < bx + bw - 26; wx += 26) {
+              if ((wx + wy + i) % 3 !== 0) ctx.fillRect(wx, wy, 12, 16);
+            }
+          }
+        });
+
+        // Viaducto y Tren Bala iluminado cruzando al fondo
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 610, STAGE_W, 18);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(0, 614, STAGE_W, 3);
+
+        ctx.save();
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.roundRect(bulletTrainX, 588, 340, 22, [14, 14, 4, 4]);
+        ctx.fill();
+        ctx.fillStyle = "#0ea5e9";
+        ctx.fillRect(bulletTrainX + 18, 594, 304, 6);
+        ctx.restore();
+
+        // Carteles neón verticales laterales con pulso
+        const pulse = 0.7 + Math.sin(now * 0.006) * 0.3;
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 4;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.beginPath();
+        ctx.roundRect(72, 415, 62, 235, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.roundRect(1458, 505, 62, 200, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (arena.id === 1) {
+        // DOJO DEL CIELO: Montañas sagradas, Torii gigante y pagodas
+        ctx.fillStyle = "#2e1045";
+        ctx.beginPath();
+        ctx.moveTo(0, 740);
+        ctx.lineTo(340, 390);
+        ctx.lineTo(680, 740);
+        ctx.lineTo(1060, 360);
+        ctx.lineTo(1600, 740);
+        ctx.closePath();
+        ctx.fill();
+
+        // Gran Arco Torii al fondo
+        ctx.save();
+        ctx.fillStyle = "#991b1b";
+        ctx.fillRect(620, 270, 26, 450);
+        ctx.fillRect(954, 270, 26, 450);
+        ctx.fillStyle = "#dc2626";
+        ctx.fillRect(565, 260, 470, 26);
+        ctx.fillRect(590, 325, 420, 18);
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(782, 286, 36, 39);
+        ctx.restore();
+      } else {
+        // FORJA DE OBSIDIANA: Columnas industriales, engranajes girando y lago de lava
+        ctx.save();
+        ctx.strokeStyle = "#451a1a";
+        ctx.lineWidth = 14;
+        [320, 1280].forEach((gx, idx) => {
+          ctx.save();
+          ctx.translate(gx, 320);
+          ctx.rotate(now * 0.0008 * (idx === 0 ? 1 : -1));
+          ctx.beginPath();
+          ctx.arc(0, 0, 115, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let t = 0; t < 8; t++) {
+            const a = (Math.PI * 2 * t) / 8;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * 95, Math.sin(a) * 95);
+            ctx.lineTo(Math.cos(a) * 140, Math.sin(a) * 140);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+        ctx.restore();
+
+        // Resplandor de lava inferior
+        const lavaGrd = ctx.createLinearGradient(0, 760, 0, STAGE_H);
+        lavaGrd.addColorStop(0, "rgba(234, 88, 12, 0)");
+        lavaGrd.addColorStop(1, "rgba(239, 68, 68, 0.55)");
+        ctx.fillStyle = lavaGrd;
+        ctx.fillRect(0, 760, STAGE_W, 140);
+      }
+
+      // 3. Partículas ambientales (Pétalos de cerezo / Chispas / Brasas)
+      ambientMotes.forEach((m) => {
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        ctx.rotate(Math.sin(now * 0.003 + m.phase));
+        if (arena.particleType === "SAKURA") {
+          ctx.fillStyle = "rgba(251, 207, 232, 0.75)";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, m.size + 2, m.size * 0.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (arena.particleType === "EMBERS") {
+          ctx.fillStyle = "rgba(251, 146, 60, 0.85)";
+          ctx.beginPath();
+          ctx.arc(0, 0, m.size * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "rgba(125, 211, 252, 0.55)";
+          ctx.fillRect(-m.size * 2, -1, m.size * 4, 2);
+        }
+        ctx.restore();
+      });
+
+      // Aeronaves cruzando el cielo
       airShips.forEach((ship) => {
         ctx.save();
         ctx.translate(ship.x, ship.y);
         ctx.scale(ship.scale * (ship.speed >= 0 ? 1 : -1), ship.scale);
         ctx.fillStyle = "#ea580c";
         ctx.beginPath();
-        ctx.moveTo(-36, 0);
-        ctx.lineTo(36, -8);
-        ctx.lineTo(24, 10);
-        ctx.lineTo(-28, 10);
+        ctx.moveTo(-40, 0);
+        ctx.lineTo(40, -9);
+        ctx.lineTo(26, 11);
+        ctx.lineTo(-30, 11);
         ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(-38, 3, 5, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });
 
-      // Soportes metálicos diagonales debajo de las 2 plataformas laterales
+      // 4. Soportes metálicos en celosía Z y plataformas elevadas
       SIDE_PLATFORMS.forEach((sp) => {
-        const legLeftX = sp.x + 55;
-        const legRightX = sp.x + sp.w - 55;
+        const legLeftX = sp.x + 56;
+        const legRightX = sp.x + sp.w - 56;
         const topY = sp.y + sp.h;
         const botY = MAIN_PLATFORM.y;
 
@@ -1279,7 +1819,6 @@
         ctx.lineTo(legLeftX, botY);
         ctx.moveTo(legRightX, topY);
         ctx.lineTo(legRightX, botY);
-        // Travesaños en Z como en la imagen
         ctx.moveTo(legLeftX, topY + 20);
         ctx.lineTo(legRightX, topY + 95);
         ctx.moveTo(legRightX, topY + 95);
@@ -1288,11 +1827,11 @@
         ctx.lineTo(legRightX, botY - 10);
         ctx.stroke();
 
-        ctx.strokeStyle = "#334155";
+        ctx.strokeStyle = "#475569";
         ctx.lineWidth = 6;
         ctx.stroke();
 
-        // Plataforma elevada con tubo neón rojo/naranja
+        // Plataforma elevada con brillo neón
         ctx.fillStyle = "#1e293b";
         ctx.strokeStyle = "#090d16";
         ctx.lineWidth = 5;
@@ -1312,8 +1851,11 @@
         ctx.stroke();
       });
 
-      // Plataforma recta principal inferior con tubo luminoso dorado
-      ctx.fillStyle = "#1e293b";
+      // 5. Plataforma recta principal inferior con tubo luminoso
+      const platGrd = ctx.createLinearGradient(0, MAIN_PLATFORM.y, 0, STAGE_H);
+      platGrd.addColorStop(0, "#1e293b");
+      platGrd.addColorStop(1, "#090d16");
+      ctx.fillStyle = platGrd;
       ctx.strokeStyle = "#090d16";
       ctx.lineWidth = 6;
       ctx.beginPath();
@@ -1332,23 +1874,177 @@
       ctx.stroke();
     }
 
+    // ==================== DIBUJADO DE PERSONAJES ANIME DETALLADOS ====================
+    function drawAnimeWeapon(prof, attacking, specialActive) {
+      ctx.save();
+      const swingAngle = attacking ? 1.15 : specialActive ? 0.85 : -0.35;
+      ctx.translate(22, -46);
+      ctx.rotate(swingAngle);
+
+      if (prof.weapon === "KATANA" || prof.weapon === "GREATSWORD") {
+        const len = prof.weapon === "GREATSWORD" ? 68 : 56;
+        const width = prof.weapon === "GREATSWORD" ? 11 : 6;
+        // Hoja brillante anime
+        ctx.fillStyle = attacking || specialActive ? prof.accent : "#f8fafc";
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -width / 2);
+        ctx.lineTo(len, -width / 3);
+        ctx.lineTo(len + 10, 0);
+        ctx.lineTo(len, width / 3);
+        ctx.lineTo(0, width / 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Guarda dorada
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(-3, -10, 6, 20);
+      } else if (prof.weapon === "STAFF" || prof.weapon === "SPEAR") {
+        ctx.strokeStyle = prof.weapon === "STAFF" ? "#22c55e" : "#cbd5e1";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-26, 0);
+        ctx.lineTo(54, 0);
+        ctx.stroke();
+        if (prof.weapon === "SPEAR") {
+          ctx.fillStyle = prof.accent;
+          ctx.beginPath();
+          ctx.moveTo(54, -8);
+          ctx.lineTo(74, 0);
+          ctx.lineTo(54, 8);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (prof.weapon === "HAMMER") {
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(-6, -3, 44, 6);
+        ctx.fillStyle = "#475569";
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(34, -16, 22, 32, 5);
+        ctx.fill();
+        ctx.stroke();
+      } else if (prof.weapon === "BLASTER") {
+        ctx.fillStyle = "#334155";
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(0, -9, 34, 18, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = prof.accent;
+        ctx.fillRect(28, -5, 8, 10);
+      } else if (prof.weapon === "ORB") {
+        ctx.fillStyle = prof.accent;
+        ctx.beginPath();
+        ctx.arc(24, -4, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawHeadgearAnime(prof) {
+      ctx.fillStyle = prof.hairColor;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 3;
+
+      if (prof.headgear === "FOX_EARS" || prof.headgear === "WOLF_EARS" || prof.headgear === "CAT_EARS") {
+        // Orejas puntiagudas anime
+        [-15, 13].forEach((ox) => {
+          ctx.beginPath();
+          ctx.moveTo(ox - 8, -88);
+          ctx.lineTo(ox, -112);
+          ctx.lineTo(ox + 9, -88);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+      } else if (prof.headgear === "BUNNY_EARS") {
+        [-11, 11].forEach((ox) => {
+          ctx.beginPath();
+          ctx.ellipse(ox, -108, 6, 18, ox < 0 ? -0.15 : 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      } else if (prof.headgear === "DRAGON_HORNS") {
+        ctx.fillStyle = "#fde047";
+        [-16, 14].forEach((ox) => {
+          ctx.beginPath();
+          ctx.moveTo(ox - 6, -90);
+          ctx.lineTo(ox + (ox < 0 ? -12 : 12), -114);
+          ctx.lineTo(ox + 6, -88);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+      } else if (prof.headgear === "ROYAL_CROWN" || prof.headgear === "CROWN_BAND") {
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.moveTo(-16, -92);
+        ctx.lineTo(-18, -108);
+        ctx.lineTo(-6, -98);
+        ctx.lineTo(0, -112);
+        ctx.lineTo(6, -98);
+        ctx.lineTo(18, -108);
+        ctx.lineTo(16, -92);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (prof.headgear === "MECHA_VISOR") {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.roundRect(2, -78, 24, 10, 4);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
     function drawAnimeFighter(p, now) {
       if (p.stocks <= 0) return;
+
+      // Estelas fantasma en habilidades de velocidad
+      p.afterImages.forEach((img) => {
+        ctx.save();
+        ctx.globalAlpha = img.alpha * 0.45;
+        ctx.fillStyle = p.profile.accent;
+        ctx.beginPath();
+        ctx.roundRect(img.x - 20, img.y - 95, 40, 90, 16);
+        ctx.fill();
+        ctx.restore();
+      });
+
       if (p.invulnTimer > 0 && Math.floor(now / 80) % 2 === 0) return;
 
       ctx.save();
       ctx.translate(p.x, p.y);
 
+      // Aura dorada si tiene la ULTIMATE cargada al 100%
+      if (p.ultCharge >= 100) {
+        const auraR = 56 + Math.sin(now * 0.015) * 6;
+        const auraGrd = ctx.createRadialGradient(0, -52, 12, 0, -52, auraR);
+        auraGrd.addColorStop(0, "rgba(250, 204, 21, 0.55)");
+        auraGrd.addColorStop(1, "rgba(250, 204, 21, 0)");
+        ctx.fillStyle = auraGrd;
+        ctx.beginPath();
+        ctx.arc(0, -52, auraR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // Sombra en el suelo
-      ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
       ctx.beginPath();
       ctx.ellipse(0, 0, 32, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Etiqueta flotante del jugador sobre la cabeza
-      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      // Etiqueta superior del jugador
+      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
       ctx.beginPath();
-      ctx.roundRect(-42, -124, 84, 24, 8);
+      ctx.roundRect(-44, -142, 88, 24, 8);
       ctx.fill();
       ctx.strokeStyle = p.color;
       ctx.lineWidth = 2.5;
@@ -1358,59 +2054,81 @@
       ctx.font = "900 13px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(p.name.slice(0, 7), 0, -112);
+      ctx.fillText(p.name.slice(0, 7), 0, -130);
 
-      // Triángulo indicador
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.moveTo(-7, -97);
-      ctx.lineTo(7, -97);
-      ctx.lineTo(0, -89);
+      ctx.moveTo(-7, -115);
+      ctx.lineTo(7, -115);
+      ctx.lineTo(0, -107);
       ctx.closePath();
       ctx.fill();
 
-      // Cuerpo estilo chibi anime
+      // Cuerpo articulado estilo anime
       ctx.scale(p.facing, 1);
-      const bob = p.grounded ? Math.abs(Math.sin(now * 0.015 + p.idx)) * (Math.abs(p.vx) > 20 ? 5 : 1.5) : 0;
+      const running = p.grounded && Math.abs(p.vx) > 35;
+      const runCycle = running ? Math.sin(now * 0.022 + p.idx) : 0;
+      const bob = p.grounded ? Math.abs(runCycle) * 5 : 0;
 
-      // Capa / Bufanda anime
-      ctx.fillStyle = "#f8fafc";
+      // Capa / Bufanda fluida detrás
+      ctx.fillStyle = p.profile.accent;
       ctx.strokeStyle = "#090d16";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(-14, -54 + bob);
-      ctx.lineTo(-42 - Math.abs(p.vx) * 0.03, -44 + bob);
-      ctx.lineTo(-34, -26 + bob);
+      ctx.moveTo(-12, -62 + bob);
+      ctx.quadraticCurveTo(-36, -58 + bob + Math.sin(now * 0.012) * 8, -48 - Math.abs(p.vx) * 0.03, -34 + bob);
+      ctx.lineTo(-26, -30 + bob);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Torso de combate
+      // Piernas animadas
+      ctx.fillStyle = "#0f172a";
+      [-9 + runCycle * 11, 7 - runCycle * 11].forEach((lx) => {
+        ctx.beginPath();
+        ctx.roundRect(lx - 5, -24 + bob, 11, 22 - bob * 0.5, 5);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // Armadura / Túnica de combate con detalle dorado
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.roundRect(-22, -58 + bob, 44, 42, 12);
+      ctx.roundRect(-21, -66 + bob, 42, 44, 12);
       ctx.fill();
       ctx.stroke();
 
-      // Cabeza grande chibi + avatar del Hub
+      // Cinturón / Pechera anime
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(-19, -36 + bob, 38, 6);
+
+      // Arma anime en mano
+      drawAnimeWeapon(p.profile, p.attackTimer > 0, p.specialTimer > 0 || p.ultActiveTimer > 0);
+
+      // Cabeza estilizada + Orejas/Cuernos/Corona + Avatar
+      ctx.save();
+      ctx.translate(0, bob);
+      drawHeadgearAnime(p.profile);
+
       ctx.fillStyle = "#1e293b";
       ctx.beginPath();
-      ctx.arc(0, -68 + bob, 26, 0, Math.PI * 2);
+      ctx.arc(0, -76, 26, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = p.color;
+      ctx.strokeStyle = p.profile.accent;
       ctx.lineWidth = 3.5;
       ctx.stroke();
 
-      ctx.font = "34px sans-serif";
+      ctx.font = "33px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(p.avatar, 0, -67 + bob);
+      ctx.fillText(p.avatar, 0, -75);
+      ctx.restore();
 
-      // Puño / Aura de ataque
+      // Destello de impacto frontal en combo
       if (p.attackTimer > 0 || p.specialTimer > 0) {
         ctx.fillStyle = p.specialTimer > 0 ? p.skill.color : "#fde047";
         ctx.beginPath();
-        ctx.arc(38, -44 + bob, p.specialTimer > 0 ? 24 : 18, 0, Math.PI * 2);
+        ctx.arc(44, -48 + bob, p.comboStep === 3 || p.specialTimer > 0 ? 24 : 16, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = "#090d16";
         ctx.lineWidth = 3;
@@ -1435,11 +2153,23 @@
 
       const dt = rawDt;
 
-      // Mover aeronaves de fondo
+      // Animar elementos del fondo
       airShips.forEach((s) => {
         s.x += s.speed * dt;
         if (s.x > STAGE_W + 120) s.x = -120;
         if (s.x < -120) s.x = STAGE_W + 120;
+      });
+      bulletTrainX += 560 * dt;
+      if (bulletTrainX > STAGE_W + 500) bulletTrainX = -650;
+
+      ambientMotes.forEach((m) => {
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        if (m.x < -20) m.x = STAGE_W + 20;
+        if (m.y > STAGE_H + 20) {
+          m.y = -20;
+          m.x = Math.random() * STAGE_W;
+        }
       });
 
       if (matchRunning) {
@@ -1453,27 +2183,38 @@
           if (p.stocks <= 0) return;
 
           if (p.attackTimer > 0) p.attackTimer -= dt;
+          if (p.comboResetTimer > 0) p.comboResetTimer -= dt;
           if (p.specialTimer > 0) p.specialTimer -= dt;
           if (p.specialCooldown > 0) p.specialCooldown -= dt;
+          if (p.ultActiveTimer > 0) p.ultActiveTimer -= dt;
           if (p.hitstunTimer > 0) p.hitstunTimer -= dt;
           if (p.invulnTimer > 0) p.invulnTimer -= dt;
           if (p.dropThroughTimer > 0) p.dropThroughTimer -= dt;
 
+          // Actualizar estelas fantasma
+          if (Math.abs(p.vx) > 650 || p.specialTimer > 0) {
+            p.afterImages.push({ x: p.x, y: p.y, alpha: 1 });
+          }
+          for (let ai = p.afterImages.length - 1; ai >= 0; ai--) {
+            p.afterImages[ai].alpha -= dt * 4.5;
+            if (p.afterImages[ai].alpha <= 0) p.afterImages.splice(ai, 1);
+          }
+
           // Movimiento horizontal
           if (p.hitstunTimer <= 0 && p.specialTimer <= 0) {
             if (Math.abs(p.joy.x) > 0.12) {
-              const targetVx = p.joy.x * 460;
+              const targetVx = p.joy.x * 480;
               p.vx += (targetVx - p.vx) * Math.min(1, 16 * dt);
               p.facing = p.joy.x >= 0 ? 1 : -1;
             } else {
               p.vx *= Math.pow(0.001, dt);
             }
           } else {
-            p.vx *= Math.pow(0.15, dt);
+            p.vx *= Math.pow(0.16, dt);
           }
 
           // Gravedad y caída rápida
-          const grav = p.joy.y > 0.65 && !p.grounded ? 2600 : 1750;
+          const grav = p.joy.y > 0.65 && !p.grounded ? 2650 : 1780;
           p.vy += grav * dt;
 
           const prevY = p.y;
@@ -1481,7 +2222,7 @@
           p.y += p.vy * dt;
           p.grounded = false;
 
-          // Colisión con plataforma principal
+          // Plataforma recta principal
           if (
             p.vy >= 0 &&
             prevY <= MAIN_PLATFORM.y + 12 &&
@@ -1495,7 +2236,7 @@
             p.jumpsLeft = 2;
           }
 
-          // Colisión con las 2 plataformas elevadas (atravesables desde abajo o bajando)
+          // 2 Plataformas elevadas
           if (!p.grounded && p.vy >= 0 && p.dropThroughTimer <= 0) {
             SIDE_PLATFORMS.forEach((sp) => {
               if (
@@ -1512,49 +2253,73 @@
             });
           }
 
-          // Detección de golpes cuerpo a cuerpo y habilidades de contacto
+          // Detección de golpes cuerpo a cuerpo (Combo 1-2-3 + Dash/Tornado)
           if (p.attackTimer > 0 || (p.specialTimer > 0 && (p.skill.id === "DASH_STRIKE" || p.skill.id === "SPIN_RISE"))) {
-            const hitX = p.x + p.facing * 52;
-            const hitY = p.y - 45;
+            const hitX = p.x + p.facing * 56;
+            const hitY = p.y - 48;
             players.forEach((other) => {
               if (other.idx !== p.idx && other.stocks > 0 && other.invulnTimer <= 0 && !p.hitSet.has(other.idx)) {
-                if (Math.hypot(other.x - hitX, (other.y - 45) - hitY) < 76) {
+                if (Math.hypot(other.x - hitX, (other.y - 48) - hitY) < 82) {
                   p.hitSet.add(other.idx);
                   const isSpec = p.specialTimer > 0;
-                  applySmashHit(
-                    p,
-                    other,
-                    isSpec ? 17 : 11,
-                    p.facing * (isSpec ? 540 : 390),
-                    isSpec ? -560 : -410
-                  );
+                  const isFinisher = p.comboStep === 3;
+                  const dmg = isSpec ? 18 : isFinisher ? 15 : 8;
+                  const knockX = p.facing * (isSpec ? 560 : isFinisher ? 510 : 290);
+                  const knockY = isSpec ? -580 : isFinisher ? -520 : -280;
+                  applySmashHit(p, other, dmg, knockX, knockY);
                 }
               }
             });
           }
 
-          // Blast Zones (fuera del escenario = KO)
+          // Blast Zones (KO fuera de los límites)
           if (p.x < -160 || p.x > STAGE_W + 160 || p.y > STAGE_H + 140 || p.y < -260) {
             p.stocks--;
-            screenShake = 16;
-            spawnEffect(
-              Math.max(60, Math.min(STAGE_W - 60, p.x)),
-              Math.max(60, Math.min(STAGE_H - 60, p.y)),
-              "#ef4444",
-              140,
-              "KO"
-            );
+            screenShake = 18;
+            const koX = Math.max(70, Math.min(STAGE_W - 70, p.x));
+            const koY = Math.max(70, Math.min(STAGE_H - 70, p.y));
+            spawnEffect(koX, koY, "#ef4444", 160, "KO");
+            spawnBurstParticles(koX, koY, "#ef4444", 28, 520);
 
-            // Sumar KO al último atacante cercano
             const rivals = players.filter((r) => r.idx !== p.idx && r.stocks > 0);
             if (rivals.length > 0) rivals[0].kos++;
 
-            if (p.stocks > 0) {
-              respawnPlayer(p);
-            }
+            if (p.stocks > 0) respawnPlayer(p);
             updateSmashHud();
           }
         });
+
+        // Actualizar rayos láser / pilares de energía
+        for (let b = beams.length - 1; b >= 0; b--) {
+          const bm = beams[b];
+          bm.life -= dt;
+          players.forEach((target) => {
+            if (target.idx !== bm.ownerIdx && target.stocks > 0 && target.invulnTimer <= 0 && !bm.hitSet.has(target.idx)) {
+              const tx = target.x;
+              const ty = target.y - 48;
+              let hitBeam = false;
+              if (bm.isVertical) {
+                hitBeam = Math.abs(tx - bm.x) < 75 && ty >= bm.y && ty <= bm.y + bm.length + 40;
+              } else {
+                const minX = bm.dir > 0 ? bm.x : bm.x - bm.length;
+                const maxX = bm.dir > 0 ? bm.x + bm.length : bm.x;
+                hitBeam = tx >= minX && tx <= maxX && Math.abs(ty - bm.y) < (bm.thick || 38) + 28;
+              }
+              if (hitBeam) {
+                bm.hitSet.add(target.idx);
+                const owner = players[bm.ownerIdx];
+                applySmashHit(
+                  owner,
+                  target,
+                  bm.isUlt ? 28 : 16,
+                  (bm.isVertical ? (target.x >= bm.x ? 1 : -1) : bm.dir) * (bm.isUlt ? 680 : 470),
+                  bm.isVertical ? -720 : -460
+                );
+              }
+            }
+          });
+          if (bm.life <= 0) beams.splice(b, 1);
+        }
 
         // Actualizar proyectiles especiales
         for (let i = projectiles.length - 1; i >= 0; i--) {
@@ -1563,59 +2328,134 @@
           pr.y += pr.vy * dt;
           pr.life -= dt;
 
+          if (Math.random() < 0.65) {
+            particles.push({
+              x: pr.x,
+              y: pr.y,
+              vx: (Math.random() - 0.5) * 90,
+              vy: (Math.random() - 0.5) * 90,
+              color: pr.color,
+              size: pr.radius * 0.35,
+              life: 0.25,
+              maxLife: 0.25
+            });
+          }
+
           let hit = false;
           players.forEach((target) => {
             if (!hit && target.idx !== pr.ownerIdx && target.stocks > 0 && target.invulnTimer <= 0) {
-              if (Math.hypot(target.x - pr.x, (target.y - 45) - pr.y) < pr.radius + 36) {
+              if (Math.hypot(target.x - pr.x, (target.y - 48) - pr.y) < pr.radius + 38) {
                 hit = true;
                 const owner = players[pr.ownerIdx];
-                applySmashHit(owner, target, pr.damage, (pr.vx >= 0 ? 1 : -1) * pr.knockBase, -440);
+                applySmashHit(owner, target, pr.damage, (pr.vx >= 0 ? 1 : -1) * pr.knockBase, -460);
               }
             }
           });
 
-          if (hit || pr.life <= 0 || pr.x < -100 || pr.x > STAGE_W + 100) {
+          if (hit || pr.life <= 0 || pr.x < -140 || pr.x > STAGE_W + 140 || pr.y > STAGE_H + 100) {
             projectiles.splice(i, 1);
           }
         }
 
-        // Comprobar ganador
         const alive = players.filter((p) => p.stocks > 0);
         if ((players.length > 1 && alive.length <= 1) || timeLeft <= 0) {
           endMatch();
         }
       }
 
-      // Renderizado escalado a pantalla completa
+      // ==================== RENDERIZADO PRINCIPAL ====================
       ctx.save();
       const scaleX = canvas.width / STAGE_W;
       const scaleY = canvas.height / STAGE_H;
       ctx.scale(scaleX, scaleY);
 
       if (screenShake > 0) {
-        screenShake = Math.max(0, screenShake - 55 * dt);
+        screenShake = Math.max(0, screenShake - 58 * dt);
         ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
       }
 
       drawAnimeStage(ARENAS[selectedArenaId] || ARENAS[0], now);
 
-      // Dibujar proyectiles
-      projectiles.forEach((pr) => {
+      // Dibujar rayos láser / pilares de luz
+      beams.forEach((bm) => {
+        const prog = bm.life / bm.maxLife;
         ctx.save();
-        ctx.fillStyle = pr.color;
-        ctx.beginPath();
-        ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        ctx.globalAlpha = Math.min(1, prog * 1.4);
+        ctx.fillStyle = bm.color;
+        const thick = (bm.thick || 34) * prog;
+        if (bm.isVertical) {
+          ctx.fillRect(bm.x - thick, bm.y, thick * 2, bm.length);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(bm.x - thick * 0.4, bm.y, thick * 0.8, bm.length);
+        } else {
+          const startX = bm.dir > 0 ? bm.x : bm.x - bm.length;
+          ctx.fillRect(startX, bm.y - thick, bm.length, thick * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(startX, bm.y - thick * 0.4, bm.length, thick * 0.8);
+        }
         ctx.restore();
       });
 
-      // Dibujar personajes
+      // Dibujar proyectiles anime personalizados
+      projectiles.forEach((pr) => {
+        ctx.save();
+        ctx.translate(pr.x, pr.y);
+        if (pr.shape === "CRESCENT") {
+          ctx.scale(pr.dir || 1, 1);
+          ctx.fillStyle = pr.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, pr.radius, -Math.PI * 0.45, Math.PI * 0.45);
+          ctx.quadraticCurveTo(pr.radius * 0.35, 0, 0, -pr.radius);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        } else if (pr.shape === "STAR") {
+          ctx.rotate(now * 0.02);
+          ctx.fillStyle = pr.color;
+          ctx.beginPath();
+          for (let s = 0; s < 5; s++) {
+            const a1 = (s * Math.PI * 2) / 5;
+            const a2 = a1 + Math.PI / 5;
+            ctx.lineTo(Math.cos(a1) * pr.radius, Math.sin(a1) * pr.radius);
+            ctx.lineTo(Math.cos(a2) * (pr.radius * 0.45), Math.sin(a2) * (pr.radius * 0.45));
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          const orbGrd = ctx.createRadialGradient(0, 0, 4, 0, 0, pr.radius);
+          orbGrd.addColorStop(0, "#ffffff");
+          orbGrd.addColorStop(0.5, pr.color);
+          orbGrd.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = orbGrd;
+          ctx.beginPath();
+          ctx.arc(0, 0, pr.radius * 1.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      // Dibujar luchadores anime
       players.forEach((p) => drawAnimeFighter(p, now));
 
-      // Dibujar efectos visuales anime
+      // Dibujar partículas de impacto
+      for (let pt = particles.length - 1; pt >= 0; pt--) {
+        const part = particles[pt];
+        part.x += part.vx * dt;
+        part.y += part.vy * dt;
+        part.vy += 420 * dt;
+        part.life -= dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, part.life / part.maxLife);
+        ctx.fillStyle = part.color;
+        ctx.beginPath();
+        ctx.arc(part.x, part.y, part.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        if (part.life <= 0) particles.splice(pt, 1);
+      }
+
+      // Dibujar ondas y cortes visuales anime
       for (let e = effects.length - 1; e >= 0; e--) {
         const ef = effects[e];
         ef.life -= dt;
@@ -1623,12 +2463,53 @@
         ctx.save();
         ctx.globalAlpha = Math.max(0, 1 - prog);
         ctx.strokeStyle = ef.color;
-        ctx.lineWidth = ef.type === "KO" ? 12 : 6;
+        ctx.lineWidth = ef.type === "KO" ? 14 : 7;
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, ef.radius * (0.4 + prog * 0.9), 0, Math.PI * 2);
+        if (ef.type === "QUAKE") {
+          ctx.ellipse(ef.x, ef.y, ef.radius * (0.3 + prog), 24, 0, 0, Math.PI * 2);
+        } else {
+          ctx.arc(ef.x, ef.y, ef.radius * (0.35 + prog * 0.95), 0, Math.PI * 2);
+        }
         ctx.stroke();
         ctx.restore();
         if (ef.life <= 0) effects.splice(e, 1);
+      }
+
+      // Banner Dramático Anime Cut-In al activar ULTIMATE
+      if (ultCutIn) {
+        ultCutIn.life -= dt;
+        const alpha = Math.min(1, (ultCutIn.life / ultCutIn.maxLife) * 2);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "rgba(9, 13, 22, 0.86)";
+        ctx.beginPath();
+        ctx.moveTo(0, 340);
+        ctx.lineTo(STAGE_W, 290);
+        ctx.lineTo(STAGE_W, 470);
+        ctx.lineTo(0, 520);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = ultCutIn.accent;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.font = "96px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(ultCutIn.avatar, 360, 405);
+
+        ctx.fillStyle = ultCutIn.accent;
+        ctx.font = "900 44px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(ultCutIn.ultName, 450, 390);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 22px sans-serif";
+        ctx.fillText(`DEFINITIVA DE ${ultCutIn.name}`, 452, 435);
+        ctx.restore();
+
+        if (ultCutIn.life <= 0) ultCutIn = null;
       }
 
       ctx.restore();
@@ -1644,7 +2525,8 @@
             name: p.name,
             stocks: p.stocks,
             damage: p.damage,
-            specialCd: Math.max(0, p.specialCooldown)
+            specialCd: Math.max(0, p.specialCooldown),
+            ultCharge: p.ultCharge
           }))
         };
         players.forEach((p) => {
