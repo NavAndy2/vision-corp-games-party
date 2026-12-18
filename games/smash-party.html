@@ -555,7 +555,7 @@
     {
       id: 0,
       name: "NEO-TOKIO SKYLINE",
-      desc: "Metrópolis cyberpunk con tren bala, hologramas neón, drones y haces de luz",
+      desc: "Metrópolis cyberpunk con tren bala, hologramas neón, estrellas fugaces y haces de luz",
       icon: "🌃",
       skyTop: "#060b19",
       skyMid: "#172d56",
@@ -602,181 +602,230 @@
     }
   ];
 
+  // Arquetipos Chibi-Anime inspirados en la imagen de referencia
   function getCharacterProfile(avatar) {
     const profiles = {
       "🦊": {
-        title: "SHINOBI KITSUNE",
+        title: "EXPLORADOR KITSUNE",
+        archetype: "EXPLORER",
         weapon: "KATANA",
-        headgear: "FOX_EARS",
-        hairColor: "#ea580c",
-        innerEar: "#fef08a",
+        hairColor: "#1e2433",
+        hairHighlight: "#475569",
+        eyeColor: "#334155",
+        outfitMain: "#785a46",
+        outfitTrim: "#3f2e21",
+        hatColor: "#6d523d",
         accent: "#fb923c",
-        eyeColor: "#fde047",
         skill: { id: "DASH_STRIKE", name: "CORTE RELÁMPAGO", icon: "⚡", color: "#fb923c" },
         ult: { id: "NINE_SLASHES", name: "DANZA DE 9 COLAS", icon: "🦊", color: "#f97316" }
       },
       "🐺": {
-        title: "LOBO PLATEADO",
-        weapon: "CLAWS",
-        headgear: "WOLF_EARS",
-        hairColor: "#cbd5e1",
-        innerEar: "#38bdf8",
-        accent: "#38bdf8",
+        title: "CAZADOR SOMBRÍO",
+        archetype: "BERSERKER",
+        weapon: "AXE",
+        hairColor: "#1b2432",
+        hairHighlight: "#475569",
         eyeColor: "#38bdf8",
+        outfitMain: "#1e293b",
+        outfitTrim: "#475569",
+        hatColor: "#1e293b",
+        accent: "#38bdf8",
         skill: { id: "DASH_STRIKE", name: "COLMILLO SOMBRA", icon: "💨", color: "#38bdf8" },
         ult: { id: "NINE_SLASHES", name: "LUNA SANGRIENTA", icon: "🌙", color: "#60a5fa" }
       },
       "🐼": {
-        title: "MONJE DEL BAMBÚ",
+        title: "MONJE DEL BOSQUE",
+        archetype: "ARCHER",
         weapon: "STAFF",
-        headgear: "PANDA_EARS",
-        hairColor: "#f8fafc",
-        innerEar: "#1e293b",
-        accent: "#4ade80",
+        hairColor: "#1b2432",
+        hairHighlight: "#334155",
         eyeColor: "#22c55e",
+        outfitMain: "#4d7c3f",
+        outfitTrim: "#365314",
+        hatColor: "#4d7c3f",
+        accent: "#4ade80",
         skill: { id: "QUAKE_SLAM", name: "IMPACTO SÍSMICO", icon: "💥", color: "#4ade80" },
         ult: { id: "METEOR_DROP", name: "METEORO JADE", icon: "☄️", color: "#22c55e" }
       },
       "🐻": {
         title: "TITÁN BERSERKER",
-        weapon: "HAMMER",
-        headgear: "BEAR_EARS",
-        hairColor: "#92400e",
-        innerEar: "#fbbf24",
+        archetype: "BERSERKER",
+        weapon: "AXE",
+        hairColor: "#1e2433",
+        hairHighlight: "#475569",
+        eyeColor: "#f59e0b",
+        outfitMain: "#292524",
+        outfitTrim: "#78350f",
+        hatColor: "#78350f",
         accent: "#f59e0b",
-        eyeColor: "#ef4444",
         skill: { id: "QUAKE_SLAM", name: "FISURA TERRESTRE", icon: "🪨", color: "#f59e0b" },
         ult: { id: "METEOR_DROP", name: "CATACLISMO", icon: "🌋", color: "#ea580c" }
       },
       "🐯": {
         title: "SAMURÁI TIGRE",
+        archetype: "BERSERKER",
         weapon: "KATANA",
-        headgear: "TIGER_MANE",
-        hairColor: "#f97316",
-        innerEar: "#fef08a",
+        hairColor: "#1b2432",
+        hairHighlight: "#475569",
+        eyeColor: "#facc15",
+        outfitMain: "#1e293b",
+        outfitTrim: "#d97706",
+        hatColor: "#d97706",
         accent: "#facc15",
-        eyeColor: "#fef08a",
         skill: { id: "BEAM_WAVE", name: "ZARPA DE TRUENO", icon: "⚡", color: "#facc15" },
         ult: { id: "MEGA_BEAM", name: "RUGIDO CELESTIAL", icon: "🐯", color: "#f59e0b" }
       },
       "🦁": {
         title: "PALADÍN SOLAR",
-        weapon: "GREATSWORD",
-        headgear: "LION_MANE",
-        hairColor: "#eab308",
-        innerEar: "#fef08a",
-        accent: "#fef08a",
-        eyeColor: "#fb923c",
+        archetype: "KNIGHT",
+        weapon: "SWORD_SHIELD",
+        hairColor: "#1e2433",
+        hairHighlight: "#475569",
+        eyeColor: "#38bdf8",
+        outfitMain: "#cbd5e1",
+        outfitTrim: "#facc15",
+        hatColor: "#94a3b8",
+        accent: "#fde047",
         skill: { id: "BEAM_WAVE", name: "OLEADA SOLAR", icon: "☀️", color: "#fde047" },
         ult: { id: "MEGA_BEAM", name: "SUPERNOVA REAL", icon: "🌟", color: "#facc15" }
       },
       "🐉": {
         title: "CABALLERO DRAGÓN",
-        weapon: "SPEAR",
-        headgear: "DRAGON_HORNS",
-        hairColor: "#16a34a",
-        innerEar: "#fde047",
-        accent: "#4ade80",
+        archetype: "KNIGHT",
+        weapon: "SWORD_SHIELD",
+        hairColor: "#1b2432",
+        hairHighlight: "#334155",
         eyeColor: "#ef4444",
+        outfitMain: "#cbd5e1",
+        outfitTrim: "#1e293b",
+        hatColor: "#94a3b8",
+        accent: "#4ade80",
         skill: { id: "FIRE_ORB", name: "ESFERA MAGMA", icon: "🔥", color: "#f97316" },
         ult: { id: "METEOR_DROP", name: "LLUVIA DRACÓNICA", icon: "🐉", color: "#ef4444" }
       },
       "🤖": {
-        title: "MECHA VALKYRIE",
-        weapon: "BLASTER",
-        headgear: "MECHA_VISOR",
-        hairColor: "#38bdf8",
-        innerEar: "#0ea5e9",
-        accent: "#0ea5e9",
-        eyeColor: "#f43f5e",
+        title: "CABALLERO MECHA",
+        archetype: "KNIGHT",
+        weapon: "SWORD_SHIELD",
+        hairColor: "#1e293b",
+        hairHighlight: "#38bdf8",
+        eyeColor: "#38bdf8",
+        outfitMain: "#e2e8f0",
+        outfitTrim: "#0284c7",
+        hatColor: "#94a3b8",
+        accent: "#38bdf8",
         skill: { id: "LASER_SHOT", name: "HAZ DE PLASMA", icon: "🔫", color: "#38bdf8" },
         ult: { id: "MEGA_BEAM", name: "CAÑÓN ORBITAL", icon: "🛰️", color: "#06b6d4" }
       },
       "👽": {
-        title: "EMPERADOR CÓSMICO",
-        weapon: "ORB",
-        headgear: "ALIEN_ANTENNA",
-        hairColor: "#a3e635",
-        innerEar: "#c084fc",
+        title: "ARCHIMAGO CÓSMICO",
+        archetype: "WIZARD",
+        weapon: "STAR_WAND",
+        hairColor: "#1b2432",
+        hairHighlight: "#475569",
+        eyeColor: "#c084fc",
+        outfitMain: "#f8fafc",
+        outfitTrim: "#7e22ce",
+        hatColor: "#6b21a8",
         accent: "#c084fc",
-        eyeColor: "#e879f9",
         skill: { id: "LASER_SHOT", name: "PULSO GRAVITÓN", icon: "🛸", color: "#c084fc" },
         ult: { id: "METEOR_DROP", name: "AGUJERO NEGRO", icon: "🌌", color: "#a855f7" }
       },
       "🐸": {
-        title: "NINJA DEL ESTANQUE",
-        weapon: "KUNAI",
-        headgear: "FROG_HOOD",
-        hairColor: "#22c55e",
-        innerEar: "#38bdf8",
+        title: "MAGO ESTELAR",
+        archetype: "WIZARD",
+        weapon: "STAR_WAND",
+        hairColor: "#1b2432",
+        hairHighlight: "#334155",
+        eyeColor: "#38bdf8",
+        outfitMain: "#f8fafc",
+        outfitTrim: "#dc2626",
+        hatColor: "#2563eb",
         accent: "#38bdf8",
-        eyeColor: "#fde047",
         skill: { id: "SPIN_RISE", name: "TORNADO ACUÁTICO", icon: "🌀", color: "#38bdf8" },
-        ult: { id: "NINE_SLASHES", name: "TORMENTA SHURIKEN", icon: "💠", color: "#22c55e" }
+        ult: { id: "NINE_SLASHES", name: "TORMENTA ESTELAR", icon: "💠", color: "#22c55e" }
       },
       "🐵": {
-        title: "REY MONO WUKONG",
-        weapon: "STAFF",
-        headgear: "CROWN_BAND",
-        hairColor: "#d97706",
-        innerEar: "#fde047",
+        title: "ARQUERO DEL BOSQUE",
+        archetype: "ARCHER",
+        weapon: "BOW",
+        hairColor: "#1b2432",
+        hairHighlight: "#475569",
+        eyeColor: "#22c55e",
+        outfitMain: "#4d7c3f",
+        outfitTrim: "#78350f",
+        hatColor: "#4d7c3f",
         accent: "#facc15",
-        eyeColor: "#ef4444",
         skill: { id: "SPIN_RISE", name: "TORBELLINO DORADO", icon: "🌪️", color: "#facc15" },
-        ult: { id: "METEOR_DROP", name: "BASTÓN GIGANTE", icon: "⚡", color: "#f59e0b" }
+        ult: { id: "METEOR_DROP", name: "LLUVIA DE FLECHAS", icon: "⚡", color: "#f59e0b" }
       },
       "🐰": {
-        title: "ESTELA LUNAR",
-        weapon: "KUNAI",
-        headgear: "BUNNY_EARS",
-        hairColor: "#f472b6",
-        innerEar: "#fbcfe8",
-        accent: "#fbcfe8",
-        eyeColor: "#38bdf8",
+        title: "PRINCESA ESTELAR",
+        archetype: "PRINCESS",
+        weapon: "FLOWER_WAND",
+        hairColor: "#5c3424",
+        hairHighlight: "#854d36",
+        eyeColor: "#9a3412",
+        outfitMain: "#f472b6",
+        outfitTrim: "#fbcfe8",
+        hatColor: "#854d36",
+        accent: "#f472b6",
         skill: { id: "STAR_SHOT", name: "ABANICO ESTELAR", icon: "⭐", color: "#f472b6" },
         ult: { id: "NINE_SLASHES", name: "DESTELLO LUNAR", icon: "💖", color: "#ec4899" }
       },
       "🐱": {
-        title: "ESGRIMISTA NEKO",
+        title: "EXPLORADORA NEKO",
+        archetype: "EXPLORER",
         weapon: "KATANA",
-        headgear: "CAT_EARS",
-        hairColor: "#fde047",
-        innerEar: "#fb7185",
+        hairColor: "#3f2318",
+        hairHighlight: "#6b3e2b",
+        eyeColor: "#16a34a",
+        outfitMain: "#85624c",
+        outfitTrim: "#451a03",
+        hatColor: "#78553f",
         accent: "#fb7185",
-        eyeColor: "#4ade80",
         skill: { id: "STAR_SHOT", name: "GARRAS DE LUZ", icon: "✨", color: "#fde047" },
         ult: { id: "NINE_SLASHES", name: "CORTE DIMENSIONAL", icon: "⚡", color: "#f43f5e" }
       },
       "🐶": {
-        title: "GUARDIÁN LEAL",
-        weapon: "GREATSWORD",
-        headgear: "DOG_EARS",
-        hairColor: "#fb923c",
-        innerEar: "#fef08a",
+        title: "GUARDIÁN AVENTURERO",
+        archetype: "EXPLORER",
+        weapon: "AXE",
+        hairColor: "#1e2433",
+        hairHighlight: "#475569",
+        eyeColor: "#2563eb",
+        outfitMain: "#785a46",
+        outfitTrim: "#3f2e21",
+        hatColor: "#6d523d",
         accent: "#38bdf8",
-        eyeColor: "#facc15",
         skill: { id: "STAR_SHOT", name: "ONDA DE VALOR", icon: "🛡️", color: "#38bdf8" },
         ult: { id: "MEGA_BEAM", name: "ESPADA DEL HÉROE", icon: "⚔️", color: "#60a5fa" }
       },
       "🐨": {
-        title: "SABIO ONÍRICO",
-        weapon: "ORB",
-        headgear: "KOALA_EARS",
-        hairColor: "#94a3b8",
-        innerEar: "#c084fc",
+        title: "SABIO ARCANO",
+        archetype: "WIZARD",
+        weapon: "STAR_WAND",
+        hairColor: "#1e2433",
+        hairHighlight: "#475569",
+        eyeColor: "#6366f1",
+        outfitMain: "#f8fafc",
+        outfitTrim: "#dc2626",
+        hatColor: "#2563eb",
         accent: "#818cf8",
-        eyeColor: "#c084fc",
         skill: { id: "QUAKE_SLAM", name: "ONDA PSÍQUICA", icon: "🔮", color: "#818cf8" },
         ult: { id: "METEOR_DROP", name: "LLUVIA ASTRAL", icon: "🌠", color: "#6366f1" }
       },
       "👑": {
-        title: "SOBERANO SUPREMO",
-        weapon: "GREATSWORD",
-        headgear: "ROYAL_CROWN",
-        hairColor: "#facc15",
-        innerEar: "#fef08a",
-        accent: "#fef08a",
-        eyeColor: "#38bdf8",
+        title: "PRINCESA REAL",
+        archetype: "PRINCESS",
+        weapon: "FLOWER_WAND",
+        hairColor: "#5c3424",
+        hairHighlight: "#854d36",
+        eyeColor: "#9a3412",
+        outfitMain: "#f472b6",
+        outfitTrim: "#facc15",
+        hatColor: "#854d36",
+        accent: "#facc15",
         skill: { id: "ROYAL_SLASH", name: "PILAR DE JUICIO", icon: "👑", color: "#facc15" },
         ult: { id: "MEGA_BEAM", name: "EXCALIBUR DIVINA", icon: "⚜️", color: "#fde047" }
       }
@@ -1106,7 +1155,8 @@
     const beams = [];
     const effects = [];
     const particles = [];
-    const ambientMotes = Array.from({ length: 55 }, () => ({
+    const shootingStars = [];
+    const ambientMotes = Array.from({ length: 65 }, () => ({
       x: Math.random() * STAGE_W,
       y: Math.random() * STAGE_H,
       vx: -25 - Math.random() * 45,
@@ -1195,13 +1245,13 @@
     resizeCanvas();
 
     function spawnEffect(x, y, color, radius = 65, type = "RING", angle = 0) {
-      effects.push({ x, y, color, radius, type, angle, life: 0.42, maxLife: 0.42 });
+      effects.push({ x, y, color, radius, type, angle, life: 0.44, maxLife: 0.44 });
     }
 
-    function spawnBurstParticles(x, y, color, count = 16, speed = 380) {
+    function spawnBurstParticles(x, y, color, count = 18, speed = 390) {
       for (let i = 0; i < count; i++) {
         const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-        const spd = speed * (0.45 + Math.random() * 0.8);
+        const spd = speed * (0.45 + Math.random() * 0.85);
         particles.push({
           x,
           y,
@@ -1209,7 +1259,8 @@
           vy: Math.sin(a) * spd - 95,
           color,
           size: 4 + Math.random() * 6.5,
-          life: 0.48 + Math.random() * 0.25,
+          isStar: i % 3 === 0,
+          life: 0.5 + Math.random() * 0.25,
           maxLife: 0.75
         });
       }
@@ -1227,50 +1278,50 @@
       p.squashX = 0.75;
       p.squashY = 1.3;
       spawnEffect(p.x, p.y - 40, "#fde047", 105, "RING");
-      spawnBurstParticles(p.x, p.y - 40, "#fde047", 20, 340);
+      spawnBurstParticles(p.x, p.y - 40, "#fde047", 22, 340);
     }
 
     function triggerAttack(p) {
       if (p.stocks <= 0 || p.hitstunTimer > 0 || p.attackTimer > 0) return;
       p.comboStep = p.comboResetTimer > 0 ? (p.comboStep % 3) + 1 : 1;
       p.comboResetTimer = 0.85;
-      p.attackTimer = p.comboStep === 3 ? 0.32 : 0.22;
+      p.attackTimer = p.comboStep === 3 ? 0.34 : 0.24;
       p.hitSet.clear();
 
       if (p.comboStep === 3) {
         p.vx = p.facing * 270;
         p.squashX = 1.24;
         p.squashY = 0.82;
-        spawnEffect(p.x + p.facing * 68, p.y - 50, p.profile.accent, 92, "CRESCENT", p.facing);
-        spawnBurstParticles(p.x + p.facing * 68, p.y - 50, p.profile.accent, 14, 290);
+        spawnEffect(p.x + p.facing * 72, p.y - 54, p.profile.accent, 96, "CRESCENT", p.facing);
+        spawnBurstParticles(p.x + p.facing * 72, p.y - 54, p.profile.accent, 16, 300);
       } else {
         p.squashX = 1.14;
         p.squashY = 0.9;
-        spawnEffect(p.x + p.facing * 56, p.y - 48, p.color, 64, "SLASH", p.facing * (p.comboStep === 1 ? 0.45 : -0.45));
+        spawnEffect(p.x + p.facing * 58, p.y - 52, p.profile.accent, 68, "SLASH", p.facing);
       }
     }
 
     function triggerSpecial(p) {
       if (p.stocks <= 0 || p.hitstunTimer > 0 || p.specialCooldown > 0) return;
       p.specialCooldown = 3.0;
-      p.specialTimer = 0.38;
+      p.specialTimer = 0.4;
       p.hitSet.clear();
 
       const sk = p.skill;
       if (sk.id === "DASH_STRIKE") {
-        p.vx = p.facing * 1180;
+        p.vx = p.facing * 1200;
         p.vy = -75;
         p.squashX = 1.38;
         p.squashY = 0.72;
-        spawnEffect(p.x, p.y - 50, sk.color, 110, "CRESCENT", p.facing);
-        spawnBurstParticles(p.x, p.y - 45, sk.color, 22, 460);
+        spawnEffect(p.x, p.y - 54, sk.color, 115, "CRESCENT", p.facing);
+        spawnBurstParticles(p.x, p.y - 48, sk.color, 24, 480);
       } else if (sk.id === "QUAKE_SLAM") {
         p.vy = -360;
         p.squashX = 1.35;
         p.squashY = 0.7;
-        spawnEffect(p.x, p.y, sk.color, 210, "QUAKE");
-        spawnEffect(p.x, p.y - 10, "#ffffff", 130, "QUAKE");
-        spawnBurstParticles(p.x, p.y, sk.color, 28, 500);
+        spawnEffect(p.x, p.y, sk.color, 215, "QUAKE");
+        spawnEffect(p.x, p.y - 10, "#ffffff", 135, "QUAKE");
+        spawnBurstParticles(p.x, p.y, sk.color, 30, 520);
         players.forEach((other) => {
           if (other.idx !== p.idx && other.stocks > 0 && other.invulnTimer <= 0) {
             if (Math.hypot(other.x - p.x, other.y - p.y) < 215) {
@@ -1283,23 +1334,23 @@
         p.vx = p.facing * 320;
         p.squashX = 0.74;
         p.squashY = 1.32;
-        spawnEffect(p.x, p.y - 45, sk.color, 125, "VORTEX");
-        spawnBurstParticles(p.x, p.y - 45, sk.color, 22, 410);
+        spawnEffect(p.x, p.y - 45, sk.color, 130, "VORTEX");
+        spawnBurstParticles(p.x, p.y - 45, sk.color, 24, 420);
       } else if (sk.id === "LASER_SHOT") {
         beams.push({
           ownerIdx: p.idx,
           x: p.x + p.facing * 45,
-          y: p.y - 52,
+          y: p.y - 56,
           dir: p.facing,
-          length: 960,
+          length: 980,
           color: sk.color,
-          life: 0.32,
-          maxLife: 0.32,
+          life: 0.34,
+          maxLife: 0.34,
           hitSet: new Set()
         });
         screenShake = 12;
-        spawnEffect(p.x + p.facing * 45, p.y - 52, sk.color, 75, "RING");
-        spawnBurstParticles(p.x + p.facing * 45, p.y - 52, sk.color, 20, 380);
+        spawnEffect(p.x + p.facing * 45, p.y - 56, sk.color, 80, "RING");
+        spawnBurstParticles(p.x + p.facing * 45, p.y - 56, sk.color, 22, 390);
       } else if (sk.id === "ROYAL_SLASH") {
         const targetX = p.x + p.facing * 155;
         beams.push({
@@ -1310,21 +1361,21 @@
           isVertical: true,
           length: 360,
           color: sk.color,
-          life: 0.38,
-          maxLife: 0.38,
+          life: 0.4,
+          maxLife: 0.4,
           hitSet: new Set()
         });
-        spawnEffect(targetX, p.y, sk.color, 135, "QUAKE");
-        spawnBurstParticles(targetX, p.y - 40, sk.color, 24, 430);
+        spawnEffect(targetX, p.y, sk.color, 140, "QUAKE");
+        spawnBurstParticles(targetX, p.y - 40, sk.color, 26, 440);
       } else if (sk.id === "STAR_SHOT") {
         [-0.22, 0, 0.22].forEach((ang) => {
           projectiles.push({
             ownerIdx: p.idx,
             x: p.x + p.facing * 50,
-            y: p.y - 50,
-            vx: p.facing * Math.cos(ang) * 880,
-            vy: Math.sin(ang) * 880,
-            radius: 17,
+            y: p.y - 54,
+            vx: p.facing * Math.cos(ang) * 900,
+            vy: Math.sin(ang) * 900,
+            radius: 18,
             shape: "STAR",
             color: sk.color,
             damage: 8,
@@ -1333,16 +1384,16 @@
           });
         });
         p.vx = -p.facing * 270;
-        spawnBurstParticles(p.x + p.facing * 45, p.y - 50, sk.color, 14, 320);
+        spawnBurstParticles(p.x + p.facing * 45, p.y - 54, sk.color, 16, 330);
       } else {
         const isWave = sk.id === "BEAM_WAVE";
         projectiles.push({
           ownerIdx: p.idx,
           x: p.x + p.facing * 55,
-          y: p.y - 50,
-          vx: p.facing * (isWave ? 900 : 780),
+          y: p.y - 54,
+          vx: p.facing * (isWave ? 920 : 800),
           vy: 0,
-          radius: isWave ? 38 : 34,
+          radius: isWave ? 40 : 35,
           shape: isWave ? "CRESCENT" : "ORB",
           dir: p.facing,
           color: sk.color,
@@ -1350,44 +1401,44 @@
           knockBase: 495,
           life: 1.55
         });
-        spawnEffect(p.x + p.facing * 45, p.y - 50, sk.color, 65, "RING");
+        spawnEffect(p.x + p.facing * 45, p.y - 54, sk.color, 68, "RING");
       }
     }
 
     function triggerUltimate(p) {
       if (p.stocks <= 0 || p.ultCharge < 100) return;
       p.ultCharge = 0;
-      p.ultActiveTimer = 0.75;
-      p.invulnTimer = 1.15;
+      p.ultActiveTimer = 0.78;
+      p.invulnTimer = 1.2;
       hitstop = 0.18;
-      screenShake = 24;
+      screenShake = 25;
 
       ultCutIn = {
         name: p.name,
         ultName: p.ult.name,
-        avatar: p.avatar,
+        profile: p.profile,
         color: p.color,
         accent: p.ult.color,
         life: 1.05,
         maxLife: 1.05
       };
 
-      spawnEffect(p.x, p.y - 50, p.ult.color, 210, "RING");
-      spawnBurstParticles(p.x, p.y - 50, p.ult.color, 36, 580);
+      spawnEffect(p.x, p.y - 54, p.ult.color, 220, "RING");
+      spawnBurstParticles(p.x, p.y - 54, p.ult.color, 38, 600);
 
       const u = p.ult;
       if (u.id === "MEGA_BEAM") {
         beams.push({
           ownerIdx: p.idx,
           x: p.x + p.facing * 40,
-          y: p.y - 52,
+          y: p.y - 56,
           dir: p.facing,
           length: 1480,
-          thick: 58,
+          thick: 60,
           isUlt: true,
           color: u.color,
-          life: 0.6,
-          maxLife: 0.6,
+          life: 0.62,
+          maxLife: 0.62,
           hitSet: new Set()
         });
       } else if (u.id === "METEOR_DROP") {
@@ -1398,8 +1449,8 @@
             x: dropX - p.facing * 120,
             y: -80 - i * 95,
             vx: p.facing * 240,
-            vy: 1000,
-            radius: 40,
+            vy: 1020,
+            radius: 42,
             shape: "ORB",
             color: u.color,
             damage: 24,
@@ -1413,10 +1464,10 @@
           projectiles.push({
             ownerIdx: p.idx,
             x: p.x + p.facing * 50,
-            y: p.y - 55,
-            vx: p.facing * Math.cos(ang) * 1050,
-            vy: Math.sin(ang) * 1050,
-            radius: 36,
+            y: p.y - 58,
+            vx: p.facing * Math.cos(ang) * 1060,
+            vy: Math.sin(ang) * 1060,
+            radius: 38,
             shape: "CRESCENT",
             dir: p.facing,
             color: u.color,
@@ -1443,8 +1494,8 @@
       hitstop = Math.max(hitstop, 0.052);
       screenShake = Math.min(24, 8 + target.damage * 0.09);
 
-      spawnEffect(target.x, target.y - 50, attacker.profile.accent, 95, "IMPACT");
-      spawnBurstParticles(target.x, target.y - 50, attacker.profile.accent, 18, 410);
+      spawnEffect(target.x, target.y - 54, attacker.profile.accent, 100, "IMPACT");
+      spawnBurstParticles(target.x, target.y - 54, attacker.profile.accent, 20, 420);
     }
 
     function startMatch(arenaId) {
@@ -1614,7 +1665,7 @@
               p.squashX = 0.76;
               p.squashY = 1.28;
               spawnEffect(p.x, p.y, "#93c5fd", 52, "RING");
-              spawnBurstParticles(p.x, p.y, "#bae6fd", 10, 220);
+              spawnBurstParticles(p.x, p.y, "#bae6fd", 12, 230);
             }
           }
           if (msg.type === "ACTION_ATTACK" && matchRunning) {
@@ -1634,7 +1685,7 @@
     }
     initTvPeer();
 
-    // ==================== ESCENARIOS 2.5D DETALLADOS Y AMBIENTADOS ====================
+    // ==================== ESCENARIOS 2.5D CON AMBIENTACIÓN ANIME ====================
     function drawAnimeStage(arena, now) {
       // 1. Cielo atmosférico degradado
       const skyGrd = ctx.createLinearGradient(0, 0, 0, STAGE_H);
@@ -1644,7 +1695,31 @@
       ctx.fillStyle = skyGrd;
       ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
-      // Haces de luz volumétricos diagonales
+      // Estrellas titilantes y estrellas fugaces anime en la parte superior
+      ctx.save();
+      for (let st = 0; st < 28; st++) {
+        const sx = (st * 197 + 43) % STAGE_W;
+        const sy = (st * 89 + 21) % 320;
+        const tw = 0.35 + Math.sin(now * 0.005 + st) * 0.45;
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.1, tw)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, st % 3 === 0 ? 2.4 : 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      shootingStars.forEach((ss) => {
+        const grd = ctx.createLinearGradient(ss.x, ss.y, ss.x - ss.vx * 0.14, ss.y - ss.vy * 0.14);
+        grd.addColorStop(0, "rgba(255,255,255,0.95)");
+        grd.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.strokeStyle = grd;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(ss.x, ss.y);
+        ctx.lineTo(ss.x - ss.vx * 0.14, ss.y - ss.vy * 0.14);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Haces de luz volumétricos diagonales estilo anime
       ctx.save();
       ctx.fillStyle = "rgba(255, 255, 255, 0.045)";
       for (let r = 0; r < 5; r++) {
@@ -1660,19 +1735,18 @@
 
       // Astro anime (Luna llena / Eclipse solar con halo)
       ctx.save();
-      const moonGrd = ctx.createRadialGradient(340, 175, 25, 340, 175, 165);
-      moonGrd.addColorStop(0, "rgba(255, 255, 255, 0.55)");
-      moonGrd.addColorStop(0.45, "rgba(254, 240, 138, 0.2)");
+      const moonGrd = ctx.createRadialGradient(340, 175, 25, 340, 175, 175);
+      moonGrd.addColorStop(0, "rgba(255, 255, 255, 0.65)");
+      moonGrd.addColorStop(0.45, "rgba(254, 240, 138, 0.22)");
       moonGrd.addColorStop(1, "rgba(255, 255, 255, 0)");
       ctx.fillStyle = moonGrd;
       ctx.beginPath();
-      ctx.arc(340, 175, 165, 0, Math.PI * 2);
+      ctx.arc(340, 175, 175, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
       // 2. Arquitectura y ambientación específica por arena
       if (arena.id === 0) {
-        // NEO-TOKIO SKYLINE: Rascacielos con hologramas, puente ferroviario, tren bala y neblina neón
         const buildings = [
           [40, 190, 205, 550],
           [265, 135, 185, 605],
@@ -1691,7 +1765,6 @@
           ctx.lineWidth = 4;
           ctx.strokeRect(bx, by, bw, bh);
 
-          // Borde superior luminoso neón en azoteas
           ctx.fillStyle = i % 2 === 0 ? "#38bdf8" : "#f43f5e";
           ctx.fillRect(bx, by, bw, 4);
 
@@ -1716,7 +1789,7 @@
           }
         });
 
-        // Holograma flotante central "VISION"
+        // Holograma flotante central
         ctx.save();
         const holoY = 230 + Math.sin(now * 0.004) * 8;
         ctx.fillStyle = "rgba(14, 165, 233, 0.14)";
@@ -1732,7 +1805,7 @@
         ctx.fillText("⚡ NEO-TOKYO ARENA", 800, holoY + 34);
         ctx.restore();
 
-        // Viaducto y Tren Bala iluminado
+        // Viaducto y Tren Bala
         ctx.fillStyle = "#0f172a";
         ctx.fillRect(0, 610, STAGE_W, 20);
         ctx.fillStyle = "#38bdf8";
@@ -1747,7 +1820,6 @@
         ctx.fillRect(bulletTrainX + 18, 593, 324, 7);
         ctx.restore();
 
-        // Carteles neón verticales laterales con pulso y caracteres anime
         const pulse = 0.72 + Math.sin(now * 0.006) * 0.28;
         ctx.save();
         ctx.globalAlpha = pulse;
@@ -1772,14 +1844,12 @@
         ["極", "限", "勝", "負"].forEach((ch, idx) => ctx.fillText(ch, 1495, 540 + idx * 45));
         ctx.restore();
 
-        // Neblina neón inferior
         const cityFog = ctx.createLinearGradient(0, 740, 0, STAGE_H);
         cityFog.addColorStop(0, "rgba(56, 189, 248, 0)");
         cityFog.addColorStop(1, "rgba(56, 189, 248, 0.25)");
         ctx.fillStyle = cityFog;
         ctx.fillRect(0, 740, STAGE_W, 160);
       } else if (arena.id === 1) {
-        // DOJO DEL CIELO: Cordilleras, pagodas laterales, arco Torii y faroles flotantes
         ctx.fillStyle = "#240a38";
         ctx.beginPath();
         ctx.moveTo(0, 760);
@@ -1790,7 +1860,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Pagodas tradicionales en las colinas laterales
         [150, 1340].forEach((px) => {
           ctx.save();
           ctx.fillStyle = "#3b0764";
@@ -1811,7 +1880,6 @@
           ctx.restore();
         });
 
-        // Gran Arco Torii al fondo con faroles balanceándose
         ctx.save();
         ctx.fillStyle = "#991b1b";
         ctx.fillRect(615, 260, 28, 460);
@@ -1822,7 +1890,6 @@
         ctx.fillStyle = "#facc15";
         ctx.fillRect(780, 278, 40, 42);
 
-        // Faroles japoneses iluminados colgando
         [665, 935].forEach((lx, idx) => {
           const swing = Math.sin(now * 0.004 + idx) * 6;
           ctx.strokeStyle = "#fde047";
@@ -1841,7 +1908,6 @@
         });
         ctx.restore();
 
-        // Nubes doradas flotando en la base
         ctx.fillStyle = "rgba(253, 224, 71, 0.14)";
         for (let c = 0; c < 6; c++) {
           const cx = ((c * 310 + now * 0.025) % (STAGE_W + 240)) - 120;
@@ -1850,9 +1916,7 @@
           ctx.fill();
         }
       } else {
-        // FORJA DE OBSIDIANA: Columnas de basalto, cadenas, engranajes girando y lago de lava viva
         ctx.save();
-        // Cadenas colgantes gigantes en los bordes
         [130, 1470].forEach((cx) => {
           ctx.strokeStyle = "#451a1a";
           ctx.lineWidth = 10;
@@ -1863,7 +1927,6 @@
           }
         });
 
-        // Engranajes industriales girando al fondo
         ctx.strokeStyle = "#451a1a";
         ctx.lineWidth = 15;
         [330, 1270].forEach((gx, idx) => {
@@ -1884,7 +1947,6 @@
         });
         ctx.restore();
 
-        // Lago de lava burbujeante en la zona inferior
         const lavaGrd = ctx.createLinearGradient(0, 760, 0, STAGE_H);
         lavaGrd.addColorStop(0, "rgba(234, 88, 12, 0)");
         lavaGrd.addColorStop(0.55, "rgba(234, 88, 12, 0.45)");
@@ -1899,7 +1961,7 @@
         ctx.translate(m.x, m.y);
         ctx.rotate(Math.sin(now * 0.003 + m.phase));
         if (arena.particleType === "SAKURA") {
-          ctx.fillStyle = "rgba(251, 207, 232, 0.8)";
+          ctx.fillStyle = "rgba(251, 207, 232, 0.82)";
           ctx.beginPath();
           ctx.ellipse(0, 0, m.size + 2.5, m.size * 0.65, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -1992,7 +2054,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Paneles internos de ingeniería en la plataforma
       ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
       for (let px = MAIN_PLATFORM.x + 55; px < MAIN_PLATFORM.x + MAIN_PLATFORM.w - 90; px += 140) {
         ctx.fillRect(px, MAIN_PLATFORM.y + 34, 95, 110);
@@ -2009,21 +2070,21 @@
       ctx.stroke();
     }
 
-    // ==================== PERSONAJES ANIME ARTICULADOS CON ESTELAS DE ARMA ====================
-    function drawAnimeWeapon(prof, attacking, specialActive) {
+    // ==================== PERSONAJES CHIBI ANIME STICKER (ESTILO IMAGEN REF) ====================
+    function drawChibiWeapon(prof, attacking, specialActive) {
       ctx.save();
-      const swingAngle = attacking ? 1.25 : specialActive ? 0.9 : -0.35;
+      const swingAngle = attacking ? 1.2 : specialActive ? 0.85 : -0.35;
       ctx.translate(22, -46);
       ctx.rotate(swingAngle);
 
-      // Estela curva luminosa cuando ataca o usa técnica especial
+      // Arco luminoso de ataque anime
       if (attacking || specialActive) {
         ctx.save();
         ctx.strokeStyle = prof.accent;
         ctx.lineWidth = specialActive ? 14 : 9;
-        ctx.globalAlpha = 0.7;
+        ctx.globalAlpha = 0.72;
         ctx.beginPath();
-        ctx.arc(0, 0, 56, -1.35, 0.35);
+        ctx.arc(0, 0, 58, -1.35, 0.35);
         ctx.stroke();
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 3;
@@ -2031,138 +2092,414 @@
         ctx.restore();
       }
 
-      if (prof.weapon === "KATANA" || prof.weapon === "GREATSWORD") {
-        const len = prof.weapon === "GREATSWORD" ? 72 : 58;
-        const width = prof.weapon === "GREATSWORD" ? 12 : 6.5;
-        ctx.fillStyle = attacking || specialActive ? prof.accent : "#f8fafc";
-        ctx.strokeStyle = "#090d16";
+      ctx.strokeStyle = "#18181b";
+      ctx.lineWidth = 2.6;
+
+      if (prof.weapon === "AXE") {
+        // Hacha de batalla estilo RPG de la imagen (arriba derecha)
+        ctx.fillStyle = "#78350f";
+        ctx.beginPath();
+        ctx.roundRect(-6, -3, 46, 6, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.beginPath();
+        ctx.moveTo(26, -3);
+        ctx.quadraticCurveTo(38, -24, 48, -20);
+        ctx.quadraticCurveTo(42, 0, 48, 20);
+        ctx.quadraticCurveTo(38, 24, 26, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(43, -16);
+        ctx.quadraticCurveTo(40, 0, 43, 16);
+        ctx.stroke();
+      } else if (prof.weapon === "STAR_WAND") {
+        // Varita con estrella dorada estilo mago (abajo izquierda)
+        ctx.fillStyle = "#854d0e";
+        ctx.beginPath();
+        ctx.roundRect(-4, -2.5, 42, 5, 2.5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(42, 0);
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        for (let s = 0; s < 5; s++) {
+          const a1 = (s * Math.PI * 2) / 5 - Math.PI / 2;
+          const a2 = a1 + Math.PI / 5;
+          ctx.lineTo(Math.cos(a1) * 14, Math.sin(a1) * 14);
+          ctx.lineTo(Math.cos(a2) * 6, Math.sin(a2) * 6);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (prof.weapon === "SWORD_SHIELD") {
+        // Espada corta + Escudo con corazón rojo estilo caballero (abajo centro)
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(6, -5);
+        ctx.lineTo(44, -4);
+        ctx.lineTo(54, 0);
+        ctx.lineTo(44, 4);
+        ctx.lineTo(6, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(4, -10, 5, 20);
+        ctx.strokeRect(4, -10, 5, 20);
+
+        // Escudo redondo con corazón rojo en el otro brazo
+        ctx.save();
+        ctx.translate(-34, 8);
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 11, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(-3, -2, 3.5, 0, Math.PI * 2);
+        ctx.arc(3, -2, 3.5, 0, Math.PI * 2);
+        ctx.lineTo(0, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else if (prof.weapon === "BOW") {
+        // Arco curvo con flecha estilo arquero (abajo derecha)
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(14, 0, 26, -1.2, 1.2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(23, -24);
+        ctx.lineTo(23, 24);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#cbd5e1";
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(0, -width / 2);
-        ctx.lineTo(len, -width / 3);
-        ctx.lineTo(len + 12, 0);
-        ctx.lineTo(len, width / 3);
-        ctx.lineTo(0, width / 2);
+        ctx.moveTo(12, 0);
+        ctx.lineTo(48, 0);
+        ctx.stroke();
+      } else if (prof.weapon === "FLOWER_WAND") {
+        // Flor rosa brillante estilo princesa (arriba centro)
+        ctx.strokeStyle = "#16a34a";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(36, 0);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(38, 0);
+        ctx.fillStyle = "#f472b6";
+        for (let p = 0; p < 5; p++) {
+          const a = (p * Math.PI * 2) / 5;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * 7, Math.sin(a) * 7, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        // Katana / Báculo RPG
+        ctx.fillStyle = attacking || specialActive ? prof.accent : "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(0, -4);
+        ctx.lineTo(54, -3);
+        ctx.lineTo(64, 0);
+        ctx.lineTo(54, 3);
+        ctx.lineTo(0, 4);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = "#facc15";
-        ctx.fillRect(-3, -11, 6, 22);
-      } else if (prof.weapon === "STAFF" || prof.weapon === "SPEAR") {
-        ctx.strokeStyle = prof.weapon === "STAFF" ? "#22c55e" : "#cbd5e1";
-        ctx.lineWidth = 6.5;
-        ctx.beginPath();
-        ctx.moveTo(-28, 0);
-        ctx.lineTo(56, 0);
-        ctx.stroke();
-        if (prof.weapon === "SPEAR") {
-          ctx.fillStyle = prof.accent;
-          ctx.beginPath();
-          ctx.moveTo(56, -9);
-          ctx.lineTo(78, 0);
-          ctx.lineTo(56, 9);
-          ctx.closePath();
-          ctx.fill();
-        }
-      } else if (prof.weapon === "HAMMER") {
-        ctx.fillStyle = "#78350f";
-        ctx.fillRect(-6, -3, 46, 6);
-        ctx.fillStyle = "#475569";
-        ctx.strokeStyle = "#090d16";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(34, -17, 24, 34, 6);
-        ctx.fill();
-        ctx.stroke();
-      } else if (prof.weapon === "BLASTER") {
-        ctx.fillStyle = "#334155";
-        ctx.strokeStyle = "#090d16";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(0, -9, 36, 18, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = prof.accent;
-        ctx.fillRect(30, -5, 8, 10);
-      } else if (prof.weapon === "ORB") {
-        ctx.fillStyle = prof.accent;
-        ctx.beginPath();
-        ctx.arc(26, -4, 12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
+        ctx.fillRect(-3, -10, 5, 20);
       }
+
       ctx.restore();
     }
 
-    function drawHeadgearAnime(prof) {
+    function drawChibiHeadAndHat(prof, isBlinking, isAction) {
+      ctx.save();
+      ctx.translate(0, -82);
+
+      // 1. Cabello trasero (volumen suave alrededor de la cabeza)
       ctx.fillStyle = prof.hairColor;
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#18181b";
+      ctx.lineWidth = 2.8;
 
-      if (prof.headgear === "FOX_EARS" || prof.headgear === "WOLF_EARS" || prof.headgear === "CAT_EARS") {
-        [-15, 13].forEach((ox) => {
-          ctx.fillStyle = prof.hairColor;
-          ctx.beginPath();
-          ctx.moveTo(ox - 9, -88);
-          ctx.lineTo(ox, -115);
-          ctx.lineTo(ox + 10, -88);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // Interior de oreja brillante
-          ctx.fillStyle = prof.innerEar;
-          ctx.beginPath();
-          ctx.moveTo(ox - 4, -90);
-          ctx.lineTo(ox, -106);
-          ctx.lineTo(ox + 5, -90);
-          ctx.closePath();
-          ctx.fill();
-        });
-      } else if (prof.headgear === "BUNNY_EARS") {
-        [-11, 11].forEach((ox) => {
-          ctx.fillStyle = prof.hairColor;
-          ctx.beginPath();
-          ctx.ellipse(ox, -110, 6.5, 19, ox < 0 ? -0.15 : 0.15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        });
-      } else if (prof.headgear === "DRAGON_HORNS") {
-        ctx.fillStyle = "#fde047";
-        [-16, 14].forEach((ox) => {
-          ctx.beginPath();
-          ctx.moveTo(ox - 6, -90);
-          ctx.lineTo(ox + (ox < 0 ? -14 : 14), -116);
-          ctx.lineTo(ox + 6, -88);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        });
-      } else if (prof.headgear === "ROYAL_CROWN" || prof.headgear === "CROWN_BAND") {
-        ctx.fillStyle = "#facc15";
+      if (prof.archetype === "BERSERKER") {
+        // Cabello puntiagudo anime (arriba derecha en la foto)
         ctx.beginPath();
-        ctx.moveTo(-17, -92);
-        ctx.lineTo(-19, -110);
-        ctx.lineTo(-6, -99);
-        ctx.lineTo(0, -115);
-        ctx.lineTo(6, -99);
-        ctx.lineTo(19, -110);
-        ctx.lineTo(17, -92);
+        ctx.moveTo(-27, 4);
+        ctx.lineTo(-34, -14);
+        ctx.lineTo(-22, -16);
+        ctx.lineTo(-24, -34);
+        ctx.lineTo(-10, -28);
+        ctx.lineTo(0, -40);
+        ctx.lineTo(10, -28);
+        ctx.lineTo(24, -34);
+        ctx.lineTo(22, -16);
+        ctx.lineTo(34, -14);
+        ctx.lineTo(27, 4);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-      } else if (prof.headgear === "MECHA_VISOR") {
-        ctx.fillStyle = "#38bdf8";
+      } else if (prof.archetype === "PRINCESS") {
+        // Melena castaña media con puntas curvas (arriba centro en la foto)
         ctx.beginPath();
-        ctx.roundRect(2, -80, 26, 11, 4);
+        ctx.roundRect(-29, -18, 58, 36, 16);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Melena anime con mechones laterales
+        ctx.beginPath();
+        ctx.arc(0, -4, 28, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }
+
+      // 2. Rostro Chibi (piel cálida suave)
+      ctx.fillStyle = "#fde6d8";
+      ctx.beginPath();
+      ctx.ellipse(2, 2, 23, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rubor anime sutil en mejillas
+      ctx.fillStyle = "rgba(244, 114, 182, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(-9, 9, 4.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(15, 9, 4.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Ojos Anime Grandes y Expresivos (con iris degradado y doble destello blanco)
+      if (isBlinking) {
+        ctx.strokeStyle = "#18181b";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-11, 2);
+        ctx.lineTo(-3, 2);
+        ctx.moveTo(9, 2);
+        ctx.lineTo(17, 2);
+        ctx.stroke();
+      } else {
+        [-7, 13].forEach((ex) => {
+          // Esclerótica blanca
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(ex, 2, 5.2, 6.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Iris coloreado anime
+          ctx.fillStyle = prof.eyeColor;
+          ctx.beginPath();
+          ctx.ellipse(ex + 0.8, 2.4, 4.1, 5.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Pupila oscura
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.ellipse(ex + 0.8, 2.6, 2.2, 3.1, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Doble brillo blanco anime característico
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ex - 0.8, 0.2, 1.9, 0, Math.PI * 2);
+          ctx.arc(ex + 2.1, 4.4, 1.0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Pestaña superior
+          ctx.strokeStyle = "#18181b";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(ex, 2, 5.6, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+        });
+      }
+
+      // Cejas expresivas (inclinadas al atacar)
+      ctx.strokeStyle = "#18181b";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      if (isAction) {
+        ctx.moveTo(-12, -7);
+        ctx.lineTo(-3, -4);
+        ctx.moveTo(18, -7);
+        ctx.lineTo(9, -4);
+      } else {
+        ctx.moveTo(-12, -6);
+        ctx.lineTo(-3, -6);
+        ctx.moveTo(9, -6);
+        ctx.lineTo(18, -6);
+      }
+      ctx.stroke();
+
+      // Boca chibi
+      ctx.beginPath();
+      if (isAction) {
+        ctx.fillStyle = "#ef4444";
+        ctx.arc(4, 13, 3.2, 0, Math.PI);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.arc(4, 12, 3, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+
+      // 4. Flequillo Anime delantero (mechones sobre la frente)
+      ctx.fillStyle = prof.hairColor;
+      ctx.beginPath();
+      ctx.moveTo(-24, -4);
+      ctx.quadraticCurveTo(-18, -22, 2, -22);
+      ctx.quadraticCurveTo(22, -22, 26, -4);
+      ctx.lineTo(18, -10);
+      ctx.lineTo(13, -3);
+      ctx.lineTo(6, -11);
+      ctx.lineTo(0, -2);
+      ctx.lineTo(-7, -11);
+      ctx.lineTo(-14, -3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Brillo de cabello anime (zigzag claro)
+      ctx.strokeStyle = prof.hairHighlight;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-12, -15);
+      ctx.lineTo(-6, -13);
+      ctx.lineTo(0, -15);
+      ctx.lineTo(8, -13);
+      ctx.stroke();
+
+      // 5. Sombreros / Yelmos / Tiaras estilo la foto de referencia
+      ctx.strokeStyle = "#18181b";
+      ctx.lineWidth = 2.8;
+
+      if (prof.archetype === "EXPLORER") {
+        // Sombrero de explorador marrón con ala curva (arriba izquierda en la foto)
+        ctx.fillStyle = prof.hatColor;
+        ctx.beginPath();
+        ctx.ellipse(0, -14, 38, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, -15, 23, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (prof.archetype === "PRINCESS") {
+        // Sombrero marrón con cinta dorada y tiara de gemas (arriba centro en la foto)
+        ctx.fillStyle = prof.hatColor;
+        ctx.beginPath();
+        ctx.ellipse(0, -14, 38, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, -15, 23, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Tiara dorada frontal
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.moveTo(-13, -15);
+        ctx.lineTo(-10, -25);
+        ctx.lineTo(-4, -19);
+        ctx.lineTo(2, -27);
+        ctx.lineTo(8, -19);
+        ctx.lineTo(14, -25);
+        ctx.lineTo(16, -15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (prof.archetype === "WIZARD") {
+        // Sombrero puntiagudo de mago azul con broche dorado y pompón (abajo izquierda)
+        ctx.fillStyle = prof.hatColor;
+        ctx.beginPath();
+        ctx.ellipse(0, -14, 42, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-22, -15);
+        ctx.quadraticCurveTo(-8, -44, -28, -48);
+        ctx.quadraticCurveTo(6, -42, 22, -15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Broche dorado frontal
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(4, -22, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Pompón dorado en la punta
+        ctx.beginPath();
+        ctx.arc(-29, -47, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (prof.archetype === "KNIGHT") {
+        // Yelmo de caballero plateado con visera ranurada y penacho dorado (abajo centro)
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.ellipse(-18, -36, 14, 6, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.arc(0, -14, 26, Math.PI, 0);
+        ctx.lineTo(27, -6);
+        ctx.lineTo(-27, -6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Ranuras de visera
+        ctx.strokeStyle = "#18181b";
+        ctx.lineWidth = 2.2;
+        [-10, -2, 6, 14].forEach((vx) => {
+          ctx.beginPath();
+          ctx.moveTo(vx, -16);
+          ctx.lineTo(vx, -8);
+          ctx.stroke();
+        });
+      }
+
+      ctx.restore();
     }
 
-    function drawAnimeFighter(p, now) {
+    function drawChibiFighter(p, now) {
       if (p.stocks <= 0) return;
 
       // Estelas fantasma con silueta en habilidades de velocidad
@@ -2171,8 +2508,8 @@
         ctx.globalAlpha = img.alpha * 0.42;
         ctx.fillStyle = p.profile.accent;
         ctx.beginPath();
-        ctx.arc(img.x, img.y - 76, 24, 0, Math.PI * 2);
-        ctx.roundRect(img.x - 19, img.y - 62, 38, 56, 14);
+        ctx.arc(img.x, img.y - 82, 26, 0, Math.PI * 2);
+        ctx.roundRect(img.x - 19, img.y - 60, 38, 56, 14);
         ctx.fill();
         ctx.restore();
       });
@@ -2184,26 +2521,26 @@
 
       // Aura eléctrica dorada cuando la ULTIMATE está al 100%
       if (p.ultCharge >= 100) {
-        const auraR = 60 + Math.sin(now * 0.016) * 7;
-        const auraGrd = ctx.createRadialGradient(0, -52, 12, 0, -52, auraR);
+        const auraR = 64 + Math.sin(now * 0.016) * 7;
+        const auraGrd = ctx.createRadialGradient(0, -56, 12, 0, -56, auraR);
         auraGrd.addColorStop(0, "rgba(250, 204, 21, 0.65)");
         auraGrd.addColorStop(1, "rgba(250, 204, 21, 0)");
         ctx.fillStyle = auraGrd;
         ctx.beginPath();
-        ctx.arc(0, -52, auraR, 0, Math.PI * 2);
+        ctx.arc(0, -56, auraR, 0, Math.PI * 2);
         ctx.fill();
       }
 
       // Sombra en el suelo
-      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
       ctx.beginPath();
-      ctx.ellipse(0, 0, 34, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 32, 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Etiqueta superior del jugador
       ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
       ctx.beginPath();
-      ctx.roundRect(-44, -145, 88, 24, 8);
+      ctx.roundRect(-44, -156, 88, 24, 8);
       ctx.fill();
       ctx.strokeStyle = p.color;
       ctx.lineWidth = 2.5;
@@ -2213,84 +2550,136 @@
       ctx.font = "900 13px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(p.name.slice(0, 7), 0, -133);
+      ctx.fillText(p.name.slice(0, 7), 0, -144);
 
       ctx.fillStyle = p.color;
       ctx.beginPath();
-      ctx.moveTo(-7, -118);
-      ctx.lineTo(7, -118);
-      ctx.lineTo(0, -110);
+      ctx.moveTo(-7, -129);
+      ctx.lineTo(7, -129);
+      ctx.lineTo(0, -121);
       ctx.closePath();
       ctx.fill();
 
       // Aplicar squash & stretch + inclinación de carrera
-      const lean = Math.max(-0.22, Math.min(0.22, p.vx / 2200));
+      const lean = Math.max(-0.2, Math.min(0.2, p.vx / 2200));
       ctx.rotate(lean);
       ctx.scale(p.facing * p.squashX, p.squashY);
 
       const running = p.grounded && Math.abs(p.vx) > 35;
       const runCycle = running ? Math.sin(now * 0.024 + p.idx) : 0;
-      const bob = p.grounded ? Math.abs(runCycle) * 5.5 : 0;
+      const bob = p.grounded ? Math.abs(runCycle) * 5 : 0;
+      const isBlinking = Math.floor((now + p.idx * 700) / 140) % 28 === 0;
+      const isAction = p.attackTimer > 0 || p.specialTimer > 0 || p.ultActiveTimer > 0;
 
-      // Capa / Bufanda fluida detrás con onda doble
-      ctx.fillStyle = p.profile.accent;
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 3;
+      // Halo exterior blanco estilo STICKER (como en la imagen de referencia)
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
       ctx.beginPath();
-      ctx.moveTo(-12, -62 + bob);
-      ctx.quadraticCurveTo(-38, -60 + bob + Math.sin(now * 0.014) * 9, -52 - Math.abs(p.vx) * 0.032, -32 + bob);
-      ctx.lineTo(-26, -28 + bob);
-      ctx.closePath();
+      ctx.arc(0, -84 + bob, 33, 0, Math.PI * 2);
+      ctx.roundRect(-24, -64 + bob, 48, 62, 18);
       ctx.fill();
-      ctx.stroke();
+      ctx.restore();
 
-      // Piernas articuladas con botas de combate
-      ctx.fillStyle = "#0f172a";
-      [-9 + runCycle * 12, 7 - runCycle * 12].forEach((lx) => {
+      ctx.strokeStyle = "#18181b";
+      ctx.lineWidth = 2.8;
+
+      // Capa / Mochila detrás según el arquetipo
+      if (p.profile.archetype === "KNIGHT" || p.profile.archetype === "ARCHER") {
+        ctx.fillStyle = p.profile.archetype === "KNIGHT" ? "#1e293b" : "#15803d";
         ctx.beginPath();
-        ctx.roundRect(lx - 5.5, -24 + bob, 11, 22 - bob * 0.5, 5);
+        ctx.moveTo(-10, -58 + bob);
+        ctx.lineTo(-28 - Math.abs(p.vx) * 0.02, -16 + bob);
+        ctx.lineTo(14, -16 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (p.profile.archetype === "EXPLORER") {
+        // Mochila de aventurero atrás
+        ctx.fillStyle = "#5c3424";
+        ctx.beginPath();
+        ctx.roundRect(-24, -56 + bob, 14, 24, 6);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Piernas y botas RPG articuladas
+      [-9 + runCycle * 11, 7 - runCycle * 11].forEach((lx) => {
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.roundRect(lx - 5, -24 + bob, 10, 14, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bota marrón/oscura con punta redondeada
+        ctx.fillStyle = p.profile.archetype === "PRINCESS" ? "#db2777" : "#451a03";
+        ctx.beginPath();
+        ctx.roundRect(lx - 5, -12 + bob, 13, 10, 5);
         ctx.fill();
         ctx.stroke();
       });
 
-      // Armadura / Túnica de combate con hombreras y cinturón dorado
-      ctx.fillStyle = p.color;
+      // Cuerpo / Atuendo detallado por arquetipo
+      const prof = p.profile;
+      ctx.fillStyle = prof.outfitMain;
+      if (prof.archetype === "PRINCESS" || prof.archetype === "WIZARD") {
+        // Vestido o túnica acampanada
+        ctx.beginPath();
+        ctx.moveTo(-15, -60 + bob);
+        ctx.lineTo(15, -60 + bob);
+        ctx.lineTo(24, -16 + bob);
+        ctx.lineTo(-24, -16 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Cinturón / Fajín
+        ctx.fillStyle = prof.outfitTrim;
+        ctx.fillRect(-16, -42 + bob, 32, 6);
+        ctx.strokeRect(-16, -42 + bob, 32, 6);
+      } else {
+        // Túnica / Armadura RPG con correa diagonal
+        ctx.beginPath();
+        ctx.roundRect(-19, -60 + bob, 38, 38, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Correa cruzada en el pecho
+        ctx.strokeStyle = prof.outfitTrim;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-16, -58 + bob);
+        ctx.lineTo(16, -30 + bob);
+        ctx.stroke();
+
+        // Cinturón con hebilla dorada
+        ctx.strokeStyle = "#18181b";
+        ctx.lineWidth = 2.6;
+        ctx.fillStyle = "#451a03";
+        ctx.fillRect(-19, -32 + bob, 38, 6);
+        ctx.strokeRect(-19, -32 + bob, 38, 6);
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(0, -33 + bob, 8, 8);
+      }
+
+      // Brazos y manos chibi
+      ctx.fillStyle = prof.outfitMain;
       ctx.beginPath();
-      ctx.roundRect(-21, -66 + bob, 42, 44, 12);
+      ctx.roundRect(-24, -56 + bob, 9, 20, 4.5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fde6d8";
+      ctx.beginPath();
+      ctx.arc(-19.5, -35 + bob, 4.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Hombrera anime
-      ctx.fillStyle = p.profile.accent;
-      ctx.beginPath();
-      ctx.arc(-16, -60 + bob, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      // Arma RPG + estela de corte
+      drawChibiWeapon(prof, p.attackTimer > 0, p.specialTimer > 0 || p.ultActiveTimer > 0);
 
-      // Cinturón dorado
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(-19, -36 + bob, 38, 6);
-
-      // Arma anime + estela de corte
-      drawAnimeWeapon(p.profile, p.attackTimer > 0, p.specialTimer > 0 || p.ultActiveTimer > 0);
-
-      // Cabeza estilizada + Orejas/Cuernos/Corona + Avatar
+      // Cabeza chibi anime con sombrero/casco/tiara
       ctx.save();
       ctx.translate(0, bob);
-      drawHeadgearAnime(p.profile);
-
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.arc(0, -76, 27, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = p.profile.accent;
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-
-      ctx.font = "34px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(p.avatar, 0, -75);
+      drawChibiHeadAndHat(prof, isBlinking, isAction);
       ctx.restore();
 
       // Destello de impacto frontal en combo
@@ -2299,7 +2688,7 @@
         ctx.beginPath();
         ctx.arc(46, -48 + bob, p.comboStep === 3 || p.specialTimer > 0 ? 25 : 16, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#090d16";
+        ctx.strokeStyle = "#18181b";
         ctx.lineWidth = 3;
         ctx.stroke();
       }
@@ -2321,6 +2710,23 @@
       }
 
       const dt = rawDt;
+
+      // Estrellas fugaces ocasionales en el cielo
+      if (Math.random() < 0.018 && shootingStars.length < 3) {
+        shootingStars.push({
+          x: 300 + Math.random() * 1200,
+          y: 20 + Math.random() * 160,
+          vx: -620 - Math.random() * 240,
+          vy: 210 + Math.random() * 90,
+          life: 0.75
+        });
+      }
+      for (let s = shootingStars.length - 1; s >= 0; s--) {
+        shootingStars[s].x += shootingStars[s].vx * dt;
+        shootingStars[s].y += shootingStars[s].vy * dt;
+        shootingStars[s].life -= dt;
+        if (shootingStars[s].life <= 0) shootingStars.splice(s, 1);
+      }
 
       // Animar elementos del fondo
       airShips.forEach((s) => {
@@ -2351,7 +2757,6 @@
         players.forEach((p) => {
           if (p.stocks <= 0) return;
 
-          // Recuperación elástica de squash & stretch
           p.squashX += (1 - p.squashX) * Math.min(1, 14 * dt);
           p.squashY += (1 - p.squashY) * Math.min(1, 14 * dt);
 
@@ -2364,7 +2769,6 @@
           if (p.invulnTimer > 0) p.invulnTimer -= dt;
           if (p.dropThroughTimer > 0) p.dropThroughTimer -= dt;
 
-          // Actualizar estelas fantasma
           if (Math.abs(p.vx) > 650 || p.specialTimer > 0) {
             p.afterImages.push({ x: p.x, y: p.y, alpha: 1 });
           }
@@ -2373,7 +2777,6 @@
             if (p.afterImages[ai].alpha <= 0) p.afterImages.splice(ai, 1);
           }
 
-          // Movimiento horizontal
           if (p.hitstunTimer <= 0 && p.specialTimer <= 0) {
             if (Math.abs(p.joy.x) > 0.12) {
               const targetVx = p.joy.x * 485;
@@ -2386,7 +2789,6 @@
             p.vx *= Math.pow(0.16, dt);
           }
 
-          // Gravedad y caída rápida
           const grav = p.joy.y > 0.65 && !p.grounded ? 2650 : 1780;
           p.vy += grav * dt;
 
@@ -2396,7 +2798,6 @@
           p.y += p.vy * dt;
           p.grounded = false;
 
-          // Plataforma recta principal
           if (
             p.vy >= 0 &&
             prevY <= MAIN_PLATFORM.y + 12 &&
@@ -2414,7 +2815,6 @@
             p.jumpsLeft = 2;
           }
 
-          // 2 Plataformas elevadas
           if (!p.grounded && p.vy >= 0 && p.dropThroughTimer <= 0) {
             SIDE_PLATFORMS.forEach((sp) => {
               if (
@@ -2435,13 +2835,12 @@
             });
           }
 
-          // Detección de golpes cuerpo a cuerpo
           if (p.attackTimer > 0 || (p.specialTimer > 0 && (p.skill.id === "DASH_STRIKE" || p.skill.id === "SPIN_RISE"))) {
             const hitX = p.x + p.facing * 58;
-            const hitY = p.y - 48;
+            const hitY = p.y - 52;
             players.forEach((other) => {
               if (other.idx !== p.idx && other.stocks > 0 && other.invulnTimer <= 0 && !p.hitSet.has(other.idx)) {
-                if (Math.hypot(other.x - hitX, (other.y - 48) - hitY) < 85) {
+                if (Math.hypot(other.x - hitX, (other.y - 52) - hitY) < 85) {
                   p.hitSet.add(other.idx);
                   const isSpec = p.specialTimer > 0;
                   const isFinisher = p.comboStep === 3;
@@ -2454,7 +2853,6 @@
             });
           }
 
-          // Blast Zones
           if (p.x < -160 || p.x > STAGE_W + 160 || p.y > STAGE_H + 140 || p.y < -260) {
             p.stocks--;
             screenShake = 20;
@@ -2471,14 +2869,13 @@
           }
         });
 
-        // Actualizar rayos láser / pilares de energía
         for (let b = beams.length - 1; b >= 0; b--) {
           const bm = beams[b];
           bm.life -= dt;
           players.forEach((target) => {
             if (target.idx !== bm.ownerIdx && target.stocks > 0 && target.invulnTimer <= 0 && !bm.hitSet.has(target.idx)) {
               const tx = target.x;
-              const ty = target.y - 48;
+              const ty = target.y - 52;
               let hitBeam = false;
               if (bm.isVertical) {
                 hitBeam = Math.abs(tx - bm.x) < 78 && ty >= bm.y && ty <= bm.y + bm.length + 40;
@@ -2503,14 +2900,13 @@
           if (bm.life <= 0) beams.splice(b, 1);
         }
 
-        // Actualizar proyectiles especiales
         for (let i = projectiles.length - 1; i >= 0; i--) {
           const pr = projectiles[i];
           pr.x += pr.vx * dt;
           pr.y += pr.vy * dt;
           pr.life -= dt;
 
-          if (Math.random() < 0.75) {
+          if (Math.random() < 0.78) {
             particles.push({
               x: pr.x,
               y: pr.y,
@@ -2518,6 +2914,7 @@
               vy: (Math.random() - 0.5) * 95,
               color: pr.color,
               size: pr.radius * 0.38,
+              isStar: true,
               life: 0.28,
               maxLife: 0.28
             });
@@ -2526,7 +2923,7 @@
           let hit = false;
           players.forEach((target) => {
             if (!hit && target.idx !== pr.ownerIdx && target.stocks > 0 && target.invulnTimer <= 0) {
-              if (Math.hypot(target.x - pr.x, (target.y - 48) - pr.y) < pr.radius + 38) {
+              if (Math.hypot(target.x - pr.x, (target.y - 52) - pr.y) < pr.radius + 38) {
                 hit = true;
                 const owner = players[pr.ownerIdx];
                 applySmashHit(owner, target, pr.damage, (pr.vx >= 0 ? 1 : -1) * pr.knockBase, -460);
@@ -2558,7 +2955,7 @@
 
       drawAnimeStage(ARENAS[selectedArenaId] || ARENAS[0], now);
 
-      // Dibujar rayos láser / pilares de luz con anillos de energía
+      // Dibujar rayos láser / pilares de luz
       beams.forEach((bm) => {
         const prog = bm.life / bm.maxLife;
         ctx.save();
@@ -2575,7 +2972,6 @@
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(startX, bm.y - thick * 0.42, bm.length, thick * 0.84);
 
-          // Anillo de choque en el origen del rayo
           ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = 4;
           ctx.beginPath();
@@ -2585,7 +2981,7 @@
         ctx.restore();
       });
 
-      // Dibujar proyectiles anime personalizados
+      // Dibujar proyectiles anime
       projectiles.forEach((pr) => {
         ctx.save();
         ctx.translate(pr.x, pr.y);
@@ -2627,10 +3023,10 @@
         ctx.restore();
       });
 
-      // Dibujar luchadores anime
-      players.forEach((p) => drawAnimeFighter(p, now));
+      // Dibujar personajes Chibi Anime Sticker
+      players.forEach((p) => drawChibiFighter(p, now));
 
-      // Dibujar partículas de impacto
+      // Dibujar partículas y destellos estelares anime
       for (let pt = particles.length - 1; pt >= 0; pt--) {
         const part = particles[pt];
         part.x += part.vx * dt;
@@ -2639,10 +3035,25 @@
         part.life -= dt;
         ctx.save();
         ctx.globalAlpha = Math.max(0, part.life / part.maxLife);
+        ctx.translate(part.x, part.y);
         ctx.fillStyle = part.color;
-        ctx.beginPath();
-        ctx.arc(part.x, part.y, part.size, 0, Math.PI * 2);
-        ctx.fill();
+        if (part.isStar) {
+          ctx.beginPath();
+          ctx.moveTo(0, -part.size * 1.4);
+          ctx.lineTo(part.size * 0.4, -part.size * 0.4);
+          ctx.lineTo(part.size * 1.4, 0);
+          ctx.lineTo(part.size * 0.4, part.size * 0.4);
+          ctx.lineTo(0, part.size * 1.4);
+          ctx.lineTo(-part.size * 0.4, part.size * 0.4);
+          ctx.lineTo(-part.size * 1.4, 0);
+          ctx.lineTo(-part.size * 0.4, -part.size * 0.4);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, part.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
         if (part.life <= 0) particles.splice(pt, 1);
       }
@@ -2669,13 +3080,13 @@
         if (ef.life <= 0) effects.splice(e, 1);
       }
 
-      // Banner Dramático Anime Cut-In con líneas de velocidad al activar ULTIMATE
+      // Banner Dramático Anime Cut-In con retrato Chibi al activar ULTIMATE
       if (ultCutIn) {
         ultCutIn.life -= dt;
         const alpha = Math.min(1, (ultCutIn.life / ultCutIn.maxLife) * 2.1);
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = "rgba(9, 13, 22, 0.88)";
+        ctx.fillStyle = "rgba(9, 13, 22, 0.9)";
         ctx.beginPath();
         ctx.moveTo(0, 330);
         ctx.lineTo(STAGE_W, 280);
@@ -2684,7 +3095,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Líneas cinéticas anime dentro de la franja
         ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
         ctx.lineWidth = 3;
         for (let sl = 0; sl < 12; sl++) {
@@ -2704,19 +3114,21 @@
         ctx.lineTo(0, 530);
         ctx.stroke();
 
-        ctx.font = "102px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(ultCutIn.avatar, 350, 405);
+        // Retrato Chibi grande dentro del Cut-in
+        ctx.save();
+        ctx.translate(345, 535);
+        ctx.scale(2.15, 2.15);
+        drawChibiHeadAndHat(ultCutIn.profile, false, true);
+        ctx.restore();
 
         ctx.fillStyle = ultCutIn.accent;
         ctx.font = "900 46px sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText(ultCutIn.ultName, 445, 390);
+        ctx.fillText(ultCutIn.ultName, 455, 390);
 
         ctx.fillStyle = "#ffffff";
         ctx.font = "800 22px sans-serif";
-        ctx.fillText(`DEFINITIVA DE ${ultCutIn.name}`, 448, 436);
+        ctx.fillText(`DEFINITIVA DE ${ultCutIn.name}`, 458, 436);
         ctx.restore();
 
         if (ultCutIn.life <= 0) ultCutIn = null;
