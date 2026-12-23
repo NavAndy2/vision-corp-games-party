@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VISION CORP — BOMBER PARTY</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ================= VISTA TV ================= */
+    #tvScreen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #090d16;
+      overflow: hidden;
+    }
+
+    #tvCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tv-top-bar {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .timer-pill {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 7px 16px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #facc15;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    .timer-pill.sudden {
+      border-color: #ef4444;
+      color: #fca5a5;
+      animation: pulseWarn 0.6s infinite alternate;
+    }
+
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .bomber-hud-cluster {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .player-hud-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 185px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      transition: 0.15s;
+    }
+
+    .player-hud-card.dead {
+      opacity: 0.38;
+      filter: grayscale(1);
+    }
+
+    .hud-avatar-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      background: #1e293b;
+      border: 3px solid #fff;
+      flex-shrink: 0;
+    }
+
+    .hud-stats-row {
+      display: flex;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #e2e8f0;
+      margin-top: 3px;
+    }
+
+    .btn-hub-back {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #introOverlay, #podiumOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(circle at top, rgba(24, 33, 54, 0.96) 0%, rgba(9, 13, 22, 0.99) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #podiumOverlay {
+      display: none;
+    }
+
+    .arena-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 860px;
+      width: 100%;
+      margin: 18px 0;
+    }
+
+    .arena-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 16px 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .arena-card.selected {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .legend-bar {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .podium-list {
+      width: 100%;
+      max-width: 520px;
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .podium-row {
+      background: var(--panel);
+      padding: 14px 18px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+
+    #countdownBanner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 5.2rem;
+      font-weight: 900;
+      color: #facc15;
+      text-shadow: 0 5px 0 #78350f, 0 12px 28px rgba(0, 0, 0, 0.85);
+      z-index: 35;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* ================= VISTA CELULAR MANDO ================= */
+    #padScreen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .pad-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .pad-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    #padSetupOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(13, 19, 33, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .pad-arenas-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 560px;
+      margin: 12px 0;
+    }
+
+    .pad-arena-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 6px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .pad-arena-btn.selected {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.22);
+    }
+
+    .pad-controls {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 18px 28px;
+      pointer-events: none;
+    }
+
+    .joystick-zone {
+      width: 158px;
+      height: 158px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(30, 41, 59, 0.88) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 3px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      position: relative;
+      pointer-events: auto;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .joystick-knob {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde047 0%, #d97706 85%);
+      border: 3px solid #f8fafc;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 16px;
+      align-items: flex-end;
+      pointer-events: auto;
+    }
+
+    .ctrl-btn {
+      border-radius: 26px;
+      border: 3px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(4px) scale(0.95);
+    }
+
+    .btn-bomb {
+      width: 112px;
+      height: 112px;
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      border-color: #fca5a5;
+      box-shadow: 0 7px 0 #7f1d1d, 0 0 24px rgba(239, 68, 68, 0.55);
+      font-size: 2.35rem;
+    }
+
+    .btn-detonate {
+      width: 84px;
+      height: 84px;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+      border-color: #bae6fd;
+      box-shadow: 0 6px 0 #0c4a6e;
+      font-size: 1.65rem;
+    }
+
+    .btn-detonate.locked {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 5px 0 #090d16;
+      opacity: 0.55;
+    }
+
+    .sub-lbl {
+      font-size: 0.65rem;
+      font-weight: 900;
+      margin-top: 2px;
+      letter-spacing: 0.4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PANTALLA TV ================= -->
+  <div id="tvScreen">
+    <div class="tv-top-bar">
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button id="btnTvBackHub" class="btn-hub-back">⬅ VOLVER AL INICIO</button>
+        <div class="timer-pill" id="tvTimerBox">💣 02:30</div>
+      </div>
+      <div class="bomber-hud-cluster" id="tvBomberHud"></div>
+    </div>
+
+    <div id="countdownBanner">3</div>
+
+    <!-- Selección de Laberinto -->
+    <div id="introOverlay">
+      <div class="brand-tag">VISION CORP // BOMBER PARTY • SALA <span id="tvRoomLabel">---</span></div>
+      <h1 style="font-size:2.4rem; font-weight:900; margin-bottom:6px;">LABERINTO EXPLOSIVO</h1>
+      <p style="color:#cbd5e1; max-width:650px; margin-bottom:10px;">Destruye bloques para conseguir mejoras, encierra a tus rivales con explosiones en cadena y sobrevive hasta el final.</p>
+      <div class="legend-bar">
+        <span>💣 +1 BOMBA</span>
+        <span>🔥 +1 ALCANCE</span>
+        <span>⚡ +VELOCIDAD</span>
+        <span>🥾 PATEAR BOMBAS</span>
+        <span>📡 DETONADOR REMOTO</span>
+        <span>🛡️ ESCUDO</span>
+      </div>
+      <div class="arena-grid" id="tvArenaGrid"></div>
+      <button id="btnStartTv" class="btn-start" style="max-width:360px;">💣 ¡EMPEZAR BATALLA!</button>
+    </div>
+
+    <canvas id="tvCanvas"></canvas>
+
+    <!-- Podio Final -->
+    <div id="podiumOverlay">
+      <div class="brand-tag">¡FIN DE LA RONDA!</div>
+      <h1 style="font-size:2.6rem; font-weight:900; color:#facc15;">🏆 REY DE LAS BOMBAS</h1>
+      <div class="podium-list" id="podiumList"></div>
+      <div style="display:flex; gap:14px; max-width:520px; width:100%;">
+        <button id="btnReplayTv" class="btn-start">🔄 REVANCHA</button>
+        <button id="btnFinishHubTv" class="btn-start" style="background:linear-gradient(180deg,#2563eb,#1d4ed8); box-shadow:0 6px 0 #1e3a8a;">🏠 VOLVER AL INICIO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PANTALLA CELULAR MANDO ================= -->
+  <div id="padScreen">
+    <div id="rotatePrompt">
+      <div class="phone-anim">📱</div>
+      <h2 style="color:#facc15; margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
+      <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para jugar.</p>
+    </div>
+
+    <div class="pad-hud-top">
+      <div class="pad-pill" id="padPlayerBadge">💣 J1</div>
+      <div class="pad-pill" id="padPowerStats">💣1 • 🔥2 • ⚡1</div>
+      <button id="btnPadBackHub" class="btn-hub-back" style="pointer-events:auto; padding:6px 12px; font-size:0.8rem;">🏠 INICIO</button>
+    </div>
+
+    <div id="padSetupOverlay">
+      <div id="padLeaderBox" style="display:none; width:100%; max-width:580px;">
+        <div class="brand-tag">👑 ERES EL LÍDER — ELIGE LABERINTO</div>
+        <div class="pad-arenas-row" id="padArenaRow"></div>
+        <button id="btnStartPad" class="btn-start" style="max-width:320px; padding:11px;" disabled>🔄 ENLAZANDO CON TV...</button>
+      </div>
+      <div id="padGuestWait" style="display:none;">
+        <div style="font-size:2.2rem; margin-bottom:6px;">💣</div>
+        <h3 style="color:#facc15;">LABERINTO LISTO</h3>
+        <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie la partida...</p>
+      </div>
+    </div>
+
+    <div class="pad-controls">
+      <div class="joystick-zone" id="joystickZone">
+        <div class="joystick-knob" id="joystickKnob"></div>
+      </div>
+
+      <div class="action-row">
+        <button class="ctrl-btn btn-detonate locked" id="btnDetonate">
+          <span>📡</span>
+          <span class="sub-lbl" id="lblDetonate">REMOTO</span>
+        </button>
+        <button class="ctrl-btn btn-bomb" id="btnBomb">
+          <span>💣</span>
+          <span class="sub-lbl">BOMBA</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const ARENAS = [
+    {
+      id: 0,
+      name: "TEMPLO DEL FUEGO",
+      desc: "Santuario de piedra volcánica, cajas de madera y llamas doradas",
+      icon: "🏯",
+      bgOuter: "#14090a",
+      floorLight: "#3b2322",
+      floorDark: "#2b1817",
+      hardWallTop: "#64748b",
+      hardWallSide: "#334155",
+      hardTrim: "#f59e0b",
+      softBlockTop: "#b45309",
+      softBlockSide: "#78350f",
+      softStripe: "#fde68a",
+      flameCore: "#fef08a",
+      flameOuter: "#ef4444"
+    },
+    {
+      id: 1,
+      name: "FÁBRICA NEO-TOKIO",
+      desc: "Plataforma cibernética con contenedores de plasma y explosiones azul eléctrico",
+      icon: "🏭",
+      bgOuter: "#060b19",
+      floorLight: "#1e293b",
+      floorDark: "#0f172a",
+      hardWallTop: "#475569",
+      hardWallSide: "#1e293b",
+      hardTrim: "#38bdf8",
+      softBlockTop: "#0284c7",
+      softBlockSide: "#0369a1",
+      softStripe: "#bae6fd",
+      flameCore: "#ffffff",
+      flameOuter: "#0ea5e9"
+    },
+    {
+      id: 2,
+      name: "GLACIAR CRISTALINO",
+      desc: "Fortaleza helada con bloques de escarcha translúcidos y fuego esmeralda",
+      icon: "❄️",
+      bgOuter: "#071921",
+      floorLight: "#164e63",
+      floorDark: "#0e3a4a",
+      hardWallTop: "#94a3b8",
+      hardWallSide: "#475569",
+      hardTrim: "#2dd4bf",
+      softBlockTop: "#38bdf8",
+      softBlockSide: "#0284c7",
+      softStripe: "#e0f2fe",
+      flameCore: "#fef08a",
+      flameOuter: "#10b981"
+    }
+  ];
+
+  const POWERUPS = [
+    { type: "BOMB", icon: "💣", color: "#f97316", label: "+BOMBA" },
+    { type: "RANGE", icon: "🔥", color: "#ef4444", label: "+FUEGO" },
+    { type: "SPEED", icon: "⚡", color: "#facc15", label: "+VELOCIDAD" },
+    { type: "KICK", icon: "🥾", color: "#38bdf8", label: "PATEAR" },
+    { type: "REMOTE", icon: "📡", color: "#a855f7", label: "REMOTO" },
+    { type: "SHIELD", icon: "🛡️", color: "#22c55e", label: "ESCUDO" }
+  ];
+
+  const MATCH_SECONDS = 150;
+  const SUDDEN_DEATH_TIME = 35;
+  const COLS = 15;
+  const ROWS = 11;
+  const TILE = 68;
+
+  const params = new URLSearchParams(window.location.search);
+  const roomCode = (params.get("room") || "DEMO").toUpperCase();
+  const isHost = params.get("host") === "1";
+
+  // =========================================================================
+  // MODO CELULAR MANDO
+  // =========================================================================
+  if (!isHost) {
+    document.body.classList.add("is-controller");
+    document.getElementById("padScreen").style.display = "block";
+
+    const myName = params.get("name") || "JUGADOR";
+    const myColor = params.get("color") || "#ef4444";
+    const myAvatar = params.get("avatar") || "🦊";
+    const isLeader = params.get("leader") === "1";
+
+    document.getElementById("padPlayerBadge").textContent = `${myAvatar} ${myName}`;
+    document.getElementById("padPlayerBadge").style.borderLeft = `4px solid ${myColor}`;
+
+    let selectedArena = 0;
+    let leavingToHub = false;
+
+    function goBackToHubMobile() {
+      if (leavingToHub) return;
+      leavingToHub = true;
+      try { peer.destroy(); } catch (_) {}
+      const q = new URLSearchParams({
+        room: roomCode,
+        name: myName,
+        color: myColor,
+        avatar: myAvatar,
+        leader: isLeader ? "1" : "0",
+        autojoin: "1"
+      });
+      setTimeout(() => {
+        window.location.href = `../index.html?${q.toString()}`;
+      }, 150);
+    }
+
+    document.getElementById("btnPadBackHub").onclick = () => {
+      if (conn && conn.open) {
+        try { conn.send({ type: "REQUEST_RETURN_HUB" }); } catch (_) {}
+        setTimeout(goBackToHubMobile, 300);
+      } else {
+        goBackToHubMobile();
+      }
+    };
+
+    if (isLeader) {
+      document.getElementById("padLeaderBox").style.display = "block";
+      const row = document.getElementById("padArenaRow");
+      ARENAS.forEach((ar) => {
+        const btn = document.createElement("button");
+        btn.className = "pad-arena-btn" + (ar.id === 0 ? " selected" : "");
+        btn.innerHTML = `<div style="font-size:1.4rem;">${ar.icon}</div>${ar.name}`;
+        btn.onclick = () => {
+          selectedArena = ar.id;
+          document.querySelectorAll(".pad-arena-btn").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          if (conn && conn.open) conn.send({ type: "SELECT_ARENA", arenaId: ar.id });
+        };
+        row.appendChild(btn);
+      });
+    } else {
+      document.getElementById("padGuestWait").style.display = "block";
+    }
+
+    const peer = new Peer();
+    let conn = null;
+    let connectedGame = false;
+    let connectingGame = false;
+    let gameTimeout = null;
+    let retryGameTimer = null;
+    const joyVec = { x: 0, y: 0 };
+
+    function setConnectedUi(ok) {
+      connectedGame = ok;
+      const btn = document.getElementById("btnStartPad");
+      if (btn) {
+        btn.disabled = !ok;
+        btn.textContent = ok ? "💣 ¡INICIAR BOMBER PARTY!" : "🔄 ENLAZANDO CON TV...";
+      }
+    }
+
+    function connectToTv() {
+      if (leavingToHub || connectedGame || connectingGame || !peer || peer.destroyed || !peer.id) return;
+      connectingGame = true;
+      if (conn) { try { conn.close(); } catch (_) {} }
+      if (gameTimeout) clearTimeout(gameTimeout);
+
+      const attempt = peer.connect(`BOMBER-${roomCode}`, { reliable: true });
+      conn = attempt;
+
+      gameTimeout = setTimeout(() => {
+        if (!connectedGame && conn === attempt && !leavingToHub) {
+          connectingGame = false;
+          try { attempt.close(); } catch (_) {}
+          connectToTv();
+        }
+      }, 4500);
+
+      attempt.on("open", () => {
+        if (conn !== attempt) return;
+        connectingGame = false;
+        if (gameTimeout) clearTimeout(gameTimeout);
+        setConnectedUi(true);
+        if (retryGameTimer) { clearInterval(retryGameTimer); retryGameTimer = null; }
+        attempt.send({ type: "REGISTER_PLAYER", name: myName, color: myColor, avatar: myAvatar });
+        if (isLeader) attempt.send({ type: "SELECT_ARENA", arenaId: selectedArena });
+      });
+
+      attempt.on("data", (msg) => {
+        if (msg.type === "MATCH_STARTED") {
+          document.getElementById("padSetupOverlay").style.display = "none";
+        }
+        if (msg.type === "BACK_TO_SETUP") {
+          document.getElementById("padSetupOverlay").style.display = "flex";
+        }
+        if (msg.type === "RETURN_HUB") {
+          goBackToHubMobile();
+        }
+        if (msg.type === "HUD_SYNC") {
+          const me = msg.players.find((p) => p.name === myName);
+          if (me) {
+            if (!me.alive) {
+              document.getElementById("padPowerStats").textContent = "💀 ELIMINADO";
+            } else {
+              const extras = `${me.canKick ? "🥾" : ""}${me.hasShield ? "🛡️" : ""}`;
+              document.getElementById("padPowerStats").textContent = `💣${me.maxBombs} • 🔥${me.range} • ⚡${me.speedLvl} ${extras}`;
+            }
+            const detBtn = document.getElementById("btnDetonate");
+            if (me.hasRemote) {
+              detBtn.classList.remove("locked");
+              document.getElementById("lblDetonate").textContent = "DETONAR";
+            } else {
+              detBtn.classList.add("locked");
+              document.getElementById("lblDetonate").textContent = "SIN REMOTO";
+            }
+          }
+        }
+      });
+
+      attempt.on("close", () => {
+        if (conn === attempt && !leavingToHub) {
+          connectingGame = false;
+          setConnectedUi(false);
+          if (!retryGameTimer) retryGameTimer = setInterval(connectToTv, 1400);
+        }
+      });
+    }
+
+    peer.on("open", () => {
+      connectToTv();
+      retryGameTimer = setInterval(connectToTv, 1400);
+    });
+
+    document.getElementById("btnStartPad").onclick = () => {
+      if (conn && conn.open && isLeader) {
+        conn.send({ type: "START_MATCH", arenaId: selectedArena });
+      }
+    };
+
+    const joyZone = document.getElementById("joystickZone");
+    const joyKnob = document.getElementById("joystickKnob");
+    const maxRadius = 48;
+    let activeTouchId = null;
+
+    function sendJoy() {
+      if (conn && conn.open) {
+        conn.send({ type: "JOY_INPUT", x: joyVec.x, y: joyVec.y });
+      }
+    }
+
+    function updateJoy(cxClient, cyClient) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = cxClient - cx;
+      let dy = cyClient - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxRadius) {
+        dx = (dx / dist) * maxRadius;
+        dy = (dy / dist) * maxRadius;
+      }
+      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      joyVec.x = Number((dx / maxRadius).toFixed(3));
+      joyVec.y = Number((dy / maxRadius).toFixed(3));
+      sendJoy();
+    }
+
+    function resetJoy() {
+      activeTouchId = null;
+      joyKnob.style.transform = "translate(-50%, -50%)";
+      joyVec.x = 0;
+      joyVec.y = 0;
+      sendJoy();
+    }
+
+    joyZone.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      activeTouchId = t.identifier;
+      updateJoy(t.clientX, t.clientY);
+    });
+    joyZone.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === activeTouchId) {
+          updateJoy(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+          break;
+        }
+      }
+    });
+    joyZone.addEventListener("touchend", (e) => {
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === activeTouchId) {
+          resetJoy();
+          break;
+        }
+      }
+    });
+    joyZone.addEventListener("touchcancel", resetJoy);
+
+    const bindActionBtn = (id, type) => {
+      const el = document.getElementById(id);
+      el.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        if (conn && conn.open) conn.send({ type });
+      });
+      el.onclick = () => {
+        if (conn && conn.open) conn.send({ type });
+      };
+    };
+
+    bindActionBtn("btnBomb", "ACTION_BOMB");
+    bindActionBtn("btnDetonate", "ACTION_DETONATE");
+  }
+
+  // =========================================================================
+  // MODO TV (MOTOR BOMBER PARTY 2.5D)
+  // =========================================================================
+  else {
+    document.getElementById("tvScreen").style.display = "block";
+    document.getElementById("tvRoomLabel").textContent = roomCode;
+
+    let savedPlayers = [];
+    try { savedPlayers = JSON.parse(sessionStorage.getItem("VISION_PLAYERS") || "[]"); } catch (_) {}
+    if (savedPlayers.length === 0) {
+      savedPlayers = [
+        { name: "JUGADOR 1", color: "#ef4444", avatar: "🦊" },
+        { name: "JUGADOR 2", color: "#3b82f6", avatar: "🤖" }
+      ];
+    }
+
+    const STAGE_W = 1600;
+    const STAGE_H = 900;
+    const BOARD_W = COLS * TILE;
+    const BOARD_H = ROWS * TILE;
+    const BOARD_X = (STAGE_W - BOARD_W) / 2;
+    const BOARD_Y = (STAGE_H - BOARD_H) / 2 + 34;
+
+    const SPAWN_CORNERS = [
+      { c: 1, r: 1 },
+      { c: COLS - 2, r: ROWS - 2 },
+      { c: COLS - 2, r: 1 },
+      { c: 1, r: ROWS - 2 }
+    ];
+
+    const players = savedPlayers.slice(0, 4).map((p, idx) => ({
+      idx,
+      tag: `J${idx + 1}`,
+      name: p.name,
+      color: p.color,
+      avatar: p.avatar || "🦊",
+      conn: null,
+      joy: { x: 0, y: 0 },
+      x: 0,
+      y: 0,
+      facingX: 0,
+      facingY: 1,
+      alive: true,
+      wins: 0,
+      kos: 0,
+      maxBombs: 1,
+      activeBombs: 0,
+      range: 2,
+      speedLvl: 1,
+      canKick: false,
+      hasRemote: false,
+      hasShield: false,
+      invulnTimer: 0
+    }));
+
+    // 0 = suelo libre, 1 = muro indestructible, 2 = bloque destructible
+    let grid = [];
+    let powerupGrid = [];
+    const bombs = [];
+    const flames = [];
+    const particles = [];
+    const floatingTexts = [];
+    const extraConns = [];
+
+    let selectedArenaId = 0;
+    let matchRunning = false;
+    let timeLeft = MATCH_SECONDS;
+    let screenShake = 0;
+    let returningToHub = false;
+    let peer = null;
+
+    // Espiral de Muerte Súbita
+    let suddenDeathSpiral = [];
+    let suddenDeathIdx = 0;
+    let suddenDeathTimer = 0;
+
+    function buildSuddenDeathSpiral() {
+      const list = [];
+      let top = 1, bottom = ROWS - 2, left = 1, right = COLS - 2;
+      while (top <= bottom && left <= right) {
+        for (let c = left; c <= right; c++) list.push({ c, r: top });
+        top++;
+        for (let r = top; r <= bottom; r++) list.push({ c: right, r });
+        right--;
+        if (top <= bottom) {
+          for (let c = right; c >= left; c--) list.push({ c, r: bottom });
+          bottom--;
+        }
+        if (left <= right) {
+          for (let r = bottom; r >= top; r--) list.push({ c: left, r });
+          left++;
+        }
+      }
+      return list.slice(0, list.length - 9);
+    }
+
+    function renderArenaGrid() {
+      const gridEl = document.getElementById("tvArenaGrid");
+      gridEl.innerHTML = "";
+      ARENAS.forEach((ar) => {
+        const card = document.createElement("div");
+        card.className = "arena-card" + (ar.id === selectedArenaId ? " selected" : "");
+        card.innerHTML = `
+          <div style="font-size:2.4rem;">${ar.icon}</div>
+          <div style="font-weight:900; margin-top:6px;">${ar.name}</div>
+          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:4px;">${ar.desc}</div>
+        `;
+        card.onclick = () => {
+          selectedArenaId = ar.id;
+          renderArenaGrid();
+        };
+        gridEl.appendChild(card);
+      });
+    }
+    renderArenaGrid();
+
+    function updateBomberHud() {
+      const hud = document.getElementById("tvBomberHud");
+      hud.innerHTML = "";
+      players.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "player-hud-card" + (!p.alive ? " dead" : "");
+        card.style.borderColor = p.color;
+        card.innerHTML = `
+          <div class="hud-avatar-ring" style="border-color:${p.color};">${p.avatar}</div>
+          <div style="flex:1;">
+            <div style="font-size:0.76rem; font-weight:900; color:#cbd5e1;">${p.tag} • ${p.name}</div>
+            <div class="hud-stats-row">
+              <span>💣${p.maxBombs}</span>
+              <span>🔥${p.range}</span>
+              <span>⚡${p.speedLvl}</span>
+              ${p.canKick ? "<span>🥾</span>" : ""}
+              ${p.hasRemote ? "<span>📡</span>" : ""}
+              ${p.hasShield ? "<span>🛡️</span>" : ""}
+            </div>
+          </div>
+        `;
+        hud.appendChild(card);
+      });
+    }
+    updateBomberHud();
+
+    const canvas = document.getElementById("tvCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function tileToPixel(c, r) {
+      return {
+        x: BOARD_X + c * TILE + TILE / 2,
+        y: BOARD_Y + r * TILE + TILE / 2
+      };
+    }
+
+    function pixelToTile(x, y) {
+      return {
+        c: Math.floor((x - BOARD_X) / TILE),
+        r: Math.floor((y - BOARD_Y) / TILE)
+      };
+    }
+
+    function isSafeCorner(c, r) {
+      return SPAWN_CORNERS.some((sp) => Math.abs(sp.c - c) + Math.abs(sp.r - r) <= 1);
+    }
+
+    function generateMaze() {
+      grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+      powerupGrid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) {
+            grid[r][c] = 1;
+          } else if (r % 2 === 0 && c % 2 === 0) {
+            grid[r][c] = 1;
+          } else if (!isSafeCorner(c, r) && Math.random() < 0.72) {
+            grid[r][c] = 2;
+            if (Math.random() < 0.42) {
+              const pu = POWERUPS[Math.floor(Math.random() * POWERUPS.length)];
+              powerupGrid[r][c] = pu;
+            }
+          }
+        }
+      }
+    }
+
+    function spawnParticles(x, y, color, count = 16, speed = 280) {
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const spd = speed * (0.4 + Math.random() * 0.8);
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          color,
+          size: 4 + Math.random() * 5,
+          life: 0.4 + Math.random() * 0.25,
+          maxLife: 0.65
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color = "#facc15") {
+      floatingTexts.push({ x, y, text, color, life: 0.95, maxLife: 0.95 });
+    }
+
+    function placeBomb(p) {
+      if (!p.alive || p.activeBombs >= p.maxBombs) return;
+      const { c, r } = pixelToTile(p.x, p.y);
+      if (c <= 0 || c >= COLS - 1 || r <= 0 || r >= ROWS - 1) return;
+      if (grid[r][c] !== 0) return;
+      if (bombs.some((b) => b.c === c && b.r === r && !b.sliding)) return;
+
+      const pos = tileToPixel(c, r);
+      p.activeBombs++;
+      bombs.push({
+        ownerIdx: p.idx,
+        c,
+        r,
+        x: pos.x,
+        y: pos.y,
+        vx: 0,
+        vy: 0,
+        sliding: false,
+        range: p.range,
+        fuse: 2.35,
+        pulsePhase: 0,
+        passThroughPlayers: new Set([p.idx])
+      });
+    }
+
+    function detonateRemoteBombs(p) {
+      if (!p.alive || !p.hasRemote) return;
+      const myBombs = bombs.filter((b) => b.ownerIdx === p.idx);
+      myBombs.forEach((b) => { b.fuse = 0.01; });
+    }
+
+    function explodeBomb(bomb) {
+      const idx = bombs.indexOf(bomb);
+      if (idx === -1) return;
+      bombs.splice(idx, 1);
+
+      const owner = players[bomb.ownerIdx];
+      if (owner) owner.activeBombs = Math.max(0, owner.activeBombs - 1);
+
+      const { c, r } = pixelToTile(bomb.x, bomb.y);
+      const centerPos = tileToPixel(c, r);
+      screenShake = Math.min(22, screenShake + 11);
+
+      const arena = ARENAS[selectedArenaId] || ARENAS[0];
+      const flameCells = [{ c, r, isCenter: true }];
+
+      const dirs = [
+        { dc: 1, dr: 0 },
+        { dc: -1, dr: 0 },
+        { dc: 0, dr: 1 },
+        { dc: 0, dr: -1 }
+      ];
+
+      dirs.forEach(({ dc, dr }) => {
+        for (let step = 1; step <= bomb.range; step++) {
+          const nc = c + dc * step;
+          const nr = r + dr * step;
+          if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) break;
+
+          if (grid[nr][nc] === 1) {
+            break; // Muro indestructible detiene el fuego
+          }
+
+          if (grid[nr][nc] === 2) {
+            // Destruir bloque suave y detener esa rama de fuego
+            grid[nr][nc] = 0;
+            const bPos = tileToPixel(nc, nr);
+            spawnParticles(bPos.x, bPos.y, arena.softBlockTop, 14, 240);
+            flameCells.push({ c: nc, r: nr, isCenter: false });
+            break;
+          }
+
+          // Si el fuego toca un powerup tirado en el suelo, lo quema
+          if (powerupGrid[nr][nc]) {
+            powerupGrid[nr][nc] = null;
+          }
+
+          flameCells.push({ c: nc, r: nr, isCenter: false });
+
+          // Reacción en cadena: detonar otras bombas en este tile
+          bombs.forEach((otherB) => {
+            const obTile = pixelToTile(otherB.x, otherB.y);
+            if (obTile.c === nc && obTile.r === nr && otherB.fuse > 0.05) {
+              otherB.fuse = 0.04;
+            }
+          });
+        }
+      });
+
+      flameCells.forEach((fc) => {
+        const pPos = tileToPixel(fc.c, fc.r);
+        flames.push({
+          c: fc.c,
+          r: fc.r,
+          x: pPos.x,
+          y: pPos.y,
+          ownerIdx: bomb.ownerIdx,
+          isCenter: fc.isCenter,
+          life: 0.45,
+          maxLife: 0.45
+        });
+      });
+
+      spawnParticles(centerPos.x, centerPos.y, arena.flameOuter, 20, 340);
+    }
+
+    function damagePlayer(target, attackerIdx) {
+      if (!target.alive || target.invulnTimer > 0) return;
+
+      if (target.hasShield) {
+        target.hasShield = false;
+        target.invulnTimer = 1.6;
+        spawnParticles(target.x, target.y, "#22c55e", 22, 320);
+        addFloatingText(target.x, target.y - 30, "¡ESCUDO ROTO!", "#4ade80");
+        updateBomberHud();
+        return;
+      }
+
+      target.alive = false;
+      screenShake = 20;
+      spawnParticles(target.x, target.y, target.color, 34, 460);
+      addFloatingText(target.x, target.y - 30, "💥 ¡ELIMINADO!", "#ef4444");
+
+      if (attackerIdx !== undefined && attackerIdx !== target.idx && players[attackerIdx]) {
+        players[attackerIdx].kos++;
+      }
+      updateBomberHud();
+    }
+
+    function startMatch(arenaId) {
+      selectedArenaId = arenaId;
+      timeLeft = MATCH_SECONDS;
+      bombs.length = 0;
+      flames.length = 0;
+      particles.length = 0;
+      floatingTexts.length = 0;
+
+      generateMaze();
+      suddenDeathSpiral = buildSuddenDeathSpiral();
+      suddenDeathIdx = 0;
+      suddenDeathTimer = 0;
+
+      players.forEach((p, idx) => {
+        const sp = SPAWN_CORNERS[idx % SPAWN_CORNERS.length];
+        const pos = tileToPixel(sp.c, sp.r);
+        p.x = pos.x;
+        p.y = pos.y;
+        p.facingX = 0;
+        p.facingY = 1;
+        p.alive = true;
+        p.maxBombs = 1;
+        p.activeBombs = 0;
+        p.range = 2;
+        p.speedLvl = 1;
+        p.canKick = false;
+        p.hasRemote = false;
+        p.hasShield = false;
+        p.invulnTimer = 1.2;
+
+        if (p.conn && p.conn.open) {
+          p.conn.send({ type: "MATCH_STARTED", arenaId: selectedArenaId });
+        }
+      });
+
+      updateBomberHud();
+      document.getElementById("introOverlay").style.display = "none";
+      document.getElementById("podiumOverlay").style.display = "none";
+
+      const banner = document.getElementById("countdownBanner");
+      banner.style.display = "block";
+      let count = 3;
+      banner.textContent = count;
+      matchRunning = false;
+
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) banner.textContent = count;
+        else if (count === 0) {
+          banner.textContent = "¡BOOM!";
+          matchRunning = true;
+        } else {
+          banner.style.display = "none";
+          clearInterval(timer);
+        }
+      }, 700);
+    }
+
+    function endMatch() {
+      matchRunning = false;
+      const alivePlayers = players.filter((p) => p.alive);
+      if (alivePlayers.length === 1) alivePlayers[0].wins++;
+
+      const sorted = [...players].sort((a, b) => {
+        if (a.alive !== b.alive) return a.alive ? -1 : 1;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        return b.kos - a.kos;
+      });
+
+      const list = document.getElementById("podiumList");
+      list.innerHTML = "";
+      sorted.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "podium-row";
+        row.style.borderLeft = `6px solid ${p.color}`;
+        row.innerHTML = `
+          <span>#${idx + 1} [${p.tag}] ${p.avatar} ${p.name}</span>
+          <span>${p.alive ? "👑 VIVO" : "💀 KO"} • ${p.kos} Bajas</span>
+        `;
+        list.appendChild(row);
+      });
+      document.getElementById("podiumOverlay").style.display = "flex";
+    }
+
+    function returnAllToHub() {
+      if (returningToHub) return;
+      returningToHub = true;
+      players.forEach((p) => {
+        if (p.conn && p.conn.open) { try { p.conn.send({ type: "RETURN_HUB" }); } catch (_) {} }
+      });
+      extraConns.forEach((c) => {
+        if (c && c.open) { try { c.send({ type: "RETURN_HUB" }); } catch (_) {} }
+      });
+      setTimeout(() => {
+        if (peer) { try { peer.destroy(); } catch (_) {} }
+        setTimeout(() => {
+          window.location.href = `../index.html?room=${roomCode}&host=1`;
+        }, 180);
+      }, 200);
+    }
+
+    document.getElementById("btnStartTv").onclick = () => startMatch(selectedArenaId);
+    document.getElementById("btnTvBackHub").onclick = returnAllToHub;
+    document.getElementById("btnFinishHubTv").onclick = returnAllToHub;
+    document.getElementById("btnReplayTv").onclick = () => {
+      matchRunning = false;
+      document.getElementById("podiumOverlay").style.display = "none";
+      document.getElementById("introOverlay").style.display = "flex";
+      players.forEach((p) => {
+        if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
+      });
+    };
+
+    function initTvPeer() {
+      if (peer) { try { peer.destroy(); } catch (_) {} }
+      peer = new Peer(`BOMBER-${roomCode}`);
+
+      peer.on("error", (err) => {
+        if (err.type === "unavailable-id") setTimeout(initTvPeer, 500);
+      });
+
+      peer.on("connection", (conn) => {
+        extraConns.push(conn);
+        conn.on("data", (msg) => {
+          if (msg.type === "REGISTER_PLAYER") {
+            const p = players.find((it) => it.name === msg.name) || players.find((it) => !it.conn);
+            if (p) {
+              p.conn = conn;
+              if (msg.avatar) p.avatar = msg.avatar;
+              if (msg.color) p.color = msg.color;
+              updateBomberHud();
+              if (matchRunning) conn.send({ type: "MATCH_STARTED", arenaId: selectedArenaId });
+            }
+          }
+          if (msg.type === "SELECT_ARENA" && !matchRunning) {
+            selectedArenaId = msg.arenaId;
+            renderArenaGrid();
+          }
+          if (msg.type === "START_MATCH" && !matchRunning) {
+            startMatch(msg.arenaId ?? selectedArenaId);
+          }
+          if (msg.type === "REQUEST_RETURN_HUB") {
+            returnAllToHub();
+          }
+          if (msg.type === "JOY_INPUT") {
+            const p = players.find((it) => it.conn === conn);
+            if (p) p.joy = { x: msg.x || 0, y: msg.y || 0 };
+          }
+          if (msg.type === "ACTION_BOMB" && matchRunning) {
+            const p = players.find((it) => it.conn === conn);
+            if (p) placeBomb(p);
+          }
+          if (msg.type === "ACTION_DETONATE" && matchRunning) {
+            const p = players.find((it) => it.conn === conn);
+            if (p) detonateRemoteBombs(p);
+          }
+        });
+      });
+    }
+    initTvPeer();
+
+    // ==================== FÍSICA DE MOVIMIENTO CON DESLIZAMIENTO EN ESQUINAS ====================
+    function canOccupy(p, nx, ny) {
+      const half = 21;
+      const corners = [
+        { x: nx - half, y: ny - half },
+        { x: nx + half, y: ny - half },
+        { x: nx - half, y: ny + half },
+        { x: nx + half, y: ny + half }
+      ];
+
+      for (const pt of corners) {
+        const { c, r } = pixelToTile(pt.x, pt.y);
+        if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return false;
+        if (grid[r][c] !== 0) return false;
+
+        for (const b of bombs) {
+          if (b.passThroughPlayers.has(p.idx)) continue;
+          const bTile = pixelToTile(b.x, b.y);
+          if (bTile.c === c && bTile.r === r) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function movePlayerSmooth(p, dx, dy) {
+      if (dx !== 0) {
+        if (canOccupy(p, p.x + dx, p.y)) {
+          p.x += dx;
+        } else {
+          // Corner-assist: alinear suavemente hacia el centro del pasillo horizontal
+          const { r } = pixelToTile(p.x, p.y);
+          const centerY = BOARD_Y + r * TILE + TILE / 2;
+          const diffY = centerY - p.y;
+          if (Math.abs(diffY) > 2 && Math.abs(diffY) < 28) {
+            const nudge = Math.sign(diffY) * Math.min(Math.abs(dx), Math.abs(diffY));
+            if (canOccupy(p, p.x, p.y + nudge)) p.y += nudge;
+          }
+          // Patada de bomba si tiene el power-up
+          if (p.canKick) {
+            const ahead = pixelToTile(p.x + Math.sign(dx) * 32, p.y);
+            const b = bombs.find((it) => !it.sliding && it.c === ahead.c && it.r === ahead.r);
+            if (b) {
+              b.sliding = true;
+              b.vx = Math.sign(dx) * 440;
+              b.vy = 0;
+            }
+          }
+        }
+      }
+
+      if (dy !== 0) {
+        if (canOccupy(p, p.x, p.y + dy)) {
+          p.y += dy;
+        } else {
+          // Corner-assist vertical
+          const { c } = pixelToTile(p.x, p.y);
+          const centerX = BOARD_X + c * TILE + TILE / 2;
+          const diffX = centerX - p.x;
+          if (Math.abs(diffX) > 2 && Math.abs(diffX) < 28) {
+            const nudge = Math.sign(diffX) * Math.min(Math.abs(dy), Math.abs(diffX));
+            if (canOccupy(p, p.x + nudge, p.y)) p.x += nudge;
+          }
+          if (p.canKick) {
+            const ahead = pixelToTile(p.x, p.y + Math.sign(dy) * 32);
+            const b = bombs.find((it) => !it.sliding && it.c === ahead.c && it.r === ahead.r);
+            if (b) {
+              b.sliding = true;
+              b.vx = 0;
+              b.vy = Math.sign(dy) * 440;
+            }
+          }
+        }
+      }
+    }
+
+    // ==================== RENDERIZADO 2.5D ====================
+    function drawBoard(arena, now) {
+      ctx.fillStyle = arena.bgOuter;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+
+      // Marco exterior luminoso del tablero
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.roundRect(BOARD_X - 16, BOARD_Y - 16, BOARD_W + 32, BOARD_H + 32, 22);
+      ctx.fill();
+      ctx.strokeStyle = arena.hardTrim;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // 1. Suelo ajedrezado
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const tx = BOARD_X + c * TILE;
+          const ty = BOARD_Y + r * TILE;
+          ctx.fillStyle = (r + c) % 2 === 0 ? arena.floorLight : arena.floorDark;
+          ctx.fillRect(tx, ty, TILE, TILE);
+        }
+      }
+
+      // 2. Power-Ups descubiertos en el suelo
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c] === 0 && powerupGrid[r][c]) {
+            const pu = powerupGrid[r][c];
+            const pos = tileToPixel(c, r);
+            const bob = Math.sin(now * 0.007 + c + r) * 4;
+
+            ctx.save();
+            ctx.translate(pos.x, pos.y + bob);
+            ctx.fillStyle = pu.color;
+            ctx.beginPath();
+            ctx.roundRect(-22, -22, 44, 44, 12);
+            ctx.fill();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.font = "24px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(pu.icon, 0, 1);
+            ctx.restore();
+          }
+        }
+      }
+
+      // 3. Bloques (muros indestructibles 2.5D y cajas destructibles)
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = grid[r][c];
+          if (cell === 0) continue;
+
+          const tx = BOARD_X + c * TILE;
+          const ty = BOARD_Y + r * TILE;
+
+          if (cell === 1) {
+            // Muro indestructible con relieve 2.5D
+            ctx.fillStyle = arena.hardWallSide;
+            ctx.fillRect(tx + 2, ty + 2, TILE - 4, TILE - 4);
+            ctx.fillStyle = arena.hardWallTop;
+            ctx.beginPath();
+            ctx.roundRect(tx + 4, ty - 4, TILE - 8, TILE - 10, 10);
+            ctx.fill();
+            ctx.strokeStyle = arena.hardTrim;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          } else if (cell === 2) {
+            // Bloque destructible
+            ctx.fillStyle = arena.softBlockSide;
+            ctx.beginPath();
+            ctx.roundRect(tx + 4, ty + 4, TILE - 8, TILE - 8, 10);
+            ctx.fill();
+
+            ctx.fillStyle = arena.softBlockTop;
+            ctx.beginPath();
+            ctx.roundRect(tx + 5, ty, TILE - 10, TILE - 12, 9);
+            ctx.fill();
+
+            ctx.strokeStyle = arena.softStripe;
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(tx + 12, ty + 8, TILE - 24, TILE - 26);
+          }
+        }
+      }
+    }
+
+    function drawBomb(b, now) {
+      const pulse = 1 + Math.sin(now * 0.018 + b.pulsePhase) * 0.12;
+      const urgent = b.fuse < 0.75;
+
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(pulse, pulse);
+
+      // Sombra
+      ctx.fillStyle = "rgba(0,0,0,0.4)";
+      ctx.beginPath();
+      ctx.ellipse(0, 18, 20, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cuerpo de la bomba
+      ctx.fillStyle = urgent && Math.floor(now / 70) % 2 === 0 ? "#ef4444" : "#18181b";
+      ctx.beginPath();
+      ctx.arc(0, 2, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Brillo esférico
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      ctx.beginPath();
+      ctx.arc(-7, -5, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mecha y chispa
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(6, -18);
+      ctx.quadraticCurveTo(16, -28, 22, -22);
+      ctx.stroke();
+
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(22, -22, 5 + Math.sin(now * 0.04) * 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawPlayer(p, now) {
+      if (!p.alive) return;
+      if (p.invulnTimer > 0 && Math.floor(now / 80) % 2 === 0) return;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      // Aura de escudo si tiene Shield activo
+      if (p.hasShield) {
+        ctx.strokeStyle = "#4ade80";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, -6, 32 + Math.sin(now * 0.012) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Sombra en suelo
+      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      ctx.beginPath();
+      ctx.ellipse(0, 18, 22, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cuerpo con color del jugador
+      ctx.fillStyle = p.color;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-17, -14, 34, 30, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cabeza / Avatar chibi
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.arc(0, -24, 21, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.font = "28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(p.avatar, 0, -23);
+
+      // Etiqueta superior con nombre
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.beginPath();
+      ctx.roundRect(-34, -62, 68, 18, 6);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 11px sans-serif";
+      ctx.fillText(p.name.slice(0, 7), 0, -53);
+
+      ctx.restore();
+    }
+
+    let lastTime = performance.now();
+    let syncTimer = 0;
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (matchRunning) {
+        timeLeft -= dt;
+        const m = Math.floor(Math.max(0, timeLeft) / 60);
+        const s = Math.floor(Math.max(0, timeLeft) % 60);
+        const timerEl = document.getElementById("tvTimerBox");
+        timerEl.textContent = `💣 ${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+
+        // Muerte súbita en los últimos 35 segundos
+        if (timeLeft <= SUDDEN_DEATH_TIME) {
+          timerEl.classList.add("sudden");
+          suddenDeathTimer += dt;
+          if (suddenDeathTimer >= 0.42 && suddenDeathIdx < suddenDeathSpiral.length) {
+            suddenDeathTimer = 0;
+            const cell = suddenDeathSpiral[suddenDeathIdx++];
+            grid[cell.r][cell.c] = 1;
+            powerupGrid[cell.r][cell.c] = null;
+            const pos = tileToPixel(cell.c, cell.r);
+            screenShake = 8;
+            spawnParticles(pos.x, pos.y, "#94a3b8", 12, 220);
+
+            players.forEach((p) => {
+              if (p.alive) {
+                const pt = pixelToTile(p.x, p.y);
+                if (pt.c === cell.c && pt.r === cell.r) {
+                  p.hasShield = false;
+                  damagePlayer(p, undefined);
+                }
+              }
+            });
+          }
+        } else {
+          timerEl.classList.remove("sudden");
+        }
+
+        // Actualizar jugadores
+        players.forEach((p) => {
+          if (!p.alive) return;
+          if (p.invulnTimer > 0) p.invulnTimer -= dt;
+
+          const speed = 225 + (p.speedLvl - 1) * 48;
+          const vx = Math.abs(p.joy.x) > 0.15 ? p.joy.x * speed : 0;
+          const vy = Math.abs(p.joy.y) > 0.15 ? p.joy.y * speed : 0;
+
+          if (vx !== 0 || vy !== 0) {
+            p.facingX = vx;
+            p.facingY = vy;
+            movePlayerSmooth(p, vx * dt, vy * dt);
+          }
+
+          // Recoger Power-Ups en el tile actual
+          const { c, r } = pixelToTile(p.x, p.y);
+          if (c >= 0 && c < COLS && r >= 0 && r < ROWS && powerupGrid[r][c]) {
+            const pu = powerupGrid[r][c];
+            powerupGrid[r][c] = null;
+
+            if (pu.type === "BOMB") p.maxBombs = Math.min(6, p.maxBombs + 1);
+            else if (pu.type === "RANGE") p.range = Math.min(7, p.range + 1);
+            else if (pu.type === "SPEED") p.speedLvl = Math.min(5, p.speedLvl + 1);
+            else if (pu.type === "KICK") p.canKick = true;
+            else if (pu.type === "REMOTE") p.hasRemote = true;
+            else if (pu.type === "SHIELD") p.hasShield = true;
+
+            spawnParticles(p.x, p.y, pu.color, 16, 260);
+            addFloatingText(p.x, p.y - 25, pu.label, pu.color);
+            updateBomberHud();
+          }
+        });
+
+        // Actualizar bombas (mecha, pass-through y deslizamiento por patada)
+        for (let i = bombs.length - 1; i >= 0; i--) {
+          const b = bombs[i];
+          b.fuse -= dt;
+
+          // Liberar bloqueo cuando el jugador sale de la casilla de su bomba
+          b.passThroughPlayers.forEach((pIdx) => {
+            const pl = players[pIdx];
+            if (!pl || Math.hypot(pl.x - b.x, pl.y - b.y) > TILE * 0.72) {
+              b.passThroughPlayers.delete(pIdx);
+            }
+          });
+
+          if (b.sliding) {
+            const nx = b.x + b.vx * dt;
+            const ny = b.y + b.vy * dt;
+            const nextTile = pixelToTile(nx + Math.sign(b.vx) * 24, ny + Math.sign(b.vy) * 24);
+            const blockedByWall =
+              nextTile.c <= 0 ||
+              nextTile.c >= COLS - 1 ||
+              nextTile.r <= 0 ||
+              nextTile.r >= ROWS - 1 ||
+              grid[nextTile.r][nextTile.c] !== 0;
+            const blockedByPlayer = players.some(
+              (pl) => pl.alive && Math.hypot(pl.x - nx, pl.y - ny) < TILE * 0.65
+            );
+            const blockedByBomb = bombs.some(
+              (ob) => ob !== b && Math.hypot(ob.x - nx, ob.y - ny) < TILE * 0.7
+            );
+
+            if (blockedByWall || blockedByPlayer || blockedByBomb) {
+              b.sliding = false;
+              b.vx = 0;
+              b.vy = 0;
+              const snap = pixelToTile(b.x, b.y);
+              b.c = snap.c;
+              b.r = snap.r;
+              const center = tileToPixel(b.c, b.r);
+              b.x = center.x;
+              b.y = center.y;
+            } else {
+              b.x = nx;
+              b.y = ny;
+              const cur = pixelToTile(b.x, b.y);
+              b.c = cur.c;
+              b.r = cur.r;
+            }
+          }
+
+          if (b.fuse <= 0) {
+            explodeBomb(b);
+          }
+        }
+
+        // Actualizar llamas activas y comprobar daño a jugadores
+        for (let f = flames.length - 1; f >= 0; f--) {
+          const fl = flames[f];
+          fl.life -= dt;
+
+          players.forEach((p) => {
+            if (p.alive) {
+              const pt = pixelToTile(p.x, p.y);
+              if (pt.c === fl.c && pt.r === fl.r) {
+                damagePlayer(p, fl.ownerIdx);
+              }
+            }
+          });
+
+          if (fl.life <= 0) flames.splice(f, 1);
+        }
+
+        const alive = players.filter((p) => p.alive);
+        if ((players.length > 1 && alive.length <= 1) || timeLeft <= 0) {
+          endMatch();
+        }
+      }
+
+      // ==================== RENDERIZADO PRINCIPAL ====================
+      ctx.save();
+      const scaleX = canvas.width / STAGE_W;
+      const scaleY = canvas.height / STAGE_H;
+      ctx.scale(scaleX, scaleY);
+
+      if (screenShake > 0) {
+        screenShake = Math.max(0, screenShake - 52 * dt);
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+      }
+
+      const arena = ARENAS[selectedArenaId] || ARENAS[0];
+      drawBoard(arena, now);
+
+      // Dibujar bombas
+      bombs.forEach((b) => drawBomb(b, now));
+
+      // Dibujar explosiones en cruz
+      flames.forEach((fl) => {
+        const ratio = fl.life / fl.maxLife;
+        const size = TILE * (0.65 + ratio * 0.35);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ratio * 1.4);
+        ctx.fillStyle = arena.flameOuter;
+        ctx.beginPath();
+        ctx.roundRect(fl.x - size / 2, fl.y - size / 2, size, size, 14);
+        ctx.fill();
+
+        ctx.fillStyle = arena.flameCore;
+        ctx.beginPath();
+        ctx.roundRect(fl.x - size * 0.28, fl.y - size * 0.28, size * 0.56, size * 0.56, 8);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Dibujar jugadores ordenados por eje Y
+      [...players]
+        .sort((a, b) => a.y - b.y)
+        .forEach((p) => drawPlayer(p, now));
+
+      // Partículas
+      for (let pt = particles.length - 1; pt >= 0; pt--) {
+        const part = particles[pt];
+        part.x += part.vx * dt;
+        part.y += part.vy * dt;
+        part.life -= dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, part.life / part.maxLife);
+        ctx.fillStyle = part.color;
+        ctx.beginPath();
+        ctx.arc(part.x, part.y, part.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        if (part.life <= 0) particles.splice(pt, 1);
+      }
+
+      // Textos flotantes de Power-Ups
+      for (let ft = floatingTexts.length - 1; ft >= 0; ft--) {
+        const item = floatingTexts[ft];
+        item.y -= 42 * dt;
+        item.life -= dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, item.life / item.maxLife);
+        ctx.font = "900 18px sans-serif";
+        ctx.textAlign = "center";
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 4;
+        ctx.strokeText(item.text, item.x, item.y);
+        ctx.fillStyle = item.color;
+        ctx.fillText(item.text, item.x, item.y);
+        ctx.restore();
+        if (item.life <= 0) floatingTexts.splice(ft, 1);
+      }
+
+      ctx.restore();
+
+      // Sincronizar HUD con los celulares
+      syncTimer += dt;
+      if (syncTimer >= 0.08) {
+        syncTimer = 0;
+        const payload = {
+          type: "HUD_SYNC",
+          players: players.map((p) => ({
+            name: p.name,
+            alive: p.alive,
+            maxBombs: p.maxBombs,
+            range: p.range,
+            speedLvl: p.speedLvl,
+            canKick: p.canKick,
+            hasRemote: p.hasRemote,
+            hasShield: p.hasShield
+          }))
+        };
+        players.forEach((p) => {
+          if (p.conn && p.conn.open) p.conn.send(payload);
+        });
+      }
+    }
+
+    requestAnimationFrame(loop);
+  }
+</script>
+</body>
+</html>
