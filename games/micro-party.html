@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VISION CORP — MICRO-PARTY</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ================= VISTA TV ================= */
+    #tvScreen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #090d16;
+      overflow: hidden;
+    }
+
+    #tvCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tv-top-bar {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .round-pill {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #a855f7;
+      border-radius: 14px;
+      padding: 7px 16px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #e9d5ff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    .score-cluster {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .score-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    .btn-hub-back {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Banner gigante tipo WarioWare */
+    #microBanner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      z-index: 35;
+      text-align: center;
+      pointer-events: none;
+      display: none;
+      background: rgba(9, 13, 22, 0.9);
+      border: 4px solid #facc15;
+      border-radius: 28px;
+      padding: 24px 44px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85);
+      animation: popBanner 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    @keyframes popBanner {
+      from { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+      to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    #introOverlay, #podiumOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(circle at top, rgba(30, 27, 75, 0.96) 0%, rgba(9, 13, 22, 0.99) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #podiumOverlay { display: none; }
+
+    .mini-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 920px;
+      width: 100%;
+      margin: 18px 0;
+    }
+
+    .mini-preview-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 14px 10px;
+    }
+
+    .podium-list {
+      width: 100%;
+      max-width: 540px;
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .podium-row {
+      background: var(--panel);
+      padding: 14px 18px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+
+    /* ================= VISTA CELULAR MANDO DINÁMICO ================= */
+    #padScreen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .pad-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .pad-pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    #padSetupOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(13, 19, 33, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+    }
+
+    /* Contenedores de interfaz dinámica en celular */
+    .pad-mode-view {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 46px 24px 18px;
+      text-align: center;
+    }
+
+    .pad-mode-view.active {
+      display: flex;
+    }
+
+    .mode-instruction {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #facc15;
+      margin-bottom: 10px;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Mando 1: Joystick de Esquiva */
+    .joystick-zone {
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.98) 100%);
+      border: 3px solid #38bdf8;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+      position: relative;
+      touch-action: none;
+    }
+
+    .joystick-knob {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #7dd3fc 0%, #0284c7 85%);
+      border: 3px solid #fff;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* Mando 2: Agitar Celular */
+    .shake-meter-wrap {
+      width: 100%;
+      max-width: 360px;
+      height: 24px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #f59e0b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 14px;
+    }
+
+    .shake-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      transition: width 0.08s;
+    }
+
+    .big-round-btn {
+      width: 175px;
+      height: 175px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.45rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .big-round-btn:active {
+      transform: scale(0.93);
+    }
+
+    .btn-shake-tap {
+      background: linear-gradient(180deg, #f97316 0%, #c2410c 100%);
+      box-shadow: 0 8px 0 #7c2d12, 0 0 28px rgba(249, 115, 22, 0.6);
+    }
+
+    .btn-stop-clock {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      box-shadow: 0 8px 0 #7f1d1d, 0 0 28px rgba(239, 68, 68, 0.65);
+    }
+
+    .btn-stop-clock.locked {
+      background: #1e293b;
+      border-color: #64748b;
+      box-shadow: none;
+      color: #94a3b8;
+    }
+
+    .btn-mash-tap {
+      background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
+      box-shadow: 0 8px 0 #713f12, 0 0 28px rgba(234, 179, 8, 0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PANTALLA TV ================= -->
+  <div id="tvScreen">
+    <div class="tv-top-bar">
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button id="btnTvBackHub" class="btn-hub-back">⬅ VOLVER AL INICIO</button>
+        <div class="round-pill" id="tvRoundPill">⚡ RONDA 1 / 10</div>
+      </div>
+      <div class="score-cluster" id="tvScoreCluster"></div>
+    </div>
+
+    <!-- Banner de instrucción rápida -->
+    <div id="microBanner">
+      <div id="bannerIcon" style="font-size:3.5rem; margin-bottom:4px;">⚡</div>
+      <div id="bannerTitle" style="font-size:2.7rem; font-weight:900; color:#facc15;">¡ESQUIVA LOS LÁSERES!</div>
+      <div id="bannerSub" style="font-size:1.05rem; color:#e2e8f0; margin-top:4px;">¡Usa el joystick en tu celular!</div>
+    </div>
+
+    <!-- Pantalla inicial -->
+    <div id="introOverlay">
+      <div class="brand-tag">VISION CORP // MICRO-PARTY • SALA <span id="tvRoomLabel">---</span></div>
+      <h1 style="font-size:2.5rem; font-weight:900; margin-bottom:6px;">MINIJUEGOS RELÁMPAGO</h1>
+      <p style="color:#cbd5e1; max-width:680px;">10 rondas de 6.5 segundos. ¡La pantalla de tu celular cambia de mando automáticamente en cada prueba!</p>
+
+      <div class="mini-preview-grid">
+        <div class="mini-preview-card">
+          <div style="font-size:2rem;">⚡</div>
+          <div style="font-weight:900; margin-top:4px;">ESQUIVA LÁSERES</div>
+          <div style="font-size:0.75rem; color:#94a3b8; margin-top:3px;">Mando: Joystick</div>
+        </div>
+        <div class="mini-preview-card">
+          <div style="font-size:2rem;">📳</div>
+          <div style="font-weight:900; margin-top:4px;">AGITA LA SODA</div>
+          <div style="font-size:0.75rem; color:#94a3b8; margin-top:3px;">Mando: Sensor + Toque</div>
+        </div>
+        <div class="mini-preview-card">
+          <div style="font-size:2rem;">⏱️</div>
+          <div style="font-weight:900; margin-top:4px;">RELOJ EN 0.00</div>
+          <div style="font-size:0.75rem; color:#94a3b8; margin-top:3px;">Mando: Botón Stop</div>
+        </div>
+        <div class="mini-preview-card">
+          <div style="font-size:2rem;">🔨</div>
+          <div style="font-weight:900; margin-top:4px;">ROMPE PIÑATA</div>
+          <div style="font-size:0.75rem; color:#94a3b8; margin-top:3px;">Mando: Golpe Turbo</div>
+        </div>
+      </div>
+
+      <button id="btnStartTv" class="btn-start" style="max-width:360px;">⚡ ¡EMPEZAR MARATÓN!</button>
+    </div>
+
+    <canvas id="tvCanvas"></canvas>
+
+    <!-- Podio Final -->
+    <div id="podiumOverlay">
+      <div class="brand-tag">¡MARATÓN COMPLETADO!</div>
+      <h1 style="font-size:2.6rem; font-weight:900; color:#facc15;">🏆 CAMPEÓN MICRO-PARTY</h1>
+      <div class="podium-list" id="podiumList"></div>
+      <div style="display:flex; gap:14px; max-width:520px; width:100%;">
+        <button id="btnReplayTv" class="btn-start">🔄 JUGAR DE NUEVO</button>
+        <button id="btnFinishHubTv" class="btn-start" style="background:linear-gradient(180deg,#2563eb,#1d4ed8); box-shadow:0 6px 0 #1e3a8a;">🏠 VOLVER AL INICIO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PANTALLA CELULAR MANDO DINÁMICO ================= -->
+  <div id="padScreen">
+    <div id="rotatePrompt">
+      <div class="phone-anim">📱</div>
+      <h2 style="color:#facc15; margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
+      <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para jugar.</p>
+    </div>
+
+    <div class="pad-hud-top">
+      <div class="pad-pill" id="padPlayerBadge">⚡ J1</div>
+      <div class="pad-pill" id="padPointsBadge">0 PTS</div>
+      <button id="btnPadBackHub" class="btn-hub-back" style="pointer-events:auto; padding:6px 12px; font-size:0.8rem;">🏠 INICIO</button>
+    </div>
+
+    <div id="padSetupOverlay">
+      <div id="padLeaderBox" style="display:none; width:100%; max-width:480px;">
+        <div class="brand-tag">👑 ERES EL LÍDER — MICRO-PARTY</div>
+        <p style="color:#cbd5e1; font-size:0.9rem; margin:8px 0 14px;">Tu celular cambiará de controles automáticamente en cada ronda.</p>
+        <button id="btnStartPad" class="btn-start" style="max-width:320px; padding:12px;" disabled>🔄 ENLAZANDO CON TV...</button>
+      </div>
+      <div id="padGuestWait" style="display:none;">
+        <div style="font-size:2.3rem; margin-bottom:6px;">⚡</div>
+        <h3 style="color:#facc15;">LISTO PARA LA ACCIÓN</h3>
+        <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie...</p>
+      </div>
+    </div>
+
+    <!-- MANDO 0: ESPERA ENTRE RONDAS -->
+    <div class="pad-mode-view" id="modeWait">
+      <div style="font-size:2.8rem; margin-bottom:6px;">👀</div>
+      <div class="mode-instruction" id="waitRoundLabel">¡MIRA LA TV!</div>
+      <p style="color:#cbd5e1; font-size:0.95rem;">Prepárate para la siguiente instrucción...</p>
+    </div>
+
+    <!-- MANDO 1: JOYSTICK (ESQUIVA LOS LÁSERES) -->
+    <div class="pad-mode-view" id="modeLasers">
+      <div class="mode-instruction">⚡ ¡ESQUIVA LOS LÁSERES!</div>
+      <div class="joystick-zone" id="joystickZone">
+        <div class="joystick-knob" id="joystickKnob"></div>
+      </div>
+    </div>
+
+    <!-- MANDO 2: AGITAR CELULAR -->
+    <div class="pad-mode-view" id="modeShake">
+      <div class="mode-instruction">📳 ¡AGITA EL CELULAR O PULSA!</div>
+      <div class="shake-meter-wrap">
+        <div class="shake-meter-fill" id="shakeMeterFill"></div>
+      </div>
+      <button class="big-round-btn btn-shake-tap" id="btnShakeTap">
+        <span style="font-size:2.4rem;">🥤</span>
+        <span>¡AGITAR!</span>
+      </button>
+    </div>
+
+    <!-- MANDO 3: DETENER EL RELOJ EN 0.00 -->
+    <div class="pad-mode-view" id="modeClock">
+      <div class="mode-instruction">⏱️ ¡DETÉN EL RELOJ EN 0.00!</div>
+      <button class="big-round-btn btn-stop-clock" id="btnStopClock">
+        <span style="font-size:2.4rem;">🛑</span>
+        <span id="lblStopClock">¡DETENER!</span>
+      </button>
+    </div>
+
+    <!-- MANDO 4: GOLPE TURBO (PIÑATA) -->
+    <div class="pad-mode-view" id="modeMash">
+      <div class="mode-instruction">🔨 ¡GOLPEA SIN PARAR!</div>
+      <button class="big-round-btn btn-mash-tap" id="btnMashTap">
+        <span style="font-size:2.4rem;">💥</span>
+        <span id="lblMashCount">¡GOLPEAR!</span>
+      </button>
+    </div>
+  </div>
+
+<script>
+  const MICRO_GAMES = [
+    {
+      id: "lasers",
+      icon: "⚡",
+      title: "¡ESQUIVA LOS LÁSERES!",
+      sub: "Muévete rápido antes de que disparen los rayos",
+      duration: 6.5
+    },
+    {
+      id: "shake",
+      icon: "📳",
+      title: "¡AGITA EL CELULAR!",
+      sub: "Haz estallar tu botella de soda hasta el 100%",
+      duration: 6.5
+    },
+    {
+      id: "clock",
+      icon: "⏱️",
+      title: "¡DETÉN EL RELOJ EN 0.00!",
+      sub: "El reloj desaparecerá a mitad de camino... ¡calcula!",
+      duration: 6.2
+    },
+    {
+      id: "mash",
+      icon: "🔨",
+      title: "¡ROMPE LA PIÑATA!",
+      sub: "Toca la pantalla lo más rápido posible",
+      duration: 6.0
+    }
+  ];
+
+  const TOTAL_ROUNDS = 10;
+  const params = new URLSearchParams(window.location.search);
+  const roomCode = (params.get("room") || "DEMO").toUpperCase();
+  const isHost = params.get("host") === "1";
+
+  // =========================================================================
+  // MODO CELULAR (MANDO ADAPTATIVO)
+  // =========================================================================
+  if (!isHost) {
+    document.body.classList.add("is-controller");
+    document.getElementById("padScreen").style.display = "block";
+
+    const myName = params.get("name") || "JUGADOR";
+    const myColor = params.get("color") || "#ef4444";
+    const myAvatar = params.get("avatar") || "🦊";
+    const isLeader = params.get("leader") === "1";
+
+    document.getElementById("padPlayerBadge").textContent = `${myAvatar} ${myName}`;
+    document.getElementById("padPlayerBadge").style.borderLeft = `4px solid ${myColor}`;
+
+    let leavingToHub = false;
+    let currentMode = "wait";
+    let shakeEnergy = 0;
+    let clockStopped = false;
+    let mashHits = 0;
+    let motionEnabled = false;
+
+    function switchPadMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll(".pad-mode-view").forEach((el) => el.classList.remove("active"));
+      if (mode === "lasers") document.getElementById("modeLasers").classList.add("active");
+      else if (mode === "shake") {
+        shakeEnergy = 0;
+        document.getElementById("shakeMeterFill").style.width = "0%";
+        document.getElementById("modeShake").classList.add("active");
+      } else if (mode === "clock") {
+        clockStopped = false;
+        const btn = document.getElementById("btnStopClock");
+        btn.classList.remove("locked");
+        document.getElementById("lblStopClock").textContent = "¡DETENER!";
+        document.getElementById("modeClock").classList.add("active");
+      } else if (mode === "mash") {
+        mashHits = 0;
+        document.getElementById("lblMashCount").textContent = "¡GOLPEAR!";
+        document.getElementById("modeMash").classList.add("active");
+      } else {
+        document.getElementById("modeWait").classList.add("active");
+      }
+      if (navigator.vibrate) {
+        try { navigator.vibrate(45); } catch (_) {}
+      }
+    }
+
+    function requestSensorPermission() {
+      if (motionEnabled) return;
+      if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+        DeviceMotionEvent.requestPermission().then((res) => {
+          if (res === "granted") motionEnabled = true;
+        }).catch(() => {});
+      } else {
+        motionEnabled = true;
+      }
+    }
+
+    function goBackToHubMobile() {
+      if (leavingToHub) return;
+      leavingToHub = true;
+      try { peer.destroy(); } catch (_) {}
+      const q = new URLSearchParams({
+        room: roomCode,
+        name: myName,
+        color: myColor,
+        avatar: myAvatar,
+        leader: isLeader ? "1" : "0",
+        autojoin: "1"
+      });
+      setTimeout(() => {
+        window.location.href = `../index.html?${q.toString()}`;
+      }, 150);
+    }
+
+    document.getElementById("btnPadBackHub").onclick = () => {
+      if (conn && conn.open) {
+        try { conn.send({ type: "REQUEST_RETURN_HUB" }); } catch (_) {}
+        setTimeout(goBackToHubMobile, 300);
+      } else {
+        goBackToHubMobile();
+      }
+    };
+
+    if (isLeader) {
+      document.getElementById("padLeaderBox").style.display = "block";
+    } else {
+      document.getElementById("padGuestWait").style.display = "block";
+    }
+
+    const peer = new Peer();
+    let conn = null;
+    let connectedGame = false;
+    let connectingGame = false;
+    let gameTimeout = null;
+    let retryGameTimer = null;
+
+    function setConnectedUi(ok) {
+      connectedGame = ok;
+      const btn = document.getElementById("btnStartPad");
+      if (btn) {
+        btn.disabled = !ok;
+        btn.textContent = ok ? "⚡ ¡INICIAR MICRO-PARTY!" : "🔄 ENLAZANDO CON TV...";
+      }
+    }
+
+    function connectToTv() {
+      if (leavingToHub || connectedGame || connectingGame || !peer || peer.destroyed || !peer.id) return;
+      connectingGame = true;
+      if (conn) { try { conn.close(); } catch (_) {} }
+      if (gameTimeout) clearTimeout(gameTimeout);
+
+      const attempt = peer.connect(`MICRO-${roomCode}`, { reliable: true });
+      conn = attempt;
+
+      gameTimeout = setTimeout(() => {
+        if (!connectedGame && conn === attempt && !leavingToHub) {
+          connectingGame = false;
+          try { attempt.close(); } catch (_) {}
+          connectToTv();
+        }
+      }, 4500);
+
+      attempt.on("open", () => {
+        if (conn !== attempt) return;
+        connectingGame = false;
+        if (gameTimeout) clearTimeout(gameTimeout);
+        setConnectedUi(true);
+        if (retryGameTimer) { clearInterval(retryGameTimer); retryGameTimer = null; }
+        attempt.send({ type: "REGISTER_PLAYER", name: myName, color: myColor, avatar: myAvatar });
+      });
+
+      attempt.on("data", (msg) => {
+        if (msg.type === "MATCH_STARTED") {
+          document.getElementById("padSetupOverlay").style.display = "none";
+          switchPadMode("wait");
+        }
+        if (msg.type === "SET_MODE") {
+          document.getElementById("padSetupOverlay").style.display = "none";
+          if (msg.round) {
+            document.getElementById("waitRoundLabel").textContent = `RONDA ${msg.round} / ${TOTAL_ROUNDS}`;
+          }
+          switchPadMode(msg.mode);
+        }
+        if (msg.type === "BACK_TO_SETUP") {
+          switchPadMode("wait");
+          document.getElementById("padSetupOverlay").style.display = "flex";
+        }
+        if (msg.type === "RETURN_HUB") {
+          goBackToHubMobile();
+        }
+        if (msg.type === "SCORE_SYNC") {
+          const me = msg.players.find((p) => p.name === myName);
+          if (me) {
+            document.getElementById("padPointsBadge").textContent = `${me.score} PTS`;
+          }
+        }
+      });
+
+      attempt.on("close", () => {
+        if (conn === attempt && !leavingToHub) {
+          connectingGame = false;
+          setConnectedUi(false);
+          if (!retryGameTimer) retryGameTimer = setInterval(connectToTv, 1400);
+        }
+      });
+    }
+
+    peer.on("open", () => {
+      connectToTv();
+      retryGameTimer = setInterval(connectToTv, 1400);
+    });
+
+    document.getElementById("btnStartPad").onclick = () => {
+      requestSensorPermission();
+      if (conn && conn.open && isLeader) {
+        conn.send({ type: "START_MATCH" });
+      }
+    };
+
+    // --- Controles Mando 1: Joystick ---
+    const joyZone = document.getElementById("joystickZone");
+    const joyKnob = document.getElementById("joystickKnob");
+    const maxRadius = 52;
+    let activeTouchId = null;
+
+    function updateJoy(cxClient, cyClient) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = cxClient - cx;
+      let dy = cyClient - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxRadius) {
+        dx = (dx / dist) * maxRadius;
+        dy = (dy / dist) * maxRadius;
+      }
+      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      if (conn && conn.open && currentMode === "lasers") {
+        conn.send({
+          type: "JOY_INPUT",
+          x: Number((dx / maxRadius).toFixed(3)),
+          y: Number((dy / maxRadius).toFixed(3))
+        });
+      }
+    }
+
+    function resetJoy() {
+      activeTouchId = null;
+      joyKnob.style.transform = "translate(-50%, -50%)";
+      if (conn && conn.open) conn.send({ type: "JOY_INPUT", x: 0, y: 0 });
+    }
+
+    joyZone.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      requestSensorPermission();
+      const t = e.changedTouches[0];
+      activeTouchId = t.identifier;
+      updateJoy(t.clientX, t.clientY);
+    });
+    joyZone.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === activeTouchId) {
+          updateJoy(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+          break;
+        }
+      }
+    });
+    joyZone.addEventListener("touchend", (e) => {
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === activeTouchId) {
+          resetJoy();
+          break;
+        }
+      }
+    });
+
+    // --- Controles Mando 2: Acelerómetro + Botón Agitar ---
+    function addShakeBoost(amount) {
+      if (currentMode !== "shake") return;
+      shakeEnergy = Math.min(100, shakeEnergy + amount);
+      document.getElementById("shakeMeterFill").style.width = `${shakeEnergy}%`;
+      if (conn && conn.open) conn.send({ type: "SHAKE_BOOST", amount });
+    }
+
+    let lastAccel = { x: 0, y: 0, z: 0 };
+    window.addEventListener("devicemotion", (e) => {
+      if (currentMode !== "shake") return;
+      const acc = e.accelerationIncludingGravity || e.acceleration;
+      if (!acc) return;
+      const delta = Math.abs((acc.x || 0) - lastAccel.x) + Math.abs((acc.y || 0) - lastAccel.y) + Math.abs((acc.z || 0) - lastAccel.z);
+      lastAccel = { x: acc.x || 0, y: acc.y || 0, z: acc.z || 0 };
+      if (delta > 16) {
+        addShakeBoost(Math.min(9, delta * 0.25));
+      }
+    });
+
+    const btnShakeTap = document.getElementById("btnShakeTap");
+    btnShakeTap.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      requestSensorPermission();
+      addShakeBoost(6.5);
+    });
+    btnShakeTap.onclick = () => addShakeBoost(6.5);
+
+    // --- Controles Mando 3: Detener Reloj ---
+    const btnStopClock = document.getElementById("btnStopClock");
+    function triggerStopClock() {
+      if (currentMode !== "clock" || clockStopped) return;
+      clockStopped = true;
+      btnStopClock.classList.add("locked");
+      document.getElementById("lblStopClock").textContent = "¡DETENIDO!";
+      if (conn && conn.open) conn.send({ type: "STOP_CLOCK" });
+    }
+    btnStopClock.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      triggerStopClock();
+    });
+    btnStopClock.onclick = triggerStopClock;
+
+    // --- Controles Mando 4: Golpe Turbo ---
+    const btnMashTap = document.getElementById("btnMashTap");
+    function triggerMash() {
+      if (currentMode !== "mash") return;
+      mashHits++;
+      document.getElementById("lblMashCount").textContent = `${mashHits} GOLPES`;
+      if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) {} }
+      if (conn && conn.open) conn.send({ type: "MASH_HIT" });
+    }
+    btnMashTap.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      triggerMash();
+    });
+    btnMashTap.onclick = triggerMash;
+  }
+
+  // =========================================================================
+  // MODO TV (MOTOR DE MICRO-JUEGOS RELÁMPAGO)
+  // =========================================================================
+  else {
+    document.getElementById("tvScreen").style.display = "block";
+    document.getElementById("tvRoomLabel").textContent = roomCode;
+
+    let savedPlayers = [];
+    try { savedPlayers = JSON.parse(sessionStorage.getItem("VISION_PLAYERS") || "[]"); } catch (_) {}
+    if (savedPlayers.length === 0) {
+      savedPlayers = [
+        { name: "JUGADOR 1", color: "#ef4444", avatar: "🦊" },
+        { name: "JUGADOR 2", color: "#3b82f6", avatar: "🤖" }
+      ];
+    }
+
+    const STAGE_W = 1600;
+    const STAGE_H = 900;
+
+    const players = savedPlayers.slice(0, 6).map((p, idx) => ({
+      idx,
+      tag: `J${idx + 1}`,
+      name: p.name,
+      color: p.color,
+      avatar: p.avatar || "🦊",
+      conn: null,
+      score: 0,
+      joy: { x: 0, y: 0 },
+      x: 0,
+      y: 0,
+      alive: true,
+      shakeProgress: 0,
+      shakeDoneTime: null,
+      clockStoppedAt: null,
+      mashCount: 0
+    }));
+
+    const extraConns = [];
+    const particles = [];
+    let peer = null;
+    let returningToHub = false;
+
+    // Estados de la partida: 'setup' | 'banner' | 'playing' | 'round_result' | 'podium'
+    let phase = "setup";
+    let currentRound = 0;
+    let activeGame = MICRO_GAMES[0];
+    let phaseTimer = 0;
+    let screenShake = 0;
+
+    // Variables específicas de micro-juegos
+    const lasers = [];
+    let laserSpawnTimer = 0;
+    let clockValue = 5.0;
+    let pinataHp = 100;
+    let pinataMaxHp = 100;
+    let pinataShake = 0;
+
+    function updateScoreHud() {
+      const cluster = document.getElementById("tvScoreCluster");
+      cluster.innerHTML = "";
+      players.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "score-card";
+        card.style.borderColor = p.color;
+        card.innerHTML = `<span>${p.avatar} ${p.name}</span><span style="color:#facc15;">${p.score} PTS</span>`;
+        cluster.appendChild(card);
+      });
+
+      const payload = {
+        type: "SCORE_SYNC",
+        players: players.map((p) => ({ name: p.name, score: p.score }))
+      };
+      players.forEach((p) => {
+        if (p.conn && p.conn.open) p.conn.send(payload);
+      });
+    }
+    updateScoreHud();
+
+    const canvas = document.getElementById("tvCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function spawnParticles(x, y, color, count = 18, speed = 320) {
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const spd = speed * (0.4 + Math.random() * 0.8);
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          color,
+          size: 4 + Math.random() * 5,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7
+        });
+      }
+    }
+
+    function broadcastMode(mode, roundNum) {
+      players.forEach((p) => {
+        if (p.conn && p.conn.open) {
+          p.conn.send({ type: "SET_MODE", mode, round: roundNum });
+        }
+      });
+    }
+
+    function prepareNextRound() {
+      currentRound++;
+      if (currentRound > TOTAL_ROUNDS) {
+        showPodium();
+        return;
+      }
+
+      document.getElementById("tvRoundPill").textContent = `⚡ RONDA ${currentRound} / ${TOTAL_ROUNDS}`;
+      activeGame = MICRO_GAMES[(currentRound - 1) % MICRO_GAMES.length];
+
+      // Reiniciar estado de jugadores para la ronda
+      players.forEach((p, idx) => {
+        const spread = (idx - (players.length - 1) / 2) * 160;
+        p.x = STAGE_W / 2 + spread;
+        p.y = STAGE_H / 2 + 40;
+        p.alive = true;
+        p.shakeProgress = 0;
+        p.shakeDoneTime = null;
+        p.clockStoppedAt = null;
+        p.mashCount = 0;
+      });
+
+      lasers.length = 0;
+      laserSpawnTimer = 0.2;
+      clockValue = 4.6 + Math.random() * 0.8;
+      pinataMaxHp = Math.max(35, players.length * 26);
+      pinataHp = pinataMaxHp;
+      pinataShake = 0;
+
+      // Mostrar banner rápido de 1.7 segundos
+      phase = "banner";
+      phaseTimer = 1.7;
+      const banner = document.getElementById("microBanner");
+      document.getElementById("bannerIcon").textContent = activeGame.icon;
+      document.getElementById("bannerTitle").textContent = activeGame.title;
+      document.getElementById("bannerSub").textContent = activeGame.sub;
+      banner.style.display = "block";
+
+      // Cambiar inmediatamente la interfaz de los celulares al mando correspondiente
+      broadcastMode(activeGame.id, currentRound);
+    }
+
+    function finishRoundAndAwardPoints() {
+      phase = "round_result";
+      phaseTimer = 2.0;
+      broadcastMode("wait", currentRound);
+
+      if (activeGame.id === "lasers") {
+        players.forEach((p) => {
+          if (p.alive) p.score += 100;
+        });
+      } else if (activeGame.id === "shake") {
+        const finishers = players
+          .filter((p) => p.shakeProgress >= 100)
+          .sort((a, b) => (a.shakeDoneTime || 99) - (b.shakeDoneTime || 99));
+        finishers.forEach((p, i) => {
+          p.score += Math.max(60, 120 - i * 25);
+        });
+      } else if (activeGame.id === "clock") {
+        const valid = players
+          .filter((p) => p.clockStoppedAt !== null && p.clockStoppedAt >= 0)
+          .sort((a, b) => a.clockStoppedAt - b.clockStoppedAt);
+        valid.forEach((p, i) => {
+          p.score += Math.max(50, 130 - i * 35);
+        });
+      } else if (activeGame.id === "mash") {
+        const ranked = [...players].sort((a, b) => b.mashCount - a.mashCount);
+        ranked.forEach((p, i) => {
+          if (p.mashCount > 0) p.score += Math.max(40, 120 - i * 30);
+        });
+      }
+
+      updateScoreHud();
+    }
+
+    function showPodium() {
+      phase = "podium";
+      broadcastMode("wait", TOTAL_ROUNDS);
+      const sorted = [...players].sort((a, b) => b.score - a.score);
+      const list = document.getElementById("podiumList");
+      list.innerHTML = "";
+      sorted.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "podium-row";
+        row.style.borderLeft = `6px solid ${p.color}`;
+        row.innerHTML = `
+          <span>#${idx + 1} ${p.avatar} ${p.name}</span>
+          <span style="color:#facc15;">${p.score} PTS</span>
+        `;
+        list.appendChild(row);
+      });
+      document.getElementById("podiumOverlay").style.display = "flex";
+    }
+
+    function startMarathon() {
+      currentRound = 0;
+      players.forEach((p) => { p.score = 0; });
+      updateScoreHud();
+      document.getElementById("introOverlay").style.display = "none";
+      document.getElementById("podiumOverlay").style.display = "none";
+      prepareNextRound();
+    }
+
+    function returnAllToHub() {
+      if (returningToHub) return;
+      returningToHub = true;
+      players.forEach((p) => {
+        if (p.conn && p.conn.open) { try { p.conn.send({ type: "RETURN_HUB" }); } catch (_) {} }
+      });
+      extraConns.forEach((c) => {
+        if (c && c.open) { try { c.send({ type: "RETURN_HUB" }); } catch (_) {} }
+      });
+      setTimeout(() => {
+        if (peer) { try { peer.destroy(); } catch (_) {} }
+        setTimeout(() => {
+          window.location.href = `../index.html?room=${roomCode}&host=1`;
+        }, 180);
+      }, 200);
+    }
+
+    document.getElementById("btnStartTv").onclick = startMarathon;
+    document.getElementById("btnTvBackHub").onclick = returnAllToHub;
+    document.getElementById("btnFinishHubTv").onclick = returnAllToHub;
+    document.getElementById("btnReplayTv").onclick = () => {
+      phase = "setup";
+      document.getElementById("podiumOverlay").style.display = "none";
+      document.getElementById("introOverlay").style.display = "flex";
+      players.forEach((p) => {
+        if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
+      });
+    };
+
+    function initTvPeer() {
+      if (peer) { try { peer.destroy(); } catch (_) {} }
+      peer = new Peer(`MICRO-${roomCode}`);
+
+      peer.on("error", (err) => {
+        if (err.type === "unavailable-id") setTimeout(initTvPeer, 500);
+      });
+
+      peer.on("connection", (conn) => {
+        extraConns.push(conn);
+        conn.on("data", (msg) => {
+          if (msg.type === "REGISTER_PLAYER") {
+            const p = players.find((it) => it.name === msg.name) || players.find((it) => !it.conn);
+            if (p) {
+              p.conn = conn;
+              if (msg.avatar) p.avatar = msg.avatar;
+              if (msg.color) p.color = msg.color;
+              updateScoreHud();
+              if (phase !== "setup") conn.send({ type: "SET_MODE", mode: activeGame.id, round: currentRound });
+            }
+          }
+          if (msg.type === "START_MATCH" && phase === "setup") {
+            startMarathon();
+          }
+          if (msg.type === "REQUEST_RETURN_HUB") {
+            returnAllToHub();
+          }
+          if (msg.type === "JOY_INPUT") {
+            const p = players.find((it) => it.conn === conn);
+            if (p) p.joy = { x: msg.x || 0, y: msg.y || 0 };
+          }
+          if (msg.type === "SHAKE_BOOST" && phase === "playing" && activeGame.id === "shake") {
+            const p = players.find((it) => it.conn === conn);
+            if (p && p.shakeProgress < 100) {
+              p.shakeProgress = Math.min(100, p.shakeProgress + (msg.amount || 6));
+              if (p.shakeProgress >= 100 && p.shakeDoneTime === null) {
+                p.shakeDoneTime = activeGame.duration - phaseTimer;
+                screenShake = 12;
+                spawnParticles(p.x, 320, p.color, 26, 360);
+              }
+            }
+          }
+          if (msg.type === "STOP_CLOCK" && phase === "playing" && activeGame.id === "clock") {
+            const p = players.find((it) => it.conn === conn);
+            if (p && p.clockStoppedAt === null) {
+              p.clockStoppedAt = Number(clockValue.toFixed(2));
+              spawnParticles(p.x, 620, p.color, 18, 260);
+            }
+          }
+          if (msg.type === "MASH_HIT" && phase === "playing" && activeGame.id === "mash") {
+            const p = players.find((it) => it.conn === conn);
+            if (p && pinataHp > 0) {
+              p.mashCount++;
+              pinataHp = Math.max(0, pinataHp - 1);
+              pinataShake = 14;
+              spawnParticles(STAGE_W / 2, STAGE_H / 2 - 20, p.color, 8, 280);
+              if (pinataHp === 0) {
+                screenShake = 22;
+                spawnParticles(STAGE_W / 2, STAGE_H / 2 - 20, "#facc15", 45, 500);
+              }
+            }
+          }
+        });
+      });
+    }
+    initTvPeer();
+
+    // ==================== BUCLE PRINCIPAL DE RENDERIZADO ====================
+    let lastTime = performance.now();
+
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (phase === "banner") {
+        phaseTimer -= dt;
+        if (phaseTimer <= 0) {
+          document.getElementById("microBanner").style.display = "none";
+          phase = "playing";
+          phaseTimer = activeGame.duration;
+        }
+      } else if (phase === "playing") {
+        phaseTimer -= dt;
+
+        // Lógica por micro-juego
+        if (activeGame.id === "lasers") {
+          const arenaRect = { x: 340, y: 150, w: 920, h: 620 };
+          players.forEach((p) => {
+            if (!p.alive) return;
+            p.x = Math.max(arenaRect.x + 28, Math.min(arenaRect.x + arenaRect.w - 28, p.x + p.joy.x * 360 * dt));
+            p.y = Math.max(arenaRect.y + 28, Math.min(arenaRect.y + arenaRect.h - 28, p.y + p.joy.y * 360 * dt));
+          });
+
+          laserSpawnTimer -= dt;
+          if (laserSpawnTimer <= 0) {
+            laserSpawnTimer = 0.72;
+            const horizontal = Math.random() < 0.5;
+            lasers.push({
+              horizontal,
+              pos: horizontal
+                ? arenaRect.y + 50 + Math.random() * (arenaRect.h - 100)
+                : arenaRect.x + 50 + Math.random() * (arenaRect.w - 100),
+              warn: 0.75,
+              fire: 0.35
+            });
+          }
+
+          for (let i = lasers.length - 1; i >= 0; i--) {
+            const l = lasers[i];
+            if (l.warn > 0) {
+              l.warn -= dt;
+            } else {
+              l.fire -= dt;
+              players.forEach((p) => {
+                if (!p.alive) return;
+                const hit = l.horizontal ? Math.abs(p.y - l.pos) < 22 : Math.abs(p.x - l.pos) < 22;
+                if (hit) {
+                  p.alive = false;
+                  screenShake = 14;
+                  spawnParticles(p.x, p.y, "#ef4444", 24, 380);
+                }
+              });
+              if (l.fire <= 0) lasers.splice(i, 1);
+            }
+          }
+        } else if (activeGame.id === "clock") {
+          clockValue -= dt * 1.15;
+          const allStopped = players.every((p) => p.clockStoppedAt !== null);
+          if (allStopped || clockValue < -1.2) {
+            phaseTimer = 0;
+          }
+        } else if (activeGame.id === "mash") {
+          if (pinataShake > 0) pinataShake = Math.max(0, pinataShake - 45 * dt);
+          if (pinataHp <= 0) phaseTimer = 0;
+        }
+
+        if (phaseTimer <= 0) {
+          finishRoundAndAwardPoints();
+        }
+      } else if (phase === "round_result") {
+        phaseTimer -= dt;
+        if (phaseTimer <= 0) {
+          prepareNextRound();
+        }
+      }
+
+      // ==================== DIBUJO EN CANVAS ====================
+      ctx.save();
+      ctx.scale(canvas.width / STAGE_W, canvas.height / STAGE_H);
+
+      if (screenShake > 0) {
+        screenShake = Math.max(0, screenShake - 45 * dt);
+        ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+      }
+
+      // Fondo base
+      ctx.fillStyle = "#090d16";
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+
+      // Barra de tiempo superior tipo bomba WarioWare
+      if (phase === "playing") {
+        const ratio = Math.max(0, phaseTimer / activeGame.duration);
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.roundRect(340, 86, 920, 18, 9);
+        ctx.fill();
+
+        ctx.fillStyle = ratio < 0.3 ? "#ef4444" : "#facc15";
+        ctx.beginPath();
+        ctx.roundRect(340, 86, 920 * ratio, 18, 9);
+        ctx.fill();
+      }
+
+      // Renderizado específico de cada micro-juego
+      if (activeGame.id === "lasers") {
+        const arenaRect = { x: 340, y: 150, w: 920, h: 620 };
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.roundRect(arenaRect.x, arenaRect.y, arenaRect.w, arenaRect.h, 24);
+        ctx.fill();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Dibujar láseres
+        lasers.forEach((l) => {
+          ctx.save();
+          if (l.warn > 0) {
+            ctx.strokeStyle = "rgba(239, 68, 68, 0.65)";
+            ctx.lineWidth = 3;
+            ctx.setLineDash([12, 10]);
+          } else {
+            ctx.strokeStyle = "#ef4444";
+            ctx.lineWidth = 22;
+            ctx.shadowColor = "#ef4444";
+            ctx.shadowBlur = 24;
+          }
+          ctx.beginPath();
+          if (l.horizontal) {
+            ctx.moveTo(arenaRect.x + 8, l.pos);
+            ctx.lineTo(arenaRect.x + arenaRect.w - 8, l.pos);
+          } else {
+            ctx.moveTo(l.pos, arenaRect.y + 8);
+            ctx.lineTo(l.pos, arenaRect.y + arenaRect.h - 8);
+          }
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Jugadores
+        players.forEach((p) => {
+          if (!p.alive) return;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.font = "26px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(p.avatar, 0, 1);
+          ctx.restore();
+        });
+      } else if (activeGame.id === "shake") {
+        players.forEach((p, idx) => {
+          const cx = 320 + idx * (960 / Math.max(1, players.length - 1 || 1));
+          const baseY = 660;
+          const shakeOffset = p.shakeProgress < 100 && p.shakeProgress > 0 ? Math.sin(now * 0.08) * 6 : 0;
+          const flyY = p.shakeProgress >= 100 ? -260 : 0;
+
+          // Tubo medidor
+          ctx.fillStyle = "#1e293b";
+          ctx.beginPath();
+          ctx.roundRect(cx - 34, 260, 68, 400, 20);
+          ctx.fill();
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 4;
+          ctx.stroke();
+
+          // Líquido efervescente
+          const fillH = 384 * (p.shakeProgress / 100);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.roundRect(cx - 26, 652 - fillH, 52, fillH, 14);
+          ctx.fill();
+
+          // Botella / Cohete con avatar
+          ctx.save();
+          ctx.translate(cx + shakeOffset, baseY - fillH + flyY);
+          ctx.font = "48px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(p.shakeProgress >= 100 ? "🚀" : "🥤", 0, -10);
+          ctx.font = "900 18px sans-serif";
+          ctx.fillStyle = "#fff";
+          ctx.fillText(`${p.avatar} ${Math.floor(p.shakeProgress)}%`, 0, 32);
+          ctx.restore();
+        });
+      } else if (activeGame.id === "clock") {
+        const hidden = clockValue < 2.2 && phase === "playing";
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.roundRect(480, 210, 640, 230, 32);
+        ctx.fill();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        ctx.font = "900 118px monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = hidden ? "#38bdf8" : "#facc15";
+        ctx.fillText(hidden ? "??.??" : Math.max(0, clockValue).toFixed(2), STAGE_W / 2, 325);
+
+        // Resultados de cada jugador abajo
+        players.forEach((p, idx) => {
+          const cx = 320 + idx * (960 / Math.max(1, players.length - 1 || 1));
+          ctx.fillStyle = "#1e293b";
+          ctx.beginPath();
+          ctx.roundRect(cx - 95, 530, 190, 140, 20);
+          ctx.fill();
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.font = "34px sans-serif";
+          ctx.fillText(p.avatar, cx, 575);
+          ctx.font = "900 22px monospace";
+          ctx.fillStyle = p.clockStoppedAt === null ? "#94a3b8" : "#4ade80";
+          ctx.fillText(p.clockStoppedAt === null ? "..." : `${p.clockStoppedAt.toFixed(2)}s`, cx, 630);
+        });
+      } else if (activeGame.id === "mash") {
+        const ox = (Math.random() - 0.5) * pinataShake;
+        const oy = (Math.random() - 0.5) * pinataShake;
+
+        // Barra de vida de la piñata
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.roundRect(500, 180, 600, 26, 13);
+        ctx.fill();
+        ctx.fillStyle = "#eab308";
+        ctx.beginPath();
+        ctx.roundRect(500, 180, 600 * (pinataHp / pinataMaxHp), 26, 13);
+        ctx.fill();
+
+        // Piñata gigante
+        ctx.save();
+        ctx.translate(STAGE_W / 2 + ox, STAGE_H / 2 - 20 + oy);
+        ctx.font = "165px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(pinataHp > 0 ? "🪅" : "💰", 0, 0);
+        ctx.restore();
+
+        // Contador de golpes por jugador
+        players.forEach((p, idx) => {
+          const cx = 320 + idx * (960 / Math.max(1, players.length - 1 || 1));
+          ctx.font = "900 22px sans-serif";
+          ctx.fillStyle = p.color;
+          ctx.textAlign = "center";
+          ctx.fillText(`${p.avatar} ${p.mashCount} GOLPES`, cx, 710);
+        });
+      }
+
+      // Partículas
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      ctx.restore();
+    }
+
+    requestAnimationFrame(loop);
+  }
+</script>
+</body>
+</html>
