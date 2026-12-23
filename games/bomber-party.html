@@ -465,14 +465,17 @@
   const ARENAS = [
     {
       id: 0,
+      theme: "temple",
       name: "TEMPLO DEL FUEGO",
-      desc: "Santuario de piedra volcánica, cajas de madera y llamas doradas",
+      desc: "Santuario volcánico con antorchas encendidas, grietas de lava y cajas de madera",
       icon: "🏯",
-      bgOuter: "#14090a",
-      floorLight: "#3b2322",
-      floorDark: "#2b1817",
-      hardWallTop: "#64748b",
-      hardWallSide: "#334155",
+      bgTop: "#1c0908",
+      bgBottom: "#090405",
+      floorLight: "#442724",
+      floorDark: "#321c1a",
+      floorGrout: "#1d0f0e",
+      hardWallTop: "#78716c",
+      hardWallSide: "#44403c",
       hardTrim: "#f59e0b",
       softBlockTop: "#b45309",
       softBlockSide: "#78350f",
@@ -482,12 +485,15 @@
     },
     {
       id: 1,
+      theme: "cyber",
       name: "FÁBRICA NEO-TOKIO",
-      desc: "Plataforma cibernética con contenedores de plasma y explosiones azul eléctrico",
+      desc: "Estación industrial con núcleos de plasma azul, paneles láser y circuitos neón",
       icon: "🏭",
-      bgOuter: "#060b19",
+      bgTop: "#050b1f",
+      bgBottom: "#030712",
       floorLight: "#1e293b",
-      floorDark: "#0f172a",
+      floorDark: "#131c31",
+      floorGrout: "#090d16",
       hardWallTop: "#475569",
       hardWallSide: "#1e293b",
       hardTrim: "#38bdf8",
@@ -499,14 +505,17 @@
     },
     {
       id: 2,
+      theme: "ice",
       name: "GLACIAR CRISTALINO",
-      desc: "Fortaleza helada con bloques de escarcha translúcidos y fuego esmeralda",
+      desc: "Fortaleza ártica con pilares nevados, bloques de hielo translúcido y nevada suave",
       icon: "❄️",
-      bgOuter: "#071921",
-      floorLight: "#164e63",
-      floorDark: "#0e3a4a",
-      hardWallTop: "#94a3b8",
-      hardWallSide: "#475569",
+      bgTop: "#08202c",
+      bgBottom: "#041118",
+      floorLight: "#19586e",
+      floorDark: "#114354",
+      floorGrout: "#0a2a36",
+      hardWallTop: "#cbd5e1",
+      hardWallSide: "#64748b",
       hardTrim: "#2dd4bf",
       softBlockTop: "#38bdf8",
       softBlockSide: "#0284c7",
@@ -771,7 +780,7 @@
   }
 
   // =========================================================================
-  // MODO TV (MOTOR BOMBER PARTY 2.5D)
+  // MODO TV (MOTOR BOMBER PARTY 2.5D ESTILO CLÁSICO)
   // =========================================================================
   else {
     document.getElementById("tvScreen").style.display = "block";
@@ -812,6 +821,8 @@
       y: 0,
       facingX: 0,
       facingY: 1,
+      walkPhase: 0,
+      moving: false,
       alive: true,
       wins: 0,
       kos: 0,
@@ -833,6 +844,16 @@
     const particles = [];
     const floatingTexts = [];
     const extraConns = [];
+
+    // Partículas ambientales del mapa (nieve, chispas volcánicas, datos neón)
+    const ambientMotes = Array.from({ length: 48 }, () => ({
+      x: Math.random() * STAGE_W,
+      y: Math.random() * STAGE_H,
+      size: 1.8 + Math.random() * 3.2,
+      speedY: 20 + Math.random() * 45,
+      drift: (Math.random() - 0.5) * 35,
+      phase: Math.random() * Math.PI * 2
+    }));
 
     let selectedArenaId = 0;
     let matchRunning = false;
@@ -1042,26 +1063,23 @@
           if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) break;
 
           if (grid[nr][nc] === 1) {
-            break; // Muro indestructible detiene el fuego
+            break;
           }
 
           if (grid[nr][nc] === 2) {
-            // Destruir bloque suave y detener esa rama de fuego
             grid[nr][nc] = 0;
             const bPos = tileToPixel(nc, nr);
-            spawnParticles(bPos.x, bPos.y, arena.softBlockTop, 14, 240);
+            spawnParticles(bPos.x, bPos.y, arena.softBlockTop, 16, 260);
             flameCells.push({ c: nc, r: nr, isCenter: false });
             break;
           }
 
-          // Si el fuego toca un powerup tirado en el suelo, lo quema
           if (powerupGrid[nr][nc]) {
             powerupGrid[nr][nc] = null;
           }
 
           flameCells.push({ c: nc, r: nr, isCenter: false });
 
-          // Reacción en cadena: detonar otras bombas en este tile
           bombs.forEach((otherB) => {
             const obTile = pixelToTile(otherB.x, otherB.y);
             if (obTile.c === nc && obTile.r === nr && otherB.fuse > 0.05) {
@@ -1085,7 +1103,7 @@
         });
       });
 
-      spawnParticles(centerPos.x, centerPos.y, arena.flameOuter, 20, 340);
+      spawnParticles(centerPos.x, centerPos.y, arena.flameOuter, 22, 340);
     }
 
     function damagePlayer(target, attackerIdx) {
@@ -1095,15 +1113,15 @@
         target.hasShield = false;
         target.invulnTimer = 1.6;
         spawnParticles(target.x, target.y, "#22c55e", 22, 320);
-        addFloatingText(target.x, target.y - 30, "¡ESCUDO ROTO!", "#4ade80");
+        addFloatingText(target.x, target.y - 34, "¡ESCUDO ROTO!", "#4ade80");
         updateBomberHud();
         return;
       }
 
       target.alive = false;
       screenShake = 20;
-      spawnParticles(target.x, target.y, target.color, 34, 460);
-      addFloatingText(target.x, target.y - 30, "💥 ¡ELIMINADO!", "#ef4444");
+      spawnParticles(target.x, target.y, target.color, 36, 460);
+      addFloatingText(target.x, target.y - 34, "💥 ¡ELIMINADO!", "#ef4444");
 
       if (attackerIdx !== undefined && attackerIdx !== target.idx && players[attackerIdx]) {
         players[attackerIdx].kos++;
@@ -1131,6 +1149,8 @@
         p.y = pos.y;
         p.facingX = 0;
         p.facingY = 1;
+        p.walkPhase = 0;
+        p.moving = false;
         p.alive = true;
         p.maxBombs = 1;
         p.activeBombs = 0;
@@ -1303,7 +1323,6 @@
         if (canOccupy(p, p.x + dx, p.y)) {
           p.x += dx;
         } else {
-          // Corner-assist: alinear suavemente hacia el centro del pasillo horizontal
           const { r } = pixelToTile(p.x, p.y);
           const centerY = BOARD_Y + r * TILE + TILE / 2;
           const diffY = centerY - p.y;
@@ -1311,7 +1330,6 @@
             const nudge = Math.sign(diffY) * Math.min(Math.abs(dx), Math.abs(diffY));
             if (canOccupy(p, p.x, p.y + nudge)) p.y += nudge;
           }
-          // Patada de bomba si tiene el power-up
           if (p.canKick) {
             const ahead = pixelToTile(p.x + Math.sign(dx) * 32, p.y);
             const b = bombs.find((it) => !it.sliding && it.c === ahead.c && it.r === ahead.r);
@@ -1328,7 +1346,6 @@
         if (canOccupy(p, p.x, p.y + dy)) {
           p.y += dy;
         } else {
-          // Corner-assist vertical
           const { c } = pixelToTile(p.x, p.y);
           const centerX = BOARD_X + c * TILE + TILE / 2;
           const diffX = centerX - p.x;
@@ -1349,27 +1366,108 @@
       }
     }
 
-    // ==================== RENDERIZADO 2.5D ====================
+    // ==================== RENDERIZADO DETALLADO DE MAPAS ====================
     function drawBoard(arena, now) {
-      ctx.fillStyle = arena.bgOuter;
+      // Fondo degradado atmosférico
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, STAGE_H);
+      bgGrad.addColorStop(0, arena.bgTop);
+      bgGrad.addColorStop(1, arena.bgBottom);
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
-      // Marco exterior luminoso del tablero
-      ctx.fillStyle = "#090d16";
+      // Decoración de fondo alrededor del tablero
+      if (arena.theme === "temple") {
+        // Grietas de lava brillante en las 4 esquinas exteriores
+        const lavaPositions = [
+          [110, 180], [STAGE_W - 110, 180],
+          [120, STAGE_H - 130], [STAGE_W - 120, STAGE_H - 130]
+        ];
+        lavaPositions.forEach(([lx, ly], idx) => {
+          const pulse = 55 + Math.sin(now * 0.004 + idx) * 14;
+          const glow = ctx.createRadialGradient(lx, ly, 4, lx, ly, pulse);
+          glow.addColorStop(0, "rgba(251, 146, 60, 0.55)");
+          glow.addColorStop(0.5, "rgba(239, 68, 68, 0.25)");
+          glow.addColorStop(1, "rgba(239, 68, 68, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(lx, ly, pulse, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (arena.theme === "cyber") {
+        // Líneas de circuito neón en el fondo
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+        ctx.lineWidth = 2;
+        for (let y = 90; y < STAGE_H; y += 110) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(STAGE_W, y);
+          ctx.stroke();
+        }
+      }
+
+      // Marco exterior grueso 2.5D con textura por tema
+      ctx.fillStyle = "#070b14";
       ctx.beginPath();
-      ctx.roundRect(BOARD_X - 16, BOARD_Y - 16, BOARD_W + 32, BOARD_H + 32, 22);
+      ctx.roundRect(BOARD_X - 22, BOARD_Y - 22, BOARD_W + 44, BOARD_H + 44, 26);
       ctx.fill();
+
       ctx.strokeStyle = arena.hardTrim;
       ctx.lineWidth = 4;
       ctx.stroke();
 
-      // 1. Suelo ajedrezado
+      // Franja de precaución industrial en Fábrica Neo-Tokio
+      if (arena.theme === "cyber") {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(BOARD_X - 14, BOARD_Y - 14, BOARD_W + 28, BOARD_H + 28, 20);
+        ctx.clip();
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
+        ctx.lineWidth = 10;
+        for (let i = -STAGE_H; i < STAGE_W + STAGE_H; i += 36) {
+          ctx.beginPath();
+          ctx.moveTo(i, BOARD_Y - 20);
+          ctx.lineTo(i + 40, BOARD_Y + BOARD_H + 20);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 1. Suelo con losas detalladas
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           const tx = BOARD_X + c * TILE;
           const ty = BOARD_Y + r * TILE;
-          ctx.fillStyle = (r + c) % 2 === 0 ? arena.floorLight : arena.floorDark;
+          const isEven = (r + c) % 2 === 0;
+
+          ctx.fillStyle = isEven ? arena.floorLight : arena.floorDark;
           ctx.fillRect(tx, ty, TILE, TILE);
+
+          // Junta / bisel de cada baldosa
+          ctx.strokeStyle = arena.floorGrout;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(tx + 0.5, ty + 0.5, TILE - 1, TILE - 1);
+
+          // Detalle interno por tema
+          if (arena.theme === "temple" && isEven) {
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+            ctx.strokeRect(tx + 8, ty + 8, TILE - 16, TILE - 16);
+          } else if (arena.theme === "cyber") {
+            ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
+            ctx.fillRect(tx + TILE / 2 - 2, ty + TILE / 2 - 2, 4, 4);
+          } else if (arena.theme === "ice" && isEven) {
+            ctx.strokeStyle = "rgba(224, 242, 254, 0.14)";
+            ctx.beginPath();
+            ctx.moveTo(tx + 12, ty + TILE - 14);
+            ctx.lineTo(tx + 26, ty + 14);
+            ctx.stroke();
+          }
+
+          // Marcas sutiles en las 4 esquinas de aparición
+          if (SPAWN_CORNERS.some((sp) => sp.c === c && sp.r === r)) {
+            ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(tx + 6, ty + 6, TILE - 12, TILE - 12);
+          }
         }
       }
 
@@ -1383,6 +1481,13 @@
 
             ctx.save();
             ctx.translate(pos.x, pos.y + bob);
+
+            // Aura brillante del item
+            ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+            ctx.beginPath();
+            ctx.arc(0, 0, 27, 0, Math.PI * 2);
+            ctx.fill();
+
             ctx.fillStyle = pu.color;
             ctx.beginPath();
             ctx.roundRect(-22, -22, 44, 44, 12);
@@ -1400,7 +1505,7 @@
         }
       }
 
-      // 3. Bloques (muros indestructibles 2.5D y cajas destructibles)
+      // 3. Bloques (muros indestructibles 2.5D y bloques destructibles temáticos)
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           const cell = grid[r][c];
@@ -1409,19 +1514,71 @@
           const tx = BOARD_X + c * TILE;
           const ty = BOARD_Y + r * TILE;
 
+          // Sombra proyectada en el suelo
+          ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+          ctx.fillRect(tx + 4, ty + 8, TILE - 4, TILE - 4);
+
           if (cell === 1) {
-            // Muro indestructible con relieve 2.5D
+            // Base 3D inferior del pilar indestructible
             ctx.fillStyle = arena.hardWallSide;
-            ctx.fillRect(tx + 2, ty + 2, TILE - 4, TILE - 4);
+            ctx.beginPath();
+            ctx.roundRect(tx + 2, ty + 2, TILE - 4, TILE - 4, 10);
+            ctx.fill();
+
+            // Cara superior elevada
             ctx.fillStyle = arena.hardWallTop;
             ctx.beginPath();
-            ctx.roundRect(tx + 4, ty - 4, TILE - 8, TILE - 10, 10);
+            ctx.roundRect(tx + 3, ty - 6, TILE - 6, TILE - 10, 10);
             ctx.fill();
             ctx.strokeStyle = arena.hardTrim;
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 2.2;
             ctx.stroke();
+
+            // Decoración arquitectónica según mapa
+            if (arena.theme === "temple") {
+              // Relieve tallado dorado y antorcha en pilares interiores
+              ctx.strokeStyle = "rgba(245, 158, 11, 0.55)";
+              ctx.lineWidth = 2;
+              ctx.strokeRect(tx + 12, ty + 2, TILE - 24, TILE - 26);
+
+              if (r > 0 && r < ROWS - 1 && c > 0 && c < COLS - 1 && (r + c) % 4 === 0) {
+                const flick = Math.sin(now * 0.025 + c * 3 + r) * 2.5;
+                const torchGlow = ctx.createRadialGradient(tx + TILE / 2, ty + TILE / 2 - 8, 2, tx + TILE / 2, ty + TILE / 2 - 8, 42);
+                torchGlow.addColorStop(0, "rgba(251, 191, 36, 0.7)");
+                torchGlow.addColorStop(1, "rgba(239, 68, 68, 0)");
+                ctx.fillStyle = torchGlow;
+                ctx.beginPath();
+                ctx.arc(tx + TILE / 2, ty + TILE / 2 - 8, 42, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#f97316";
+                ctx.beginPath();
+                ctx.arc(tx + TILE / 2, ty + TILE / 2 - 8, 7 + flick * 0.4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#fef08a";
+                ctx.beginPath();
+                ctx.arc(tx + TILE / 2, ty + TILE / 2 - 8, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            } else if (arena.theme === "cyber") {
+              // Núcleo de energía cian pulsante
+              const pulse = 0.5 + 0.5 * Math.sin(now * 0.008 + c + r);
+              ctx.fillStyle = `rgba(56, 189, 248, ${0.35 + pulse * 0.5})`;
+              ctx.beginPath();
+              ctx.arc(tx + TILE / 2, ty + TILE / 2 - 10, 10, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = "#e0f2fe";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            } else if (arena.theme === "ice") {
+              // Capa de nieve esponjosa arriba del pilar
+              ctx.fillStyle = "#f8fafc";
+              ctx.beginPath();
+              ctx.roundRect(tx + 5, ty - 7, TILE - 10, 16, 8);
+              ctx.fill();
+            }
           } else if (cell === 2) {
-            // Bloque destructible
+            // Bloque destructible temático
             ctx.fillStyle = arena.softBlockSide;
             ctx.beginPath();
             ctx.roundRect(tx + 4, ty + 4, TILE - 8, TILE - 8, 10);
@@ -1429,15 +1586,66 @@
 
             ctx.fillStyle = arena.softBlockTop;
             ctx.beginPath();
-            ctx.roundRect(tx + 5, ty, TILE - 10, TILE - 12, 9);
+            ctx.roundRect(tx + 5, ty - 2, TILE - 10, TILE - 12, 9);
             ctx.fill();
 
-            ctx.strokeStyle = arena.softStripe;
-            ctx.lineWidth = 2.5;
-            ctx.strokeRect(tx + 12, ty + 8, TILE - 24, TILE - 26);
+            if (arena.theme === "temple") {
+              // Caja de madera con listones cruzados y remaches
+              ctx.strokeStyle = arena.softStripe;
+              ctx.lineWidth = 2.5;
+              ctx.strokeRect(tx + 11, ty + 4, TILE - 22, TILE - 24);
+              ctx.beginPath();
+              ctx.moveTo(tx + 11, ty + 4);
+              ctx.lineTo(tx + TILE - 11, ty + TILE - 20);
+              ctx.stroke();
+            } else if (arena.theme === "cyber") {
+              // Contenedor de plasma con visor brillante
+              ctx.fillStyle = "rgba(186, 230, 253, 0.35)";
+              ctx.beginPath();
+              ctx.roundRect(tx + 14, ty + 7, TILE - 28, TILE - 28, 6);
+              ctx.fill();
+              ctx.strokeStyle = "#e0f2fe";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            } else if (arena.theme === "ice") {
+              // Cubo de hielo translúcido con destellos
+              ctx.strokeStyle = "#ffffff";
+              ctx.lineWidth = 2;
+              ctx.strokeRect(tx + 10, ty + 3, TILE - 20, TILE - 22);
+              ctx.beginPath();
+              ctx.moveTo(tx + 14, ty + 18);
+              ctx.lineTo(tx + 24, ty + 8);
+              ctx.moveTo(tx + 34, ty + 28);
+              ctx.lineTo(tx + 46, ty + 16);
+              ctx.stroke();
+            }
           }
         }
       }
+    }
+
+    function drawAmbientMotes(arena, dt) {
+      ambientMotes.forEach((m) => {
+        m.y += (arena.theme === "temple" ? -m.speedY * 0.7 : m.speedY * 0.6) * dt;
+        m.x += Math.sin(performance.now() * 0.002 + m.phase) * 18 * dt;
+        if (m.y > STAGE_H) m.y = 0;
+        if (m.y < 0) m.y = STAGE_H;
+        if (m.x > STAGE_W) m.x = 0;
+        if (m.x < 0) m.x = STAGE_W;
+
+        ctx.save();
+        if (arena.theme === "temple") {
+          ctx.fillStyle = "rgba(251, 146, 60, 0.55)";
+        } else if (arena.theme === "cyber") {
+          ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+        } else {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+        }
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
     }
 
     function drawBomb(b, now) {
@@ -1449,12 +1657,12 @@
       ctx.scale(pulse, pulse);
 
       // Sombra
-      ctx.fillStyle = "rgba(0,0,0,0.4)";
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
       ctx.beginPath();
       ctx.ellipse(0, 18, 20, 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cuerpo de la bomba
+      // Cuerpo esférico clásico
       ctx.fillStyle = urgent && Math.floor(now / 70) % 2 === 0 ? "#ef4444" : "#18181b";
       ctx.beginPath();
       ctx.arc(0, 2, 22, 0, Math.PI * 2);
@@ -1463,81 +1671,220 @@
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
+      // Casquillo metálico de la mecha
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(-5, -22, 10, 6);
+
       // Brillo esférico
-      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      ctx.fillStyle = "rgba(255,255,255,0.38)";
       ctx.beginPath();
       ctx.arc(-7, -5, 6, 0, Math.PI * 2);
       ctx.fill();
 
-      // Mecha y chispa
+      // Mecha y chispa brillante
       ctx.strokeStyle = "#d97706";
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(6, -18);
-      ctx.quadraticCurveTo(16, -28, 22, -22);
+      ctx.moveTo(2, -21);
+      ctx.quadraticCurveTo(14, -30, 21, -23);
       ctx.stroke();
 
       ctx.fillStyle = "#fde047";
       ctx.beginPath();
-      ctx.arc(22, -22, 5 + Math.sin(now * 0.04) * 2, 0, Math.PI * 2);
+      ctx.arc(21, -23, 5.5 + Math.sin(now * 0.04) * 2, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
     }
 
-    function drawPlayer(p, now) {
+    // ==================== DISEÑO ELABORADO ESTILO BOMBERMAN CLÁSICO ====================
+    function drawBombermanCharacter(p, now) {
       if (!p.alive) return;
       if (p.invulnTimer > 0 && Math.floor(now / 80) % 2 === 0) return;
+
+      const stride = p.moving ? Math.sin(p.walkPhase * 14) : 0;
+      const bob = p.moving ? Math.abs(Math.cos(p.walkPhase * 14)) * 4 : Math.sin(now * 0.006 + p.idx) * 1.8;
+      const lookX = Math.max(-1, Math.min(1, p.facingX / 200)) * 4.5;
+      const lookY = Math.max(-1, Math.min(1, p.facingY / 200)) * 3;
+      const isBlinking = Math.floor((now + p.idx * 900) / 140) % 26 === 0;
 
       ctx.save();
       ctx.translate(p.x, p.y);
 
-      // Aura de escudo si tiene Shield activo
+      // Aura de escudo activo
       if (p.hasShield) {
         ctx.strokeStyle = "#4ade80";
         ctx.lineWidth = 3.5;
         ctx.beginPath();
-        ctx.arc(0, -6, 32 + Math.sin(now * 0.012) * 3, 0, Math.PI * 2);
+        ctx.arc(0, -14, 38 + Math.sin(now * 0.012) * 3, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // Sombra en suelo
-      ctx.fillStyle = "rgba(0,0,0,0.42)";
+      // 1. Sombra en el suelo
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
       ctx.beginPath();
-      ctx.ellipse(0, 18, 22, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 21, 22, 8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cuerpo con color del jugador
+      ctx.translate(0, -bob);
+
+      // 2. Botas / Pies grandes estilo Bomberman (animadas al caminar)
+      const leftFootY = 16 - stride * 5;
+      const rightFootY = 16 + stride * 5;
+
+      // Bota izquierda
+      ctx.fillStyle = p.color;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.ellipse(-10, leftFootY, 9.5, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.beginPath();
+      ctx.ellipse(-11, leftFootY - 2, 4, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bota derecha
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.ellipse(10, rightFootY, 9.5, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.beginPath();
+      ctx.ellipse(9, rightFootY - 2, 4, 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Torso / Traje redondeado estilo Bomberman
       ctx.fillStyle = p.color;
       ctx.strokeStyle = "#090d16";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(-17, -14, 34, 30, 12);
+      ctx.roundRect(-16, -8, 32, 24, 13);
       ctx.fill();
       ctx.stroke();
 
-      // Cabeza / Avatar chibi
-      ctx.fillStyle = "#1e293b";
+      // Cinturón oscuro con hebilla dorada central
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(-15, 5, 30, 5.5);
+      ctx.fillStyle = "#facc15";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(0, -24, 21, 0, Math.PI * 2);
+      ctx.roundRect(-5, 4, 10, 7.5, 2.5);
+      ctx.fill();
+      ctx.stroke();
+
+      // 4. Guantes blancos grandes a los lados (balanceo opuesto a los pies)
+      const leftHandY = 2 + stride * 4.5;
+      const rightHandY = 2 - stride * 4.5;
+
+      // Guante izquierdo
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(-20, leftHandY, 7.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Guante derecho
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(20, rightHandY, 7.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 5. Cabeza / Casco Bomberman clásico
+      // Antena trasera superior con pompón brillante del color del jugador
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -45);
+      ctx.lineTo(lookX * 0.6, -54);
+      ctx.stroke();
+
+      ctx.fillStyle = p.color;
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(lookX * 0.6, -57, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(lookX * 0.6 - 2, -59, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Casco blanco principal
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(0, -25, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Banda frontal del casco en el color del jugador + mini emblema de avatar
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.roundRect(-14, -44, 28, 7.5, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Visor facial color piel suave estilo Bomberman
+      ctx.fillStyle = "#fed7aa";
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(-15 + lookX * 0.4, -33 + lookY * 0.4, 30, 18, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      // Ojos expresivos verticales estilo Bomberman
+      const eyeOffsetX = lookX * 0.75;
+      const eyeOffsetY = lookY * 0.6;
+      ctx.fillStyle = "#090d16";
+      if (isBlinking) {
+        ctx.fillRect(-9 + eyeOffsetX, -25 + eyeOffsetY, 5, 2);
+        ctx.fillRect(4 + eyeOffsetX, -25 + eyeOffsetY, 5, 2);
+      } else {
+        // Ojo izquierdo
+        ctx.beginPath();
+        ctx.ellipse(-6.5 + eyeOffsetX, -24.5 + eyeOffsetY, 2.8, 5.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(-7.2 + eyeOffsetX, -26.5 + eyeOffsetY, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ojo derecho
+        ctx.fillStyle = "#090d16";
+        ctx.beginPath();
+        ctx.ellipse(6.5 + eyeOffsetX, -24.5 + eyeOffsetY, 2.8, 5.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(5.8 + eyeOffsetX, -26.5 + eyeOffsetY, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 6. Etiqueta flotante con el avatar elegido y el apodo
+      ctx.fillStyle = "rgba(9, 13, 22, 0.9)";
+      ctx.beginPath();
+      ctx.roundRect(-42, -83, 84, 20, 8);
       ctx.fill();
       ctx.strokeStyle = p.color;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      ctx.font = "28px sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 11.5px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(p.avatar, 0, -23);
-
-      // Etiqueta superior con nombre
-      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
-      ctx.beginPath();
-      ctx.roundRect(-34, -62, 68, 18, 6);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 11px sans-serif";
-      ctx.fillText(p.name.slice(0, 7), 0, -53);
+      ctx.fillText(`${p.avatar} ${p.name.slice(0, 6)}`, 0, -73);
 
       ctx.restore();
     }
@@ -1594,12 +1941,16 @@
           const vy = Math.abs(p.joy.y) > 0.15 ? p.joy.y * speed : 0;
 
           if (vx !== 0 || vy !== 0) {
+            p.moving = true;
+            p.walkPhase += dt * (1 + (p.speedLvl - 1) * 0.18);
             p.facingX = vx;
             p.facingY = vy;
             movePlayerSmooth(p, vx * dt, vy * dt);
+          } else {
+            p.moving = false;
           }
 
-          // Recoger Power-Ups en el tile actual
+          // Recoger Power-Ups
           const { c, r } = pixelToTile(p.x, p.y);
           if (c >= 0 && c < COLS && r >= 0 && r < ROWS && powerupGrid[r][c]) {
             const pu = powerupGrid[r][c];
@@ -1613,17 +1964,16 @@
             else if (pu.type === "SHIELD") p.hasShield = true;
 
             spawnParticles(p.x, p.y, pu.color, 16, 260);
-            addFloatingText(p.x, p.y - 25, pu.label, pu.color);
+            addFloatingText(p.x, p.y - 34, pu.label, pu.color);
             updateBomberHud();
           }
         });
 
-        // Actualizar bombas (mecha, pass-through y deslizamiento por patada)
+        // Actualizar bombas
         for (let i = bombs.length - 1; i >= 0; i--) {
           const b = bombs[i];
           b.fuse -= dt;
 
-          // Liberar bloqueo cuando el jugador sale de la casilla de su bomba
           b.passThroughPlayers.forEach((pIdx) => {
             const pl = players[pIdx];
             if (!pl || Math.hypot(pl.x - b.x, pl.y - b.y) > TILE * 0.72) {
@@ -1672,7 +2022,7 @@
           }
         }
 
-        // Actualizar llamas activas y comprobar daño a jugadores
+        // Actualizar llamas activas
         for (let f = flames.length - 1; f >= 0; f--) {
           const fl = flames[f];
           fl.life -= dt;
@@ -1712,30 +2062,33 @@
       // Dibujar bombas
       bombs.forEach((b) => drawBomb(b, now));
 
-      // Dibujar explosiones en cruz
+      // Dibujar explosiones en cruz con halo luminoso
       flames.forEach((fl) => {
         const ratio = fl.life / fl.maxLife;
-        const size = TILE * (0.65 + ratio * 0.35);
+        const size = TILE * (0.68 + ratio * 0.32);
         ctx.save();
-        ctx.globalAlpha = Math.min(1, ratio * 1.4);
+        ctx.globalAlpha = Math.min(1, ratio * 1.45);
         ctx.fillStyle = arena.flameOuter;
         ctx.beginPath();
-        ctx.roundRect(fl.x - size / 2, fl.y - size / 2, size, size, 14);
+        ctx.roundRect(fl.x - size / 2, fl.y - size / 2, size, size, 16);
         ctx.fill();
 
         ctx.fillStyle = arena.flameCore;
         ctx.beginPath();
-        ctx.roundRect(fl.x - size * 0.28, fl.y - size * 0.28, size * 0.56, size * 0.56, 8);
+        ctx.roundRect(fl.x - size * 0.3, fl.y - size * 0.3, size * 0.6, size * 0.6, 10);
         ctx.fill();
         ctx.restore();
       });
 
-      // Dibujar jugadores ordenados por eje Y
+      // Dibujar personajes estilo Bomberman ordenados por eje Y
       [...players]
         .sort((a, b) => a.y - b.y)
-        .forEach((p) => drawPlayer(p, now));
+        .forEach((p) => drawBombermanCharacter(p, now));
 
-      // Partículas
+      // Partículas ambientales del escenario
+      drawAmbientMotes(arena, dt);
+
+      // Partículas de explosiones y bloques
       for (let pt = particles.length - 1; pt >= 0; pt--) {
         const part = particles[pt];
         part.x += part.vx * dt;
