@@ -39,7 +39,7 @@
       font-weight: 800; border-left: 5px solid #475569;
     }
     .games-showcase {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px;
     }
     .game-card {
       background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.15);
@@ -187,6 +187,15 @@
       maxPlayers: 4,
       badge: "1 - 4 JUGADORES • ARENA ANIME",
       desc: "Peleas anime en plataforma recta con habilidades únicas por personaje y 3 vidas."
+    },
+    {
+      id: "bomber-party",
+      file: "games/bomber-party.html",
+      icon: "💣",
+      title: "BOMBER PARTY",
+      maxPlayers: 4,
+      badge: "1 - 4 JUGADORES • LABERINTO 2.5D",
+      desc: "Laberintos destructibles con power-ups, explosiones en cadena y muerte súbita."
     }
   ];
 
@@ -335,7 +344,6 @@
       const attempt = peer.connect(hubPeerId, { reliable: true });
       conn = attempt;
 
-      // Dar 4.5s completos para la negociación WebRTC antes de considerar el intento perdido
       attemptTimeout = setTimeout(() => {
         if (!connectedToTv && conn === attempt) {
           connectingInProgress = false;
@@ -422,7 +430,6 @@
     peer.on("error", (err) => {
       connectingInProgress = false;
       if (err.type === "peer-unavailable") {
-        // La TV aún no abre su sala; reintentar pronto sin esperar 4.5s
         if (attemptTimeout) clearTimeout(attemptTimeout);
         setTimeout(connectToTvHub, 700);
       } else {
