@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/style.css" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="../js/vision-ui.js"></script>
   <style>
     /* ================= VISTA TV JUEGO ================= */
     #tvScreen {
@@ -14,21 +15,8 @@
       width: 100%;
       height: 100%;
       position: relative;
-      background: #0b1120;
+      background: var(--bg-deep);
       overflow: hidden;
-    }
-
-    #trackOverlay {
-      position: absolute;
-      inset: 0;
-      z-index: 40;
-      background: radial-gradient(circle at top, rgba(30, 41, 59, 0.96) 0%, rgba(11, 17, 32, 0.98) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
     }
 
     .track-grid {
@@ -41,7 +29,8 @@
     }
 
     .track-card {
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
       border: 2px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
       padding: 14px 10px;
@@ -51,8 +40,9 @@
 
     .track-card.selected {
       border-color: var(--gold);
-      background: rgba(255, 200, 59, 0.18);
-      transform: translateY(-2px);
+      background: rgba(250, 204, 21, 0.18);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.25);
     }
 
     .racers-bar {
@@ -64,10 +54,10 @@
     }
 
     .racer-chip {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 8px 14px;
+      background: var(--panel-glass);
+      padding: 8px 16px;
       border-radius: 999px;
-      font-weight: 800;
+      font-weight: 900;
       font-size: 0.92rem;
       border: 2px solid transparent;
     }
@@ -91,7 +81,7 @@
       bottom: 0;
       left: 50%;
       width: 4px;
-      background: #0f172a;
+      background: #090d16;
       display: none;
     }
 
@@ -101,33 +91,34 @@
       right: 0;
       top: 50%;
       height: 4px;
-      background: #0f172a;
+      background: #090d16;
       display: none;
     }
 
     .viewport-tag {
       position: absolute;
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(4px);
-      padding: 6px 12px;
-      border-radius: 12px;
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
+      padding: 7px 14px;
+      border-radius: 14px;
       font-weight: 900;
       font-size: 0.9rem;
       display: flex;
       align-items: center;
       gap: 8px;
       border-left: 4px solid #fff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
 
     .minimap-box {
       position: absolute;
       width: 118px;
       height: 118px;
-      background: rgba(15, 23, 42, 0.82);
-      border: 2px solid rgba(255, 255, 255, 0.32);
+      background: var(--panel-glass);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(56, 189, 248, 0.4);
       border-radius: 16px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
 
     .tv-top-controls {
@@ -139,70 +130,13 @@
       gap: 8px;
     }
 
-    .btn-hub-back {
-      background: rgba(15, 23, 42, 0.9);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    #countdownBanner {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 5.2rem;
-      font-weight: 900;
-      color: var(--gold);
-      text-shadow: 0 6px 0 #9a3412, 0 12px 30px rgba(0, 0, 0, 0.75);
-      z-index: 35;
-      pointer-events: none;
-      display: none;
-    }
-
-    #podiumOverlay {
-      position: absolute;
-      inset: 0;
-      z-index: 45;
-      background: rgba(11, 17, 32, 0.94);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .podium-list {
-      width: 100%;
-      max-width: 520px;
-      margin: 18px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .podium-row {
-      background: var(--panel);
-      padding: 14px 18px;
-      border-radius: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 900;
-      font-size: 1.15rem;
-    }
-
     /* ================= VISTA CELULAR MANDO (CONSOLA PORTÁTIL) ================= */
     #padScreen {
       display: none;
       width: 100%;
       height: 100%;
       position: relative;
-      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      background: radial-gradient(circle at center, #111827 0%, #090d16 100%);
       overflow: hidden;
     }
 
@@ -219,8 +153,9 @@
     }
 
     .pad-pill {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
       padding: 6px 12px;
       border-radius: 12px;
       font-weight: 900;
@@ -232,10 +167,10 @@
       top: 52px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(36vh, 170px);
-      height: min(36vh, 170px);
+      width: min(36vh, 174px);
+      height: min(36vh, 174px);
       border-radius: 18px;
-      border: 3px solid rgba(255, 200, 59, 0.55);
+      border: 3px solid rgba(250, 204, 21, 0.65);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
       overflow: hidden;
       background: #020617;
@@ -258,21 +193,8 @@
       font-size: 0.62rem;
       font-weight: 900;
       letter-spacing: 1px;
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.9);
       text-shadow: 0 1px 3px #000;
-    }
-
-    #padTrackPicker {
-      position: absolute;
-      inset: 0;
-      z-index: 25;
-      background: rgba(15, 23, 42, 0.96);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      text-align: center;
     }
 
     .pad-tracks-row {
@@ -285,19 +207,19 @@
     }
 
     .pad-track-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(255, 255, 255, 0.15);
+      background: var(--panel-glass);
+      border: 2px solid rgba(255, 255, 255, 0.16);
       border-radius: 12px;
       padding: 8px 4px;
-      color: #fff;
-      font-weight: 800;
+      color: var(--text-main);
+      font-weight: 900;
       font-size: 0.78rem;
       cursor: pointer;
     }
 
     .pad-track-btn.selected {
       border-color: var(--gold);
-      background: rgba(255, 200, 59, 0.22);
+      background: rgba(250, 204, 21, 0.22);
     }
 
     .pad-controls {
@@ -330,20 +252,21 @@
       width: 82px;
       height: 82px;
       border-radius: 22px;
-      border: 3px solid rgba(255, 255, 255, 0.28);
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
+      border: 3px solid rgba(56, 189, 248, 0.45);
+      background: var(--panel-glass);
+      color: var(--text-main);
       font-size: 1.8rem;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       touch-action: manipulation;
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55);
+      transition: transform 0.06s;
     }
 
     .ctrl-btn:active, .ctrl-btn.pressed {
-      background: rgba(255, 200, 59, 0.5);
+      background: rgba(250, 204, 21, 0.45);
       border-color: var(--gold);
       transform: translateY(3px) scale(0.96);
     }
@@ -387,15 +310,15 @@
   <!-- ================= PANTALLA TV ================= -->
   <div id="tvScreen">
     <div class="tv-top-controls">
-      <button id="btnTvBackHub" class="btn-hub-back">⬅ VOLVER AL INICIO</button>
+      <button id="btnTvBackHub" class="btn-hub-back">🏠 INICIO</button>
     </div>
 
     <div id="countdownBanner">3</div>
 
     <!-- Selección de circuito -->
-    <div id="trackOverlay">
+    <div id="trackOverlay" class="vision-overlay">
       <div class="brand-tag">VISION CORP // CAR-PARTY • SALA <span id="tvRoomLabel">---</span></div>
-      <h1 style="font-size:2.3rem; font-weight:900; margin-bottom:6px;">ELIGE EL CIRCUITO</h1>
+      <h1 class="vision-title-hero">ELIGE EL CIRCUITO</h1>
       <div class="racers-bar" id="tvRacersBar"></div>
       <div class="track-grid" id="tvTrackGrid"></div>
       <button id="btnStartRaceTv" class="btn-start" style="max-width:360px;">🏁 ARRANCAR CARRERA</button>
@@ -410,16 +333,8 @@
       <div id="viewportMinimaps"></div>
     </div>
 
-    <!-- Podio Final -->
-    <div id="podiumOverlay">
-      <div class="brand-tag">CARRERA FINALIZADA</div>
-      <h1 style="font-size:2.5rem; font-weight:900; color:var(--gold);">🏆 PODIO FINAL</h1>
-      <div class="podium-list" id="podiumList"></div>
-      <div style="display:flex; gap:14px; max-width:520px; width:100%;">
-        <button id="btnReplayTv" class="btn-start">🔄 OTRA PISTA</button>
-        <button id="btnFinishHubTv" class="btn-start" style="background:linear-gradient(180deg,#3b82f6,#1d4ed8); box-shadow:0 6px 0 #1e3a8a;">🏠 VOLVER AL INICIO</button>
-      </div>
-    </div>
+    <!-- Podio Final Estandarizado -->
+    <div id="podiumOverlay" style="display:none;"></div>
   </div>
 
   <!-- ================= PANTALLA CELULAR MANDO ================= -->
@@ -427,7 +342,7 @@
     <div id="rotatePrompt">
       <div class="phone-anim">📱</div>
       <h2 style="color:var(--gold); margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
-      <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para conducir.</p>
+      <p style="color:var(--text-muted); max-width:280px;">Gira tu teléfono en horizontal para conducir.</p>
     </div>
 
     <div class="pad-hud-top">
@@ -437,13 +352,13 @@
     </div>
 
     <!-- Cuadrado pequeño de guía en el celular -->
-    <div class="pov-guide-frame">
+    <div class="pov-guide-frame" id="povFrame">
       <canvas id="povCanvas"></canvas>
       <div class="pov-guide-label">VISTA GUÍA</div>
     </div>
 
     <!-- Espera / Selección de pista en el teléfono -->
-    <div id="padTrackPicker">
+    <div id="padTrackPicker" class="vision-overlay" style="z-index:25;">
       <div id="padLeaderTrackBox" style="display:none; width:100%; max-width:680px;">
         <div class="brand-tag">👑 ERES EL LÍDER — ELIGE PISTA</div>
         <div class="pad-tracks-row" id="padTracksGrid"></div>
@@ -451,8 +366,8 @@
       </div>
       <div id="padGuestTrackWait" style="display:none;">
         <div style="font-size:2.2rem; margin-bottom:6px;">🏎️</div>
-        <h3 style="color:var(--gold);">CALENTANDO MOTORES</h3>
-        <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 elija el circuito...</p>
+        <h3 style="color:var(--gold); font-weight:900;">CALENTANDO MOTORES</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 elija el circuito...</p>
       </div>
     </div>
 
@@ -555,6 +470,30 @@
     mesh.add(out);
   }
 
+  function createAvatarFaceTexture(avatarEmoji, colorHex) {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 128;
+    const cx = c.getContext("2d");
+
+    cx.fillStyle = colorHex || "#ffffff";
+    cx.fillRect(0, 0, 128, 128);
+
+    cx.fillStyle = "rgba(15, 23, 42, 0.25)";
+    cx.beginPath();
+    cx.arc(64, 64, 54, 0, Math.PI * 2);
+    cx.fill();
+
+    cx.font = "76px sans-serif";
+    cx.textAlign = "center";
+    cx.textBaseline = "middle";
+    cx.fillText(avatarEmoji || "🦊", 64, 68);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   function getTrackPoint(track, t) {
     const a = t * Math.PI * 2;
     const S = track.scale;
@@ -606,7 +545,6 @@
     const rockColor = isSnow ? 0x64748b : 0x475569;
     const capColor = isSnow ? 0xffffff : 0x16a34a;
 
-    // 1. Cordillera de 3 picos escalonados detrás de la caída
     [
       [0, 32, -16, 26, 64],
       [-22, 24, -14, 19, 48],
@@ -618,14 +556,12 @@
       addAnimeOutline(peak, mGeo, 1.025);
       g.add(peak);
 
-      // Vegetación o nieve en la cumbre
       const capGeo = new THREE.ConeGeometry(rad * 0.45, h * 0.36, 8);
       const cap = new THREE.Mesh(capGeo, animeMat(capColor));
       cap.position.set(mx, my + h * 0.33, mz);
       g.add(cap);
     });
 
-    // 2. Desembocadura superior (boca de agua entre rocas de donde nace la cascada)
     const upperBasin = new THREE.Mesh(
       new THREE.CylinderGeometry(8.5, 9.5, 1.5, 12),
       new THREE.MeshBasicMaterial({ color: 0x0284c7 })
@@ -633,7 +569,6 @@
     upperBasin.position.set(0, 36.5, -2.5);
     g.add(upperBasin);
 
-    // 3. Cortina principal de agua cayendo desde la desembocadura
     const water = new THREE.Mesh(
       new THREE.BoxGeometry(13, 37, 1.6),
       new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
@@ -641,7 +576,6 @@
     water.position.set(0, 18.5, 3.6);
     g.add(water);
 
-    // Franjas blancas de corriente en caída
     const streakGroup = new THREE.Group();
     const streakMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe });
     for (let i = 0; i < 8; i++) {
@@ -651,7 +585,6 @@
     }
     g.add(streakGroup);
 
-    // 4. Espuma abundante en el impacto con la laguna
     const foamGroup = new THREE.Group();
     for (let f = 0; f < 8; f++) {
       const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(2.5, 1), streakMat);
@@ -660,7 +593,6 @@
     }
     g.add(foamGroup);
 
-    // 5. Laguna cristalina con orilla de piedras
     const lagoon = new THREE.Mesh(
       new THREE.CylinderGeometry(15.5, 16.5, 0.35, 20),
       new THREE.MeshBasicMaterial({ color: 0x0284c7 })
@@ -673,7 +605,6 @@
     lagoonInner.position.set(0, 0.21, 13.5);
     g.add(lagoon, lagoonInner);
 
-    // 6. Riachuelo serpenteante que sale de la laguna hacia el fondo (lejos de la pista)
     const riverMat = new THREE.MeshBasicMaterial({ color: 0x0284c7 });
     const riverHighlight = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
     for (let r = 0; r < 7; r++) {
@@ -702,12 +633,10 @@
     const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
     const stoneMat = animeMat(0x64748b);
 
-    // Base de piedra
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(11.6, 1.0, 10.2), stoneMat);
     plinth.position.y = 0.5;
     g.add(plinth);
 
-    // Cuerpo de troncos horizontales marcados
     const bodyGeo = new THREE.BoxGeometry(10.8, 6.4, 9.2);
     const body = new THREE.Mesh(bodyGeo, logMat);
     body.position.y = 4.0;
@@ -721,7 +650,6 @@
       g.add(logBeam);
     }
 
-    // Techo a dos aguas con aleros gruesos
     const roofShape = new THREE.Shape();
     roofShape.moveTo(-6.8, 0);
     roofShape.lineTo(0, 5.2);
@@ -736,7 +664,6 @@
     addAnimeOutline(roof, roofGeo, 1.03);
     g.add(roof);
 
-    // Porche delantero con escalón y columnas
     const porch = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.5, 2.4), trimMat);
     porch.position.set(0, 0.75, 5.6);
     const colL = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 5.8, 8), trimMat);
@@ -747,7 +674,6 @@
     porchRoof.position.set(0, 6.5, 5.6);
     g.add(porch, colL, colR, porchRoof);
 
-    // Puerta, ventanas con marco y chimenea
     const door = new THREE.Mesh(new THREE.BoxGeometry(2.1, 3.8, 0.35), trimMat);
     door.position.set(0, 2.6, 4.65);
 
@@ -778,7 +704,6 @@
     const trimMat = animeMat(0x78350f);
     const winMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
 
-    // Zócalo y cuerpo principal de 2 pisos
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.9, 9.6), animeMat(0x94a3b8));
     plinth.position.y = 0.45;
 
@@ -787,11 +712,9 @@
     base.position.y = 5.0;
     addAnimeOutline(base, baseGeo, 1.035);
 
-    // Moldura divisoria entre 1er y 2do piso
     const belt = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.45, 9.4), trimMat);
     belt.position.y = 5.1;
 
-    // Tejado a dos aguas estilo anime japonés/europeo
     const roofShape = new THREE.Shape();
     roofShape.moveTo(-6.5, 0);
     roofShape.lineTo(0, 4.9);
@@ -802,18 +725,15 @@
     roof.position.set(0, 9.2, -5.1);
     addAnimeOutline(roof, roofGeo, 1.03);
 
-    // Ventana circular en el ático
     const atticWin = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.4, 14), winMat);
     atticWin.rotation.x = Math.PI / 2;
     atticWin.position.set(0, 11.2, 5.05);
 
-    // Puerta con alero
     const door = new THREE.Mesh(new THREE.BoxGeometry(2.1, 3.6, 0.35), trimMat);
     door.position.set(-2.4, 2.6, 4.55);
     const awning = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.4, 1.4), animeMat(rCol));
     awning.position.set(-2.4, 4.6, 5.1);
 
-    // Ventanas con marcos y jardineras con flores
     [
       [2.4, 3.0],
       [-2.4, 7.1],
@@ -834,12 +754,11 @@
     return g;
   }
 
-  // ================= ÁRBOLES Y VEGETACIÓN CON MAYOR DISEÑO ANIME =================
+  // ================= ÁRBOLES Y VEGETACIÓN CON DISEÑO ANIME =================
   function createLushForestTree() {
     const g = new THREE.Group();
     const barkMat = animeMat(0x78350f);
 
-    // Tronco principal + raíces extendidas en la base
     const trunkGeo = new THREE.CylinderGeometry(1.0, 1.65, 7.4, 9);
     const trunk = new THREE.Mesh(trunkGeo, barkMat);
     trunk.position.y = 3.7;
@@ -854,7 +773,6 @@
       g.add(root);
     });
 
-    // Ramas secundarias hacia la copa
     [[-1.6, 5.8, 0.55], [1.6, 6.1, -0.55]].forEach(([bx, by, rz]) => {
       const br = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 3.4, 7), barkMat);
       br.position.set(bx, by, 0);
@@ -862,7 +780,6 @@
       g.add(br);
     });
 
-    // Copa frondosa escalonada de 7 volúmenes cel-shaded
     const greens = [0x15803d, 0x16a34a, 0x22c55e, 0x4ade80];
     [
       [0, 8.6, 0, 4.9, 0],
@@ -899,7 +816,6 @@
     const leafMatB = animeMat(0x22c55e);
     const leafGeo = new THREE.ConeGeometry(1.7, 6.2, 5);
 
-    // Doble corona de hojas tropicales
     for (let f = 0; f < 8; f++) {
       const leaf = new THREE.Mesh(leafGeo, f % 2 === 0 ? leafMatA : leafMatB);
       leaf.position.set(topX, topY, 0);
@@ -963,7 +879,6 @@
     return g;
   }
 
-  // Matas de césped / pasto denso estilo anime con opción de florecillas
   function createGrassTuft(colorHex = 0x4ade80, withFlower = false) {
     const g = new THREE.Group();
     const mat = animeMat(colorHex);
@@ -1447,7 +1362,6 @@
       }
     });
 
-    // Cascadas montañosas con desembocadura, laguna y río lejos de la pista
     const waterfalls = [];
     if (track.hasWaterfall) {
       [0.16, 0.64].forEach((wt) => {
@@ -1457,7 +1371,6 @@
         const outDirX = Math.cos(yaw);
         const outDirZ = -Math.sin(yaw);
 
-        // Posicionar montaña lejos del asfalto para que ni la laguna ni el río toquen la pista
         const wfX = pt.x + outDirX * 115;
         const wfZ = pt.z + outDirZ * 115;
 
@@ -1472,7 +1385,6 @@
         if (!blocked) {
           const wf = createMountainWaterfall(track.theme);
           wf.position.set(wfX, 0, wfZ);
-          // Orientar la cascada mirando hacia el exterior (alejando el río de la carretera)
           wf.lookAt(wfX + outDirX * 40, 0, wfZ + outDirZ * 40);
           scene.add(wf);
           waterfalls.push(wf);
@@ -1480,7 +1392,6 @@
       });
     }
 
-    // Relleno masivo de praderas de césped/pasto en los mapas que corresponde
     const grassCount = track.grassDensity || 0;
     for (let gIdx = 0; gIdx < grassCount; gIdx++) {
       const t = (gIdx / grassCount + (gIdx % 7) * 0.003) % 1;
@@ -1511,7 +1422,6 @@
       scene.add(tuft);
     }
 
-    // Relleno de árboles, casas, cabañas, piedras y ramas por todo el entorno
     for (let i = 0; i < 540; i++) {
       const t = (i / 540 + 0.01) % 1;
       const pt = getTrackPoint(track, t);
@@ -1580,7 +1490,7 @@
     return { itemBoxes, clouds, waterfalls, denseSamples };
   }
 
-  function createKartMesh(colorHex) {
+  function createKartMesh(colorHex, avatarEmoji) {
     const group = new THREE.Group();
     const bodyMat = animeMat(colorHex);
     const whiteMat = animeMat(0xffffff);
@@ -1609,14 +1519,14 @@
     const seat = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.85, 1.8), darkMat);
     seat.position.set(0, 1.45, -0.2);
 
-    const headGeo = new THREE.SphereGeometry(0.72, 14, 14);
-    const head = new THREE.Mesh(headGeo, whiteMat);
-    head.position.set(0, 2.25, -0.15);
+    // Cabeza / Piloto personalizado con el avatar elegido en el lobby
+    const faceTex = createAvatarFaceTexture(avatarEmoji, colorHex);
+    const headGeo = new THREE.SphereGeometry(0.82, 16, 16);
+    const headMat = new THREE.MeshBasicMaterial({ map: faceTex });
+    const head = new THREE.Mesh(headGeo, headMat);
+    head.rotation.y = -Math.PI / 2;
+    head.position.set(0, 2.32, -0.15);
     addAnimeOutline(head, headGeo, 1.07);
-
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.38, 0.45), darkMat);
-    visor.position.set(0, 2.28, 0.44);
-    head.add(visor);
 
     const wing = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.28, 0.75), whiteMat);
     wing.position.set(0, 1.95, -1.9);
@@ -1762,6 +1672,7 @@
     }
 
     document.getElementById("btnPadBackHub").onclick = () => {
+      VisionUI.vibrate(25);
       if (conn && conn.open) {
         try { conn.send({ type: "REQUEST_RETURN_HUB" }); } catch (_) {}
         setTimeout(goBackToHubMobile, 300);
@@ -1778,8 +1689,9 @@
         btn.className = "pad-track-btn" + (tr.id === 0 ? " selected" : "");
         btn.innerHTML = `<div style="font-size:1.3rem;">${tr.icon}</div>${tr.name}`;
         btn.onclick = () => {
+          VisionUI.vibrate(20);
           selectedTrack = tr.id;
-          document.querySelectorAll(".pad-track-btn").forEach(b => b.classList.remove("selected"));
+          document.querySelectorAll(".pad-track-btn").forEach((b) => b.classList.remove("selected"));
           btn.classList.add("selected");
           if (conn && conn.open) conn.send({ type: "SELECT_TRACK", trackId: tr.id });
         };
@@ -1791,7 +1703,7 @@
 
     const povCanvas = document.getElementById("povCanvas");
     const renderer = new THREE.WebGLRenderer({ canvas: povCanvas, antialias: false });
-    renderer.setSize(180, 180);
+    renderer.setSize(220, 220);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(72, 1, 0.1, 700);
     buildTrackScene(scene, TRACKS[0]);
@@ -1863,6 +1775,7 @@
         if (msg.type === "RACE_STARTED") {
           buildTrackScene(scene, TRACKS[msg.trackId] || TRACKS[0]);
           document.getElementById("padTrackPicker").style.display = "none";
+          VisionUI.vibrate(40);
         }
         if (msg.type === "BACK_TO_TRACKS") {
           document.getElementById("padTrackPicker").style.display = "flex";
@@ -1870,19 +1783,23 @@
         if (msg.type === "RETURN_HUB") {
           goBackToHubMobile();
         }
+        if (msg.type === "VIBRATE") {
+          VisionUI.vibrate(msg.pattern || 50);
+        }
         if (msg.type === "STATE_SYNC") {
-          const me = msg.racers.find(r => r.name === myName);
+          const me = msg.racers.find((r) => r.name === myName);
           if (me) {
             myPose = { x: me.x, y: me.y || 0, z: me.z, angle: me.angle };
             document.getElementById("padRaceInfo").textContent =
               `VUELTA ${Math.min(me.lap, TOTAL_LAPS)}/${TOTAL_LAPS} • POS ${me.rank}°`;
             document.getElementById("btnItemIcon").textContent = me.item ? me.item.icon : "🎁";
             document.getElementById("btnItemLabel").textContent = me.item ? me.item.label : "VACÍO";
+            document.getElementById("povFrame").style.borderColor = me.boost ? "#38bdf8" : "rgba(250, 204, 21, 0.65)";
           }
-          msg.racers.forEach(r => {
+          msg.racers.forEach((r) => {
             if (r.name === myName) return;
             if (!rivalMeshes[r.name]) {
-              rivalMeshes[r.name] = createKartMesh(r.color);
+              rivalMeshes[r.name] = createKartMesh(r.color, r.avatar);
               scene.add(rivalMeshes[r.name]);
             }
             rivalMeshes[r.name].position.set(r.x, r.y || 0, r.z);
@@ -1935,6 +1852,7 @@
     });
 
     document.getElementById("btnStartRacePad").onclick = () => {
+      VisionUI.vibrate(35);
       if (conn && conn.open && isLeader) {
         conn.send({ type: "START_RACE", trackId: selectedTrack });
       }
@@ -1943,6 +1861,7 @@
     function bindHoldButton(id, key) {
       const el = document.getElementById(id);
       const setVal = (v) => {
+        if (v && !inputState[key]) VisionUI.vibrate(14);
         inputState[key] = v;
         el.classList.toggle("pressed", v);
         if (conn && conn.open) conn.send({ type: "INPUT", input: inputState });
@@ -1961,9 +1880,11 @@
 
     document.getElementById("btnItem").addEventListener("touchstart", (e) => {
       e.preventDefault();
+      VisionUI.vibrate(30);
       if (conn && conn.open) conn.send({ type: "USE_ITEM" });
     });
     document.getElementById("btnItem").addEventListener("click", () => {
+      VisionUI.vibrate(30);
       if (conn && conn.open) conn.send({ type: "USE_ITEM" });
     });
   }
@@ -1988,7 +1909,7 @@
       idx,
       name: p.name,
       color: p.color,
-      avatar: p.avatar,
+      avatar: p.avatar || "🦊",
       conn: null,
       input: { left: false, right: false, gas: false, brake: false },
       x: 0,
@@ -2171,7 +2092,7 @@
       const startAngle = Math.atan2(nextPt.x - startPt.x, nextPt.z - startPt.z);
 
       racers.forEach((r, idx) => {
-        r.mesh = createKartMesh(r.color);
+        r.mesh = createKartMesh(r.color, r.avatar);
         const laneOffset = (idx - (racers.length - 1) / 2) * 4.5;
         r.x = startPt.x + Math.cos(startAngle) * laneOffset;
         r.z = startPt.z - Math.sin(startAngle) * laneOffset;
@@ -2200,26 +2121,12 @@
       document.getElementById("trackOverlay").style.display = "none";
       document.getElementById("podiumOverlay").style.display = "none";
       setupSplitHud();
-
-      const banner = document.getElementById("countdownBanner");
-      banner.style.display = "block";
-      let count = 3;
-      banner.textContent = count;
       raceRunning = false;
 
-      const timer = setInterval(() => {
-        count--;
-        if (count > 0) {
-          banner.textContent = count;
-        } else if (count === 0) {
-          banner.textContent = "¡YA!";
-          raceRunning = true;
-          raceStartTime = performance.now();
-        } else {
-          banner.style.display = "none";
-          clearInterval(timer);
-        }
-      }, 750);
+      VisionUI.runCountdown("countdownBanner", () => {
+        raceRunning = true;
+        raceStartTime = performance.now();
+      });
     }
 
     function returnAllToHub() {
@@ -2247,16 +2154,6 @@
 
     document.getElementById("btnStartRaceTv").onclick = () => startRace(selectedTrackId);
     document.getElementById("btnTvBackHub").onclick = returnAllToHub;
-    document.getElementById("btnFinishHubTv").onclick = returnAllToHub;
-    document.getElementById("btnReplayTv").onclick = () => {
-      raceRunning = false;
-      document.getElementById("podiumOverlay").style.display = "none";
-      document.getElementById("splitHud").style.display = "none";
-      document.getElementById("trackOverlay").style.display = "flex";
-      racers.forEach((r) => {
-        if (r.conn && r.conn.open) r.conn.send({ type: "BACK_TO_TRACKS" });
-      });
-    };
 
     function initGameTvPeer() {
       if (peer) { try { peer.destroy(); } catch (_) {} }
@@ -2276,6 +2173,9 @@
             const r = racers.find((item) => item.name === msg.name) || racers.find((item) => !item.conn);
             if (r) {
               r.conn = conn;
+              if (msg.avatar) r.avatar = msg.avatar;
+              if (msg.color) r.color = msg.color;
+              renderRacersBar();
               if (raceRunning) conn.send({ type: "RACE_STARTED", trackId: selectedTrackId });
             }
           }
@@ -2429,6 +2329,9 @@
 
             if (Math.hypot(r.x - haz.x, r.z - haz.z) < 3.8) {
               hit = true;
+              if (r.conn && r.conn.open) {
+                try { r.conn.send({ type: "VIBRATE", pattern: [80, 40, 100] }); } catch (_) {}
+              }
               if (r.shieldTimer > 0) {
                 spawnImpactBurst(r.x, r.y, r.z, 0x38bdf8);
                 return;
@@ -2493,7 +2396,7 @@
             }
 
             if (r.mesh && r.mesh.userData.head) {
-              r.mesh.userData.head.rotation.y = turnDir * 0.45;
+              r.mesh.userData.head.rotation.y = -Math.PI / 2 + turnDir * 0.45;
             }
           }
 
@@ -2510,6 +2413,9 @@
             if (box.visible && Math.hypot(box.position.x - r.x, box.position.z - r.z) < 4.0) {
               if (!r.item) {
                 r.item = POWERUPS[Math.floor(Math.random() * POWERUPS.length)];
+                if (r.conn && r.conn.open) {
+                  try { r.conn.send({ type: "VIBRATE", pattern: 35 }); } catch (_) {}
+                }
               }
               box.visible = false;
               setTimeout(() => { box.visible = true; }, 4500);
@@ -2562,16 +2468,22 @@
 
         if (racers.every((r) => r.finished)) {
           raceRunning = false;
-          const list = document.getElementById("podiumList");
-          list.innerHTML = "";
-          sorted.forEach((r, idx) => {
-            const row = document.createElement("div");
-            row.className = "podium-row";
-            row.style.borderLeft = `6px solid ${r.color}`;
-            row.innerHTML = `<span>#${idx + 1} ${r.avatar} ${r.name}</span><span>${r.finishTime}s</span>`;
-            list.appendChild(row);
+          VisionUI.renderPodium({
+            overlayId: "podiumOverlay",
+            title: "PODIO FINAL",
+            sortedPlayers: sorted,
+            scoreFormatter: (r) => `⏱️ ${r.finishTime}s`,
+            onReplay: () => {
+              raceRunning = false;
+              document.getElementById("podiumOverlay").style.display = "none";
+              document.getElementById("splitHud").style.display = "none";
+              document.getElementById("trackOverlay").style.display = "flex";
+              racers.forEach((r) => {
+                if (r.conn && r.conn.open) r.conn.send({ type: "BACK_TO_TRACKS" });
+              });
+            },
+            onHub: returnAllToHub
           });
-          document.getElementById("podiumOverlay").style.display = "flex";
         }
       }
 
@@ -2622,13 +2534,15 @@
           racers: racers.map((r) => ({
             name: r.name,
             color: r.color,
+            avatar: r.avatar,
             x: r.x,
             y: r.y,
             z: r.z,
             angle: r.angle,
             lap: r.lap,
             rank: r.rank || 1,
-            item: r.item
+            item: r.item,
+            boost: r.boostTimer > 0
           }))
         };
         racers.forEach((r) => {
