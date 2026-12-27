@@ -6,16 +6,15 @@
   <title>VISION CORP — BOMBER PARTY</title>
   <link rel="stylesheet" href="../css/style.css" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="../js/vision-ui.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     /* ================= VISTA TV ================= */
     #tvScreen {
       display: none;
       width: 100%;
       height: 100%;
       position: relative;
-      background: #090d16;
+      background: var(--bg-deep);
       overflow: hidden;
     }
 
@@ -25,136 +24,41 @@
       display: block;
     }
 
-    .tv-top-bar {
-      position: absolute;
-      top: 12px;
-      left: 16px;
-      right: 16px;
-      z-index: 30;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-    }
-
-    .timer-pill {
-      background: rgba(15, 23, 42, 0.92);
-      border: 2px solid #f59e0b;
-      border-radius: 14px;
-      padding: 7px 16px;
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: #facc15;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-    }
-
-    .timer-pill.sudden {
-      border-color: #ef4444;
+    .vision-timer-pill.sudden {
+      border-color: var(--danger);
       color: #fca5a5;
-      animation: pulseWarn 0.6s infinite alternate;
+      animation: pulseWarn 0.55s infinite alternate;
     }
 
     @keyframes pulseWarn {
       from { transform: scale(1); }
-      to { transform: scale(1.06); }
-    }
-
-    .bomber-hud-cluster {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .player-hud-card {
-      background: rgba(15, 23, 42, 0.92);
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      border-radius: 16px;
-      padding: 7px 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 185px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
-      transition: 0.15s;
-    }
-
-    .player-hud-card.dead {
-      opacity: 0.38;
-      filter: grayscale(1);
-    }
-
-    .hud-avatar-ring {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.55rem;
-      background: #1e293b;
-      border: 3px solid #fff;
-      flex-shrink: 0;
-    }
-
-    .hud-stats-row {
-      display: flex;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 900;
-      color: #e2e8f0;
-      margin-top: 3px;
-    }
-
-    .btn-hub-back {
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.92);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    #introOverlay, #podiumOverlay {
-      position: absolute;
-      inset: 0;
-      z-index: 40;
-      background: radial-gradient(circle at top, rgba(24, 33, 54, 0.96) 0%, rgba(9, 13, 22, 0.99) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-
-    #podiumOverlay {
-      display: none;
+      to { transform: scale(1.07); }
     }
 
     .arena-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
-      max-width: 860px;
+      max-width: 880px;
       width: 100%;
       margin: 18px 0;
     }
 
     .arena-card {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
       border: 2px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-      padding: 16px 12px;
+      border-radius: 18px;
+      padding: 16px 14px;
       cursor: pointer;
       transition: 0.15s;
     }
 
     .arena-card.selected {
-      border-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.18);
-      transform: translateY(-2px);
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.16);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.25);
     }
 
     .legend-bar {
@@ -162,47 +66,14 @@
       gap: 14px;
       flex-wrap: wrap;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--panel-glass);
+      border: 1px solid rgba(56, 189, 248, 0.3);
       padding: 10px 18px;
       border-radius: 14px;
       font-size: 0.85rem;
-      font-weight: 800;
-      color: #cbd5e1;
-      margin-bottom: 14px;
-    }
-
-    .podium-list {
-      width: 100%;
-      max-width: 520px;
-      margin: 18px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .podium-row {
-      background: var(--panel);
-      padding: 14px 18px;
-      border-radius: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       font-weight: 900;
-      font-size: 1.15rem;
-    }
-
-    #countdownBanner {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 5.2rem;
-      font-weight: 900;
-      color: #facc15;
-      text-shadow: 0 5px 0 #78350f, 0 12px 28px rgba(0, 0, 0, 0.85);
-      z-index: 35;
-      pointer-events: none;
-      display: none;
+      color: var(--text-muted);
+      margin-bottom: 8px;
     }
 
     /* ================= VISTA CELULAR MANDO ================= */
@@ -211,14 +82,13 @@
       width: 100%;
       height: 100%;
       position: relative;
-      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      background: radial-gradient(circle at center, #111827 0%, #090d16 100%);
       overflow: hidden;
-      user-select: none;
     }
 
     .pad-hud-top {
       position: absolute;
-      top: 10px;
+      top: 12px;
       left: 14px;
       right: 14px;
       z-index: 30;
@@ -229,25 +99,13 @@
     }
 
     .pad-pill {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 6px 12px;
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 13px;
       border-radius: 12px;
       font-weight: 900;
       font-size: 0.85rem;
-    }
-
-    #padSetupOverlay {
-      position: absolute;
-      inset: 0;
-      z-index: 25;
-      background: rgba(13, 19, 33, 0.96);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      text-align: center;
     }
 
     .pad-arenas-row {
@@ -255,24 +113,24 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       margin: 12px 0;
     }
 
     .pad-arena-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 2px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
+      background: var(--panel-glass);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
       padding: 10px 6px;
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.85rem;
+      color: var(--text-main);
+      font-weight: 900;
+      font-size: 0.84rem;
       cursor: pointer;
     }
 
     .pad-arena-btn.selected {
-      border-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.2);
     }
 
     .pad-controls {
@@ -282,85 +140,34 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 18px 28px;
-      pointer-events: none;
-    }
-
-    .joystick-zone {
-      width: 158px;
-      height: 158px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(30, 41, 59, 0.88) 0%, rgba(15, 23, 42, 0.96) 100%);
-      border: 3px solid rgba(255, 255, 255, 0.24);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
-      position: relative;
-      pointer-events: auto;
-      touch-action: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .joystick-knob {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fde047 0%, #d97706 85%);
-      border: 3px solid #f8fafc;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
+      padding: 20px 30px;
       pointer-events: none;
     }
 
     .action-row {
       display: flex;
-      gap: 16px;
+      gap: 18px;
       align-items: flex-end;
       pointer-events: auto;
     }
 
-    .ctrl-btn {
-      border-radius: 26px;
-      border: 3px solid rgba(255, 255, 255, 0.28);
-      color: #fff;
-      font-weight: 900;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      touch-action: manipulation;
+    .btn-bomb-circle {
+      width: 118px;
+      height: 118px;
+      font-size: 2.3rem;
     }
 
-    .ctrl-btn:active {
-      transform: translateY(4px) scale(0.95);
-    }
-
-    .btn-bomb {
-      width: 112px;
-      height: 112px;
-      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
-      border-color: #fca5a5;
-      box-shadow: 0 7px 0 #7f1d1d, 0 0 24px rgba(239, 68, 68, 0.55);
-      font-size: 2.35rem;
-    }
-
-    .btn-detonate {
-      width: 84px;
-      height: 84px;
-      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
-      border-color: #bae6fd;
-      box-shadow: 0 6px 0 #0c4a6e;
+    .btn-detonate-circle {
+      width: 88px;
+      height: 88px;
       font-size: 1.65rem;
     }
 
-    .btn-detonate.locked {
+    .btn-detonate-circle.locked {
       background: rgba(30, 41, 59, 0.9);
-      border-color: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.18);
       box-shadow: 0 5px 0 #090d16;
-      opacity: 0.55;
+      opacity: 0.5;
     }
 
     .sub-lbl {
@@ -375,21 +182,14 @@
 
   <!-- ================= PANTALLA TV ================= -->
   <div id="tvScreen">
-    <div class="tv-top-bar">
-      <div style="display:flex; gap:10px; align-items:center;">
-        <button id="btnTvBackHub" class="btn-hub-back">⬅ VOLVER AL INICIO</button>
-        <div class="timer-pill" id="tvTimerBox">💣 02:30</div>
-      </div>
-      <div class="bomber-hud-cluster" id="tvBomberHud"></div>
-    </div>
-
+    <div id="tvTopBar"></div>
     <div id="countdownBanner">3</div>
 
-    <!-- Selección de Laberinto -->
-    <div id="introOverlay">
+    <!-- Selección de Bioma / Laberinto -->
+    <div id="introOverlay" class="vision-overlay">
       <div class="brand-tag">VISION CORP // BOMBER PARTY • SALA <span id="tvRoomLabel">---</span></div>
-      <h1 style="font-size:2.4rem; font-weight:900; margin-bottom:6px;">LABERINTO EXPLOSIVO</h1>
-      <p style="color:#cbd5e1; max-width:650px; margin-bottom:10px;">Destruye bloques para conseguir mejoras, encierra a tus rivales con explosiones en cadena y sobrevive hasta el final.</p>
+      <h1 class="vision-title-hero">LABERINTO EXPLOSIVO</h1>
+      <p style="color:var(--text-muted); max-width:650px; margin-bottom:10px;">Destruye bloques para conseguir mejoras, encierra a tus rivales con explosiones en cadena y sobrevive hasta el final.</p>
       <div class="legend-bar">
         <span>💣 +1 BOMBA</span>
         <span>🔥 +1 ALCANCE</span>
@@ -404,56 +204,48 @@
 
     <canvas id="tvCanvas"></canvas>
 
-    <!-- Podio Final -->
-    <div id="podiumOverlay">
-      <div class="brand-tag">¡FIN DE LA RONDA!</div>
-      <h1 style="font-size:2.6rem; font-weight:900; color:#facc15;">🏆 REY DE LAS BOMBAS</h1>
-      <div class="podium-list" id="podiumList"></div>
-      <div style="display:flex; gap:14px; max-width:520px; width:100%;">
-        <button id="btnReplayTv" class="btn-start">🔄 REVANCHA</button>
-        <button id="btnFinishHubTv" class="btn-start" style="background:linear-gradient(180deg,#2563eb,#1d4ed8); box-shadow:0 6px 0 #1e3a8a;">🏠 VOLVER AL INICIO</button>
-      </div>
-    </div>
+    <!-- Podio Final Estandarizado -->
+    <div id="podiumOverlay" style="display:none;"></div>
   </div>
 
   <!-- ================= PANTALLA CELULAR MANDO ================= -->
   <div id="padScreen">
     <div id="rotatePrompt">
       <div class="phone-anim">📱</div>
-      <h2 style="color:#facc15; margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
-      <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para jugar.</p>
+      <h2 style="color:var(--gold); margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
+      <p style="color:var(--text-muted); max-width:280px;">Gira tu teléfono en horizontal para jugar.</p>
     </div>
 
     <div class="pad-hud-top">
       <div class="pad-pill" id="padPlayerBadge">💣 J1</div>
       <div class="pad-pill" id="padPowerStats">💣1 • 🔥2 • ⚡1</div>
-      <button id="btnPadBackHub" class="btn-hub-back" style="pointer-events:auto; padding:6px 12px; font-size:0.8rem;">🏠 INICIO</button>
+      <button id="btnPadBackHub" class="btn-hub-back" style="padding:6px 12px; font-size:0.8rem;">🏠 INICIO</button>
     </div>
 
-    <div id="padSetupOverlay">
+    <div id="padSetupOverlay" class="vision-overlay" style="z-index:25;">
       <div id="padLeaderBox" style="display:none; width:100%; max-width:580px;">
-        <div class="brand-tag">👑 ERES EL LÍDER — ELIGE LABERINTO</div>
+        <div class="brand-tag">👑 ERES EL LÍDER — ELIGE BIOMA</div>
         <div class="pad-arenas-row" id="padArenaRow"></div>
-        <button id="btnStartPad" class="btn-start" style="max-width:320px; padding:11px;" disabled>🔄 ENLAZANDO CON TV...</button>
+        <button id="btnStartPad" class="btn-start" style="max-width:320px; padding:12px;" disabled>🔄 ENLAZANDO CON TV...</button>
       </div>
       <div id="padGuestWait" style="display:none;">
-        <div style="font-size:2.2rem; margin-bottom:6px;">💣</div>
-        <h3 style="color:#facc15;">LABERINTO LISTO</h3>
-        <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie la partida...</p>
+        <div style="font-size:2.3rem; margin-bottom:6px;">💣</div>
+        <h3 style="color:var(--gold); font-weight:900;">ARENA LISTA</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie la partida...</p>
       </div>
     </div>
 
     <div class="pad-controls">
-      <div class="joystick-zone" id="joystickZone">
-        <div class="joystick-knob" id="joystickKnob"></div>
+      <div class="vision-joystick-zone" id="joystickZone">
+        <div class="vision-joystick-knob" id="joystickKnob"></div>
       </div>
 
       <div class="action-row">
-        <button class="ctrl-btn btn-detonate locked" id="btnDetonate">
+        <button class="vision-btn-3d vision-btn-cyan btn-detonate-circle locked" id="btnDetonate">
           <span>📡</span>
           <span class="sub-lbl" id="lblDetonate">REMOTO</span>
         </button>
-        <button class="ctrl-btn btn-bomb" id="btnBomb">
+        <button class="vision-btn-3d vision-btn-danger btn-bomb-circle" id="btnBomb">
           <span>💣</span>
           <span class="sub-lbl">BOMBA</span>
         </button>
@@ -465,63 +257,57 @@
   const ARENAS = [
     {
       id: 0,
-      theme: "temple",
-      name: "TEMPLO DEL FUEGO",
-      desc: "Santuario volcánico con antorchas encendidas, grietas de lava y cajas de madera",
-      icon: "🏯",
-      bgTop: "#1c0908",
-      bgBottom: "#090405",
-      floorLight: "#442724",
-      floorDark: "#321c1a",
-      floorGrout: "#1d0f0e",
-      hardWallTop: "#78716c",
-      hardWallSide: "#44403c",
-      hardTrim: "#f59e0b",
+      biome: "forest",
+      name: "BOSQUE Y ACANTILADOS",
+      desc: "Pradera verde sobre roca facetada con árboles frondosos y cajas de madera",
+      icon: "🌲",
+      floorLight: "#365314",
+      floorDark: "#273e11",
+      floorGrout: "#17250a",
+      hardWallTop: "#65a30d",
+      hardWallSide: "#57392a",
+      hardTrim: "#a3e635",
       softBlockTop: "#b45309",
       softBlockSide: "#78350f",
       softStripe: "#fde68a",
       flameCore: "#fef08a",
-      flameOuter: "#ef4444"
+      flameOuter: "#f97316"
     },
     {
       id: 1,
-      theme: "cyber",
-      name: "FÁBRICA NEO-TOKIO",
-      desc: "Estación industrial con núcleos de plasma azul, paneles láser y circuitos neón",
-      icon: "🏭",
-      bgTop: "#050b1f",
-      bgBottom: "#030712",
+      biome: "desert",
+      name: "CAÑÓN ÁRIDO",
+      desc: "Mesetas terracota con oasis turquesa, cristales verdes y bloques de arenisca",
+      icon: "🏜️",
+      floorLight: "#7c2d12",
+      floorDark: "#63220d",
+      floorGrout: "#3b1206",
+      hardWallTop: "#ea580c",
+      hardWallSide: "#7c2d12",
+      hardTrim: "#fdba74",
+      softBlockTop: "#65a30d",
+      softBlockSide: "#365314",
+      softStripe: "#bef264",
+      flameCore: "#fef08a",
+      flameOuter: "#ef4444"
+    },
+    {
+      id: 2,
+      biome: "space",
+      name: "ESTACIÓN COSMOS",
+      desc: "Arena galáctica con rocas de magma naranja, domos cian y cubos de plasma",
+      icon: "🚀",
       floorLight: "#1e293b",
       floorDark: "#131c31",
       floorGrout: "#090d16",
-      hardWallTop: "#475569",
-      hardWallSide: "#1e293b",
+      hardWallTop: "#334155",
+      hardWallSide: "#0f172a",
       hardTrim: "#38bdf8",
       softBlockTop: "#0284c7",
       softBlockSide: "#0369a1",
       softStripe: "#bae6fd",
       flameCore: "#ffffff",
-      flameOuter: "#0ea5e9"
-    },
-    {
-      id: 2,
-      theme: "ice",
-      name: "GLACIAR CRISTALINO",
-      desc: "Fortaleza ártica con pilares nevados, bloques de hielo translúcido y nevada suave",
-      icon: "❄️",
-      bgTop: "#08202c",
-      bgBottom: "#041118",
-      floorLight: "#19586e",
-      floorDark: "#114354",
-      floorGrout: "#0a2a36",
-      hardWallTop: "#cbd5e1",
-      hardWallSide: "#64748b",
-      hardTrim: "#2dd4bf",
-      softBlockTop: "#38bdf8",
-      softBlockSide: "#0284c7",
-      softStripe: "#e0f2fe",
-      flameCore: "#fef08a",
-      flameOuter: "#10b981"
+      flameOuter: "#38bdf8"
     }
   ];
 
@@ -580,6 +366,7 @@
     }
 
     document.getElementById("btnPadBackHub").onclick = () => {
+      VisionUI.vibrate(25);
       if (conn && conn.open) {
         try { conn.send({ type: "REQUEST_RETURN_HUB" }); } catch (_) {}
         setTimeout(goBackToHubMobile, 300);
@@ -596,6 +383,7 @@
         btn.className = "pad-arena-btn" + (ar.id === 0 ? " selected" : "");
         btn.innerHTML = `<div style="font-size:1.4rem;">${ar.icon}</div>${ar.name}`;
         btn.onclick = () => {
+          VisionUI.vibrate(20);
           selectedArena = ar.id;
           document.querySelectorAll(".pad-arena-btn").forEach((b) => b.classList.remove("selected"));
           btn.classList.add("selected");
@@ -654,12 +442,16 @@
       attempt.on("data", (msg) => {
         if (msg.type === "MATCH_STARTED") {
           document.getElementById("padSetupOverlay").style.display = "none";
+          VisionUI.vibrate(40);
         }
         if (msg.type === "BACK_TO_SETUP") {
           document.getElementById("padSetupOverlay").style.display = "flex";
         }
         if (msg.type === "RETURN_HUB") {
           goBackToHubMobile();
+        }
+        if (msg.type === "VIBRATE") {
+          VisionUI.vibrate(msg.pattern || 60);
         }
         if (msg.type === "HUD_SYNC") {
           const me = msg.players.find((p) => p.name === myName);
@@ -697,6 +489,7 @@
     });
 
     document.getElementById("btnStartPad").onclick = () => {
+      VisionUI.vibrate(35);
       if (conn && conn.open && isLeader) {
         conn.send({ type: "START_MATCH", arenaId: selectedArena });
       }
@@ -768,9 +561,11 @@
       const el = document.getElementById(id);
       el.addEventListener("touchstart", (e) => {
         e.preventDefault();
+        VisionUI.vibrate(25);
         if (conn && conn.open) conn.send({ type });
       });
       el.onclick = () => {
+        VisionUI.vibrate(25);
         if (conn && conn.open) conn.send({ type });
       };
     };
@@ -780,7 +575,7 @@
   }
 
   // =========================================================================
-  // MODO TV (MOTOR BOMBER PARTY 2.5D ESTILO CLÁSICO)
+  // MODO TV (MOTOR BOMBER PARTY UNIFICADO CON VISIONUI)
   // =========================================================================
   else {
     document.getElementById("tvScreen").style.display = "block";
@@ -800,7 +595,7 @@
     const BOARD_W = COLS * TILE;
     const BOARD_H = ROWS * TILE;
     const BOARD_X = (STAGE_W - BOARD_W) / 2;
-    const BOARD_Y = (STAGE_H - BOARD_H) / 2 + 34;
+    const BOARD_Y = (STAGE_H - BOARD_H) / 2 + 36;
 
     const SPAWN_CORNERS = [
       { c: 1, r: 1 },
@@ -819,8 +614,8 @@
       joy: { x: 0, y: 0 },
       x: 0,
       y: 0,
-      facingX: 0,
-      facingY: 1,
+      facingX: 1,
+      facingY: 0,
       walkPhase: 0,
       moving: false,
       alive: true,
@@ -836,7 +631,6 @@
       invulnTimer: 0
     }));
 
-    // 0 = suelo libre, 1 = muro indestructible, 2 = bloque destructible
     let grid = [];
     let powerupGrid = [];
     const bombs = [];
@@ -845,16 +639,6 @@
     const floatingTexts = [];
     const extraConns = [];
 
-    // Partículas ambientales del mapa (nieve, chispas volcánicas, datos neón)
-    const ambientMotes = Array.from({ length: 48 }, () => ({
-      x: Math.random() * STAGE_W,
-      y: Math.random() * STAGE_H,
-      size: 1.8 + Math.random() * 3.2,
-      speedY: 20 + Math.random() * 45,
-      drift: (Math.random() - 0.5) * 35,
-      phase: Math.random() * Math.PI * 2
-    }));
-
     let selectedArenaId = 0;
     let matchRunning = false;
     let timeLeft = MATCH_SECONDS;
@@ -862,7 +646,6 @@
     let returningToHub = false;
     let peer = null;
 
-    // Espiral de Muerte Súbita
     let suddenDeathSpiral = [];
     let suddenDeathIdx = 0;
     let suddenDeathTimer = 0;
@@ -896,7 +679,7 @@
         card.innerHTML = `
           <div style="font-size:2.4rem;">${ar.icon}</div>
           <div style="font-weight:900; margin-top:6px;">${ar.name}</div>
-          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:4px;">${ar.desc}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">${ar.desc}</div>
         `;
         card.onclick = () => {
           selectedArenaId = ar.id;
@@ -907,29 +690,27 @@
     }
     renderArenaGrid();
 
+    function formatTimerText() {
+      const m = Math.floor(Math.max(0, timeLeft) / 60);
+      const s = Math.floor(Math.max(0, timeLeft) % 60);
+      return `💣 ${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
     function updateBomberHud() {
-      const hud = document.getElementById("tvBomberHud");
-      hud.innerHTML = "";
-      players.forEach((p) => {
-        const card = document.createElement("div");
-        card.className = "player-hud-card" + (!p.alive ? " dead" : "");
-        card.style.borderColor = p.color;
-        card.innerHTML = `
-          <div class="hud-avatar-ring" style="border-color:${p.color};">${p.avatar}</div>
-          <div style="flex:1;">
-            <div style="font-size:0.76rem; font-weight:900; color:#cbd5e1;">${p.tag} • ${p.name}</div>
-            <div class="hud-stats-row">
-              <span>💣${p.maxBombs}</span>
-              <span>🔥${p.range}</span>
-              <span>⚡${p.speedLvl}</span>
-              ${p.canKick ? "<span>🥾</span>" : ""}
-              ${p.hasRemote ? "<span>📡</span>" : ""}
-              ${p.hasShield ? "<span>🛡️</span>" : ""}
-            </div>
-          </div>
-        `;
-        hud.appendChild(card);
+      VisionUI.renderTopBar({
+        containerId: "tvTopBar",
+        timerText: formatTimerText(),
+        players,
+        onBack: returnAllToHub,
+        statFormatter: (p) =>
+          p.alive
+            ? `💣${p.maxBombs} 🔥${p.range} ⚡${p.speedLvl}${p.canKick ? " 🥾" : ""}${p.hasRemote ? " 📡" : ""}${p.hasShield ? " 🛡️" : ""}`
+            : "💀 ELIMINADO"
       });
+      const pill = document.querySelector("#tvTopBar .vision-timer-pill");
+      if (pill && matchRunning && timeLeft <= SUDDEN_DEATH_TIME) {
+        pill.classList.add("sudden");
+      }
     }
     updateBomberHud();
 
@@ -1047,7 +828,7 @@
       screenShake = Math.min(22, screenShake + 11);
 
       const arena = ARENAS[selectedArenaId] || ARENAS[0];
-      const flameCells = [{ c, r, isCenter: true }];
+      const flameCells = [{ c, r }];
 
       const dirs = [
         { dc: 1, dr: 0 },
@@ -1061,24 +842,18 @@
           const nc = c + dc * step;
           const nr = r + dr * step;
           if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) break;
-
-          if (grid[nr][nc] === 1) {
-            break;
-          }
+          if (grid[nr][nc] === 1) break;
 
           if (grid[nr][nc] === 2) {
             grid[nr][nc] = 0;
             const bPos = tileToPixel(nc, nr);
             spawnParticles(bPos.x, bPos.y, arena.softBlockTop, 16, 260);
-            flameCells.push({ c: nc, r: nr, isCenter: false });
+            flameCells.push({ c: nc, r: nr });
             break;
           }
 
-          if (powerupGrid[nr][nc]) {
-            powerupGrid[nr][nc] = null;
-          }
-
-          flameCells.push({ c: nc, r: nr, isCenter: false });
+          if (powerupGrid[nr][nc]) powerupGrid[nr][nc] = null;
+          flameCells.push({ c: nc, r: nr });
 
           bombs.forEach((otherB) => {
             const obTile = pixelToTile(otherB.x, otherB.y);
@@ -1097,7 +872,6 @@
           x: pPos.x,
           y: pPos.y,
           ownerIdx: bomb.ownerIdx,
-          isCenter: fc.isCenter,
           life: 0.45,
           maxLife: 0.45
         });
@@ -1109,11 +883,15 @@
     function damagePlayer(target, attackerIdx) {
       if (!target.alive || target.invulnTimer > 0) return;
 
+      if (target.conn && target.conn.open) {
+        try { target.conn.send({ type: "VIBRATE", pattern: [90, 40, 120] }); } catch (_) {}
+      }
+
       if (target.hasShield) {
         target.hasShield = false;
         target.invulnTimer = 1.6;
-        spawnParticles(target.x, target.y, "#22c55e", 22, 320);
-        addFloatingText(target.x, target.y - 34, "¡ESCUDO ROTO!", "#4ade80");
+        spawnParticles(target.x, target.y, "#38bdf8", 22, 320);
+        addFloatingText(target.x, target.y - 45, "¡ESCUDO ROTO!", "#38bdf8");
         updateBomberHud();
         return;
       }
@@ -1121,7 +899,7 @@
       target.alive = false;
       screenShake = 20;
       spawnParticles(target.x, target.y, target.color, 36, 460);
-      addFloatingText(target.x, target.y - 34, "💥 ¡ELIMINADO!", "#ef4444");
+      addFloatingText(target.x, target.y - 45, "💥 ¡ELIMINADO!", "#ef4444");
 
       if (attackerIdx !== undefined && attackerIdx !== target.idx && players[attackerIdx]) {
         players[attackerIdx].kos++;
@@ -1147,8 +925,8 @@
         const pos = tileToPixel(sp.c, sp.r);
         p.x = pos.x;
         p.y = pos.y;
-        p.facingX = 0;
-        p.facingY = 1;
+        p.facingX = idx % 2 === 0 ? 1 : -1;
+        p.facingY = 0;
         p.walkPhase = 0;
         p.moving = false;
         p.alive = true;
@@ -1169,24 +947,11 @@
       updateBomberHud();
       document.getElementById("introOverlay").style.display = "none";
       document.getElementById("podiumOverlay").style.display = "none";
-
-      const banner = document.getElementById("countdownBanner");
-      banner.style.display = "block";
-      let count = 3;
-      banner.textContent = count;
       matchRunning = false;
 
-      const timer = setInterval(() => {
-        count--;
-        if (count > 0) banner.textContent = count;
-        else if (count === 0) {
-          banner.textContent = "¡BOOM!";
-          matchRunning = true;
-        } else {
-          banner.style.display = "none";
-          clearInterval(timer);
-        }
-      }, 700);
+      VisionUI.runCountdown("countdownBanner", () => {
+        matchRunning = true;
+      });
     }
 
     function endMatch() {
@@ -1200,19 +965,21 @@
         return b.kos - a.kos;
       });
 
-      const list = document.getElementById("podiumList");
-      list.innerHTML = "";
-      sorted.forEach((p, idx) => {
-        const row = document.createElement("div");
-        row.className = "podium-row";
-        row.style.borderLeft = `6px solid ${p.color}`;
-        row.innerHTML = `
-          <span>#${idx + 1} [${p.tag}] ${p.avatar} ${p.name}</span>
-          <span>${p.alive ? "👑 VIVO" : "💀 KO"} • ${p.kos} Bajas</span>
-        `;
-        list.appendChild(row);
+      VisionUI.renderPodium({
+        overlayId: "podiumOverlay",
+        title: "REY DE LAS BOMBAS",
+        sortedPlayers: sorted,
+        scoreFormatter: (p) => `${p.alive ? "👑 VIVO" : "💀 KO"} • ${p.kos} Bajas`,
+        onReplay: () => {
+          matchRunning = false;
+          document.getElementById("podiumOverlay").style.display = "none";
+          document.getElementById("introOverlay").style.display = "flex";
+          players.forEach((p) => {
+            if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
+          });
+        },
+        onHub: returnAllToHub
       });
-      document.getElementById("podiumOverlay").style.display = "flex";
     }
 
     function returnAllToHub() {
@@ -1233,16 +1000,6 @@
     }
 
     document.getElementById("btnStartTv").onclick = () => startMatch(selectedArenaId);
-    document.getElementById("btnTvBackHub").onclick = returnAllToHub;
-    document.getElementById("btnFinishHubTv").onclick = returnAllToHub;
-    document.getElementById("btnReplayTv").onclick = () => {
-      matchRunning = false;
-      document.getElementById("podiumOverlay").style.display = "none";
-      document.getElementById("introOverlay").style.display = "flex";
-      players.forEach((p) => {
-        if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
-      });
-    };
 
     function initTvPeer() {
       if (peer) { try { peer.destroy(); } catch (_) {} }
@@ -1292,7 +1049,7 @@
     }
     initTvPeer();
 
-    // ==================== FÍSICA DE MOVIMIENTO CON DESLIZAMIENTO EN ESQUINAS ====================
+    // ==================== COLISIONES CON DESLIZAMIENTO EN ESQUINAS ====================
     function canOccupy(p, nx, ny) {
       const half = 21;
       const corners = [
@@ -1310,9 +1067,7 @@
         for (const b of bombs) {
           if (b.passThroughPlayers.has(p.idx)) continue;
           const bTile = pixelToTile(b.x, b.y);
-          if (bTile.c === c && bTile.r === r) {
-            return false;
-          }
+          if (bTile.c === c && bTile.r === r) return false;
         }
       }
       return true;
@@ -1366,73 +1121,34 @@
       }
     }
 
-    // ==================== RENDERIZADO DETALLADO DE MAPAS ====================
+    // ==================== RENDERIZADO DE ARENA CON BIOMAS VISIONUI ====================
     function drawBoard(arena, now) {
-      // Fondo degradado atmosférico
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, STAGE_H);
-      bgGrad.addColorStop(0, arena.bgTop);
-      bgGrad.addColorStop(1, arena.bgBottom);
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+      // Fondo ambiental según el bioma (forest, desert, space)
+      VisionUI.drawBiomeBackground(ctx, arena.biome, STAGE_W, STAGE_H, now);
 
-      // Decoración de fondo alrededor del tablero
-      if (arena.theme === "temple") {
-        // Grietas de lava brillante en las 4 esquinas exteriores
-        const lavaPositions = [
-          [110, 180], [STAGE_W - 110, 180],
-          [120, STAGE_H - 130], [STAGE_W - 120, STAGE_H - 130]
-        ];
-        lavaPositions.forEach(([lx, ly], idx) => {
-          const pulse = 55 + Math.sin(now * 0.004 + idx) * 14;
-          const glow = ctx.createRadialGradient(lx, ly, 4, lx, ly, pulse);
-          glow.addColorStop(0, "rgba(251, 146, 60, 0.55)");
-          glow.addColorStop(0.5, "rgba(239, 68, 68, 0.25)");
-          glow.addColorStop(1, "rgba(239, 68, 68, 0)");
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(lx, ly, pulse, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      } else if (arena.theme === "cyber") {
-        // Líneas de circuito neón en el fondo
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
-        ctx.lineWidth = 2;
-        for (let y = 90; y < STAGE_H; y += 110) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(STAGE_W, y);
-          ctx.stroke();
-        }
+      // Islas/cristales decorativos flotando a los lados del tablero
+      if (arena.biome === "forest") {
+        VisionUI.drawBiomeProp(ctx, "forest", "island", 135, 310, 1.15);
+        VisionUI.drawBiomeProp(ctx, "forest", "tree", 135, 290, 0.9);
+        VisionUI.drawBiomeProp(ctx, "forest", "island", STAGE_W - 135, 620, 1.15);
+        VisionUI.drawBiomeProp(ctx, "forest", "tree", STAGE_W - 135, 600, 0.9);
+      } else if (arena.biome === "desert") {
+        VisionUI.drawBiomeProp(ctx, "desert", "island", 135, 320, 1.15);
+        VisionUI.drawBiomeProp(ctx, "desert", "crystal", 135, 295, 0.95);
+        VisionUI.drawBiomeProp(ctx, "desert", "island", STAGE_W - 135, 610, 1.15);
+        VisionUI.drawBiomeProp(ctx, "desert", "crystal", STAGE_W - 135, 585, 0.95);
       }
 
-      // Marco exterior grueso 2.5D con textura por tema
-      ctx.fillStyle = "#070b14";
+      // Marco exterior 2.5D
+      ctx.fillStyle = "#090d16";
       ctx.beginPath();
-      ctx.roundRect(BOARD_X - 22, BOARD_Y - 22, BOARD_W + 44, BOARD_H + 44, 26);
+      ctx.roundRect(BOARD_X - 20, BOARD_Y - 20, BOARD_W + 40, BOARD_H + 40, 26);
       ctx.fill();
-
       ctx.strokeStyle = arena.hardTrim;
       ctx.lineWidth = 4;
       ctx.stroke();
 
-      // Franja de precaución industrial en Fábrica Neo-Tokio
-      if (arena.theme === "cyber") {
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(BOARD_X - 14, BOARD_Y - 14, BOARD_W + 28, BOARD_H + 28, 20);
-        ctx.clip();
-        ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
-        ctx.lineWidth = 10;
-        for (let i = -STAGE_H; i < STAGE_W + STAGE_H; i += 36) {
-          ctx.beginPath();
-          ctx.moveTo(i, BOARD_Y - 20);
-          ctx.lineTo(i + 40, BOARD_Y + BOARD_H + 20);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // 1. Suelo con losas detalladas
+      // 1. Suelo con losas
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           const tx = BOARD_X + c * TILE;
@@ -1441,37 +1157,19 @@
 
           ctx.fillStyle = isEven ? arena.floorLight : arena.floorDark;
           ctx.fillRect(tx, ty, TILE, TILE);
-
-          // Junta / bisel de cada baldosa
           ctx.strokeStyle = arena.floorGrout;
           ctx.lineWidth = 1.5;
           ctx.strokeRect(tx + 0.5, ty + 0.5, TILE - 1, TILE - 1);
 
-          // Detalle interno por tema
-          if (arena.theme === "temple" && isEven) {
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
-            ctx.strokeRect(tx + 8, ty + 8, TILE - 16, TILE - 16);
-          } else if (arena.theme === "cyber") {
-            ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
-            ctx.fillRect(tx + TILE / 2 - 2, ty + TILE / 2 - 2, 4, 4);
-          } else if (arena.theme === "ice" && isEven) {
-            ctx.strokeStyle = "rgba(224, 242, 254, 0.14)";
-            ctx.beginPath();
-            ctx.moveTo(tx + 12, ty + TILE - 14);
-            ctx.lineTo(tx + 26, ty + 14);
-            ctx.stroke();
-          }
-
-          // Marcas sutiles en las 4 esquinas de aparición
           if (SPAWN_CORNERS.some((sp) => sp.c === c && sp.r === r)) {
-            ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
+            ctx.strokeStyle = "rgba(250, 204, 21, 0.42)";
             ctx.lineWidth = 2;
             ctx.strokeRect(tx + 6, ty + 6, TILE - 12, TILE - 12);
           }
         }
       }
 
-      // 2. Power-Ups descubiertos en el suelo
+      // 2. Power-Ups descubiertos
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           if (grid[r][c] === 0 && powerupGrid[r][c]) {
@@ -1481,13 +1179,6 @@
 
             ctx.save();
             ctx.translate(pos.x, pos.y + bob);
-
-            // Aura brillante del item
-            ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
-            ctx.beginPath();
-            ctx.arc(0, 0, 27, 0, Math.PI * 2);
-            ctx.fill();
-
             ctx.fillStyle = pu.color;
             ctx.beginPath();
             ctx.roundRect(-22, -22, 44, 44, 12);
@@ -1505,7 +1196,7 @@
         }
       }
 
-      // 3. Bloques (muros indestructibles 2.5D y bloques destructibles temáticos)
+      // 3. Bloques (indestructibles y destructibles temáticos)
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           const cell = grid[r][c];
@@ -1514,18 +1205,15 @@
           const tx = BOARD_X + c * TILE;
           const ty = BOARD_Y + r * TILE;
 
-          // Sombra proyectada en el suelo
           ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
           ctx.fillRect(tx + 4, ty + 8, TILE - 4, TILE - 4);
 
           if (cell === 1) {
-            // Base 3D inferior del pilar indestructible
             ctx.fillStyle = arena.hardWallSide;
             ctx.beginPath();
             ctx.roundRect(tx + 2, ty + 2, TILE - 4, TILE - 4, 10);
             ctx.fill();
 
-            // Cara superior elevada
             ctx.fillStyle = arena.hardWallTop;
             ctx.beginPath();
             ctx.roundRect(tx + 3, ty - 6, TILE - 6, TILE - 10, 10);
@@ -1534,51 +1222,14 @@
             ctx.lineWidth = 2.2;
             ctx.stroke();
 
-            // Decoración arquitectónica según mapa
-            if (arena.theme === "temple") {
-              // Relieve tallado dorado y antorcha en pilares interiores
-              ctx.strokeStyle = "rgba(245, 158, 11, 0.55)";
-              ctx.lineWidth = 2;
-              ctx.strokeRect(tx + 12, ty + 2, TILE - 24, TILE - 26);
-
-              if (r > 0 && r < ROWS - 1 && c > 0 && c < COLS - 1 && (r + c) % 4 === 0) {
-                const flick = Math.sin(now * 0.025 + c * 3 + r) * 2.5;
-                const torchGlow = ctx.createRadialGradient(tx + TILE / 2, ty + TILE / 2 - 8, 2, tx + TILE / 2, ty + TILE / 2 - 8, 42);
-                torchGlow.addColorStop(0, "rgba(251, 191, 36, 0.7)");
-                torchGlow.addColorStop(1, "rgba(239, 68, 68, 0)");
-                ctx.fillStyle = torchGlow;
-                ctx.beginPath();
-                ctx.arc(tx + TILE / 2, ty + TILE / 2 - 8, 42, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.fillStyle = "#f97316";
-                ctx.beginPath();
-                ctx.arc(tx + TILE / 2, ty + TILE / 2 - 8, 7 + flick * 0.4, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = "#fef08a";
-                ctx.beginPath();
-                ctx.arc(tx + TILE / 2, ty + TILE / 2 - 8, 3.5, 0, Math.PI * 2);
-                ctx.fill();
-              }
-            } else if (arena.theme === "cyber") {
-              // Núcleo de energía cian pulsante
+            if (arena.biome === "space") {
               const pulse = 0.5 + 0.5 * Math.sin(now * 0.008 + c + r);
               ctx.fillStyle = `rgba(56, 189, 248, ${0.35 + pulse * 0.5})`;
               ctx.beginPath();
-              ctx.arc(tx + TILE / 2, ty + TILE / 2 - 10, 10, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.strokeStyle = "#e0f2fe";
-              ctx.lineWidth = 1.5;
-              ctx.stroke();
-            } else if (arena.theme === "ice") {
-              // Capa de nieve esponjosa arriba del pilar
-              ctx.fillStyle = "#f8fafc";
-              ctx.beginPath();
-              ctx.roundRect(tx + 5, ty - 7, TILE - 10, 16, 8);
+              ctx.arc(tx + TILE / 2, ty + TILE / 2 - 10, 9, 0, Math.PI * 2);
               ctx.fill();
             }
           } else if (cell === 2) {
-            // Bloque destructible temático
             ctx.fillStyle = arena.softBlockSide;
             ctx.beginPath();
             ctx.roundRect(tx + 4, ty + 4, TILE - 8, TILE - 8, 10);
@@ -1589,63 +1240,12 @@
             ctx.roundRect(tx + 5, ty - 2, TILE - 10, TILE - 12, 9);
             ctx.fill();
 
-            if (arena.theme === "temple") {
-              // Caja de madera con listones cruzados y remaches
-              ctx.strokeStyle = arena.softStripe;
-              ctx.lineWidth = 2.5;
-              ctx.strokeRect(tx + 11, ty + 4, TILE - 22, TILE - 24);
-              ctx.beginPath();
-              ctx.moveTo(tx + 11, ty + 4);
-              ctx.lineTo(tx + TILE - 11, ty + TILE - 20);
-              ctx.stroke();
-            } else if (arena.theme === "cyber") {
-              // Contenedor de plasma con visor brillante
-              ctx.fillStyle = "rgba(186, 230, 253, 0.35)";
-              ctx.beginPath();
-              ctx.roundRect(tx + 14, ty + 7, TILE - 28, TILE - 28, 6);
-              ctx.fill();
-              ctx.strokeStyle = "#e0f2fe";
-              ctx.lineWidth = 2;
-              ctx.stroke();
-            } else if (arena.theme === "ice") {
-              // Cubo de hielo translúcido con destellos
-              ctx.strokeStyle = "#ffffff";
-              ctx.lineWidth = 2;
-              ctx.strokeRect(tx + 10, ty + 3, TILE - 20, TILE - 22);
-              ctx.beginPath();
-              ctx.moveTo(tx + 14, ty + 18);
-              ctx.lineTo(tx + 24, ty + 8);
-              ctx.moveTo(tx + 34, ty + 28);
-              ctx.lineTo(tx + 46, ty + 16);
-              ctx.stroke();
-            }
+            ctx.strokeStyle = arena.softStripe;
+            ctx.lineWidth = 2.2;
+            ctx.strokeRect(tx + 11, ty + 4, TILE - 22, TILE - 24);
           }
         }
       }
-    }
-
-    function drawAmbientMotes(arena, dt) {
-      ambientMotes.forEach((m) => {
-        m.y += (arena.theme === "temple" ? -m.speedY * 0.7 : m.speedY * 0.6) * dt;
-        m.x += Math.sin(performance.now() * 0.002 + m.phase) * 18 * dt;
-        if (m.y > STAGE_H) m.y = 0;
-        if (m.y < 0) m.y = STAGE_H;
-        if (m.x > STAGE_W) m.x = 0;
-        if (m.x < 0) m.x = STAGE_W;
-
-        ctx.save();
-        if (arena.theme === "temple") {
-          ctx.fillStyle = "rgba(251, 146, 60, 0.55)";
-        } else if (arena.theme === "cyber") {
-          ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
-        } else {
-          ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
-        }
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
     }
 
     function drawBomb(b, now) {
@@ -1656,14 +1256,12 @@
       ctx.translate(b.x, b.y);
       ctx.scale(pulse, pulse);
 
-      // Sombra
       ctx.fillStyle = "rgba(0,0,0,0.45)";
       ctx.beginPath();
       ctx.ellipse(0, 18, 20, 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cuerpo esférico clásico
-      ctx.fillStyle = urgent && Math.floor(now / 70) % 2 === 0 ? "#ef4444" : "#18181b";
+      ctx.fillStyle = urgent && Math.floor(now / 70) % 2 === 0 ? "#ef4444" : "#111827";
       ctx.beginPath();
       ctx.arc(0, 2, 22, 0, Math.PI * 2);
       ctx.fill();
@@ -1671,220 +1269,17 @@
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      // Casquillo metálico de la mecha
-      ctx.fillStyle = "#64748b";
-      ctx.fillRect(-5, -22, 10, 6);
-
-      // Brillo esférico
-      ctx.fillStyle = "rgba(255,255,255,0.38)";
-      ctx.beginPath();
-      ctx.arc(-7, -5, 6, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Mecha y chispa brillante
-      ctx.strokeStyle = "#d97706";
+      ctx.strokeStyle = "#facc15";
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(2, -21);
-      ctx.quadraticCurveTo(14, -30, 21, -23);
+      ctx.moveTo(2, -20);
+      ctx.quadraticCurveTo(14, -29, 21, -22);
       ctx.stroke();
 
       ctx.fillStyle = "#fde047";
       ctx.beginPath();
-      ctx.arc(21, -23, 5.5 + Math.sin(now * 0.04) * 2, 0, Math.PI * 2);
+      ctx.arc(21, -22, 5.5 + Math.sin(now * 0.04) * 2, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.restore();
-    }
-
-    // ==================== DISEÑO ELABORADO ESTILO BOMBERMAN CLÁSICO ====================
-    function drawBombermanCharacter(p, now) {
-      if (!p.alive) return;
-      if (p.invulnTimer > 0 && Math.floor(now / 80) % 2 === 0) return;
-
-      const stride = p.moving ? Math.sin(p.walkPhase * 14) : 0;
-      const bob = p.moving ? Math.abs(Math.cos(p.walkPhase * 14)) * 4 : Math.sin(now * 0.006 + p.idx) * 1.8;
-      const lookX = Math.max(-1, Math.min(1, p.facingX / 200)) * 4.5;
-      const lookY = Math.max(-1, Math.min(1, p.facingY / 200)) * 3;
-      const isBlinking = Math.floor((now + p.idx * 900) / 140) % 26 === 0;
-
-      ctx.save();
-      ctx.translate(p.x, p.y);
-
-      // Aura de escudo activo
-      if (p.hasShield) {
-        ctx.strokeStyle = "#4ade80";
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.arc(0, -14, 38 + Math.sin(now * 0.012) * 3, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // 1. Sombra en el suelo
-      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-      ctx.beginPath();
-      ctx.ellipse(0, 21, 22, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.translate(0, -bob);
-
-      // 2. Botas / Pies grandes estilo Bomberman (animadas al caminar)
-      const leftFootY = 16 - stride * 5;
-      const rightFootY = 16 + stride * 5;
-
-      // Bota izquierda
-      ctx.fillStyle = p.color;
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.ellipse(-10, leftFootY, 9.5, 6.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.beginPath();
-      ctx.ellipse(-11, leftFootY - 2, 4, 2, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Bota derecha
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.ellipse(10, rightFootY, 9.5, 6.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.beginPath();
-      ctx.ellipse(9, rightFootY - 2, 4, 2, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 3. Torso / Traje redondeado estilo Bomberman
-      ctx.fillStyle = p.color;
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(-16, -8, 32, 24, 13);
-      ctx.fill();
-      ctx.stroke();
-
-      // Cinturón oscuro con hebilla dorada central
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(-15, 5, 30, 5.5);
-      ctx.fillStyle = "#facc15";
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.roundRect(-5, 4, 10, 7.5, 2.5);
-      ctx.fill();
-      ctx.stroke();
-
-      // 4. Guantes blancos grandes a los lados (balanceo opuesto a los pies)
-      const leftHandY = 2 + stride * 4.5;
-      const rightHandY = 2 - stride * 4.5;
-
-      // Guante izquierdo
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.arc(-20, leftHandY, 7.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Guante derecho
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(20, rightHandY, 7.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // 5. Cabeza / Casco Bomberman clásico
-      // Antena trasera superior con pompón brillante del color del jugador
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.moveTo(0, -45);
-      ctx.lineTo(lookX * 0.6, -54);
-      ctx.stroke();
-
-      ctx.fillStyle = p.color;
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.arc(lookX * 0.6, -57, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(lookX * 0.6 - 2, -59, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Casco blanco principal
-      ctx.fillStyle = "#f8fafc";
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.arc(0, -25, 22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Banda frontal del casco en el color del jugador + mini emblema de avatar
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.roundRect(-14, -44, 28, 7.5, 4);
-      ctx.fill();
-      ctx.stroke();
-
-      // Visor facial color piel suave estilo Bomberman
-      ctx.fillStyle = "#fed7aa";
-      ctx.strokeStyle = "#090d16";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.roundRect(-15 + lookX * 0.4, -33 + lookY * 0.4, 30, 18, 9);
-      ctx.fill();
-      ctx.stroke();
-
-      // Ojos expresivos verticales estilo Bomberman
-      const eyeOffsetX = lookX * 0.75;
-      const eyeOffsetY = lookY * 0.6;
-      ctx.fillStyle = "#090d16";
-      if (isBlinking) {
-        ctx.fillRect(-9 + eyeOffsetX, -25 + eyeOffsetY, 5, 2);
-        ctx.fillRect(4 + eyeOffsetX, -25 + eyeOffsetY, 5, 2);
-      } else {
-        // Ojo izquierdo
-        ctx.beginPath();
-        ctx.ellipse(-6.5 + eyeOffsetX, -24.5 + eyeOffsetY, 2.8, 5.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(-7.2 + eyeOffsetX, -26.5 + eyeOffsetY, 1.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Ojo derecho
-        ctx.fillStyle = "#090d16";
-        ctx.beginPath();
-        ctx.ellipse(6.5 + eyeOffsetX, -24.5 + eyeOffsetY, 2.8, 5.2, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(5.8 + eyeOffsetX, -26.5 + eyeOffsetY, 1.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 6. Etiqueta flotante con el avatar elegido y el apodo
-      ctx.fillStyle = "rgba(9, 13, 22, 0.9)";
-      ctx.beginPath();
-      ctx.roundRect(-42, -83, 84, 20, 8);
-      ctx.fill();
-      ctx.strokeStyle = p.color;
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 11.5px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(`${p.avatar} ${p.name.slice(0, 6)}`, 0, -73);
 
       ctx.restore();
     }
@@ -1899,14 +1294,14 @@
 
       if (matchRunning) {
         timeLeft -= dt;
-        const m = Math.floor(Math.max(0, timeLeft) / 60);
-        const s = Math.floor(Math.max(0, timeLeft) % 60);
-        const timerEl = document.getElementById("tvTimerBox");
-        timerEl.textContent = `💣 ${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        const timerEl = document.querySelector("#tvTopBar .vision-timer-pill");
+        if (timerEl) {
+          timerEl.textContent = formatTimerText();
+          if (timeLeft <= SUDDEN_DEATH_TIME) timerEl.classList.add("sudden");
+          else timerEl.classList.remove("sudden");
+        }
 
-        // Muerte súbita en los últimos 35 segundos
         if (timeLeft <= SUDDEN_DEATH_TIME) {
-          timerEl.classList.add("sudden");
           suddenDeathTimer += dt;
           if (suddenDeathTimer >= 0.42 && suddenDeathIdx < suddenDeathSpiral.length) {
             suddenDeathTimer = 0;
@@ -1927,11 +1322,8 @@
               }
             });
           }
-        } else {
-          timerEl.classList.remove("sudden");
         }
 
-        // Actualizar jugadores
         players.forEach((p) => {
           if (!p.alive) return;
           if (p.invulnTimer > 0) p.invulnTimer -= dt;
@@ -1943,14 +1335,13 @@
           if (vx !== 0 || vy !== 0) {
             p.moving = true;
             p.walkPhase += dt * (1 + (p.speedLvl - 1) * 0.18);
-            p.facingX = vx;
+            if (Math.abs(vx) > 10) p.facingX = vx;
             p.facingY = vy;
             movePlayerSmooth(p, vx * dt, vy * dt);
           } else {
             p.moving = false;
           }
 
-          // Recoger Power-Ups
           const { c, r } = pixelToTile(p.x, p.y);
           if (c >= 0 && c < COLS && r >= 0 && r < ROWS && powerupGrid[r][c]) {
             const pu = powerupGrid[r][c];
@@ -1964,12 +1355,11 @@
             else if (pu.type === "SHIELD") p.hasShield = true;
 
             spawnParticles(p.x, p.y, pu.color, 16, 260);
-            addFloatingText(p.x, p.y - 34, pu.label, pu.color);
+            addFloatingText(p.x, p.y - 48, pu.label, pu.color);
             updateBomberHud();
           }
         });
 
-        // Actualizar bombas
         for (let i = bombs.length - 1; i >= 0; i--) {
           const b = bombs[i];
           b.fuse -= dt;
@@ -2017,12 +1407,9 @@
             }
           }
 
-          if (b.fuse <= 0) {
-            explodeBomb(b);
-          }
+          if (b.fuse <= 0) explodeBomb(b);
         }
 
-        // Actualizar llamas activas
         for (let f = flames.length - 1; f >= 0; f--) {
           const fl = flames[f];
           fl.life -= dt;
@@ -2047,9 +1434,7 @@
 
       // ==================== RENDERIZADO PRINCIPAL ====================
       ctx.save();
-      const scaleX = canvas.width / STAGE_W;
-      const scaleY = canvas.height / STAGE_H;
-      ctx.scale(scaleX, scaleY);
+      ctx.scale(canvas.width / STAGE_W, canvas.height / STAGE_H);
 
       if (screenShake > 0) {
         screenShake = Math.max(0, screenShake - 52 * dt);
@@ -2059,10 +1444,8 @@
       const arena = ARENAS[selectedArenaId] || ARENAS[0];
       drawBoard(arena, now);
 
-      // Dibujar bombas
       bombs.forEach((b) => drawBomb(b, now));
 
-      // Dibujar explosiones en cruz con halo luminoso
       flames.forEach((fl) => {
         const ratio = fl.life / fl.maxLife;
         const size = TILE * (0.68 + ratio * 0.32);
@@ -2080,15 +1463,27 @@
         ctx.restore();
       });
 
-      // Dibujar personajes estilo Bomberman ordenados por eje Y
+      // Personajes unificados de VisionUI (según el avatar elegido en el lobby)
       [...players]
         .sort((a, b) => a.y - b.y)
-        .forEach((p) => drawBombermanCharacter(p, now));
+        .forEach((p) => {
+          if (!p.alive) return;
+          VisionUI.drawCharacter(ctx, {
+            x: p.x,
+            y: p.y,
+            color: p.color,
+            avatar: p.avatar,
+            name: p.name,
+            scale: 0.96,
+            facing: p.facingX >= 0 ? 1 : -1,
+            walkPhase: p.walkPhase,
+            moving: p.moving,
+            hasShield: p.hasShield,
+            invuln: p.invulnTimer > 0,
+            now
+          });
+        });
 
-      // Partículas ambientales del escenario
-      drawAmbientMotes(arena, dt);
-
-      // Partículas de explosiones y bloques
       for (let pt = particles.length - 1; pt >= 0; pt--) {
         const part = particles[pt];
         part.x += part.vx * dt;
@@ -2104,7 +1499,6 @@
         if (part.life <= 0) particles.splice(pt, 1);
       }
 
-      // Textos flotantes de Power-Ups
       for (let ft = floatingTexts.length - 1; ft >= 0; ft--) {
         const item = floatingTexts[ft];
         item.y -= 42 * dt;
@@ -2124,7 +1518,6 @@
 
       ctx.restore();
 
-      // Sincronizar HUD con los celulares
       syncTimer += dt;
       if (syncTimer >= 0.08) {
         syncTimer = 0;
