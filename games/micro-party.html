@@ -68,7 +68,6 @@
       font-size: 0.9rem;
     }
 
-    /* Banner gigante tipo WarioWare */
     #microBanner {
       position: absolute;
       top: 50%;
@@ -78,13 +77,13 @@
       text-align: center;
       pointer-events: none;
       display: none;
-      background: rgba(9, 13, 22, 0.94);
+      background: rgba(9, 13, 22, 0.95);
       backdrop-filter: blur(12px);
       border: 4px solid var(--gold);
       border-radius: 28px;
       padding: 24px 44px;
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85);
-      animation: popBanner 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+      animation: popBanner 0.26s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
     }
 
     @keyframes popBanner {
@@ -95,18 +94,18 @@
     .mini-preview-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      max-width: 920px;
+      gap: 10px;
+      max-width: 960px;
       width: 100%;
-      margin: 18px 0;
+      margin: 14px 0;
     }
 
     .mini-preview-card {
       background: var(--panel-glass);
       backdrop-filter: blur(10px);
-      border: 2px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-      padding: 14px 10px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px 8px;
     }
 
     /* ================= VISTA CELULAR MANDO DINÁMICO ================= */
@@ -135,14 +134,13 @@
     .pad-pill {
       background: var(--panel-glass);
       backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
       padding: 6px 12px;
       border-radius: 12px;
       font-weight: 900;
       font-size: 0.85rem;
     }
 
-    /* Contenedores de interfaz dinámica en celular */
     .pad-mode-view {
       position: absolute;
       inset: 0;
@@ -166,12 +164,11 @@
       text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
     }
 
-    /* Mando 1: Joystick de Esquiva */
     .joystick-zone {
-      width: 168px;
-      height: 168px;
+      width: 174px;
+      height: 174px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.98) 100%);
+      background: radial-gradient(circle, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.98) 100%);
       border: 3px solid #38bdf8;
       box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
       position: relative;
@@ -179,8 +176,8 @@
     }
 
     .joystick-knob {
-      width: 66px;
-      height: 66px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #7dd3fc 0%, #0284c7 85%);
       border: 3px solid #fff;
@@ -191,7 +188,6 @@
       pointer-events: none;
     }
 
-    /* Mando 2: Agitar Celular */
     .shake-meter-wrap {
       width: 100%;
       max-width: 360px;
@@ -211,8 +207,8 @@
     }
 
     .big-round-btn {
-      width: 175px;
-      height: 175px;
+      width: 176px;
+      height: 176px;
       border-radius: 50%;
       border: 4px solid #fff;
       color: #fff;
@@ -252,6 +248,11 @@
       background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
       box-shadow: 0 8px 0 #713f12, 0 0 28px rgba(234, 179, 8, 0.6);
     }
+
+    .btn-shoot-tap {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      box-shadow: 0 8px 0 #064e3b, 0 0 28px rgba(16, 185, 129, 0.65);
+    }
   </style>
 </head>
 <body>
@@ -261,48 +262,26 @@
     <div class="tv-top-bar">
       <div style="display:flex; gap:10px; align-items:center;">
         <button id="btnTvBackHub" class="btn-hub-back">🏠 INICIO</button>
-        <div class="round-pill" id="tvRoundPill">⚡ RONDA 1 / 10</div>
+        <div class="round-pill" id="tvRoundPill">⚡ RONDA 1 / 12</div>
       </div>
       <div class="score-cluster" id="tvScoreCluster"></div>
     </div>
 
     <div id="countdownBanner">3</div>
 
-    <!-- Banner de instrucción rápida -->
     <div id="microBanner">
       <div id="bannerIcon" style="font-size:3.5rem; margin-bottom:4px;">⚡</div>
-      <div id="bannerTitle" style="font-size:2.7rem; font-weight:900; color:var(--gold);">¡ESQUIVA LOS LÁSERES!</div>
+      <div id="bannerTitle" style="font-size:2.6rem; font-weight:900; color:var(--gold);">¡ESQUIVA LOS LÁSERES!</div>
       <div id="bannerSub" style="font-size:1.05rem; color:var(--text-main); margin-top:4px;">¡Usa el joystick en tu celular!</div>
     </div>
 
     <!-- Pantalla inicial -->
     <div id="introOverlay" class="vision-overlay">
       <div class="brand-tag">VISION CORP // MICRO-PARTY • SALA <span id="tvRoomLabel">---</span></div>
-      <h1 class="vision-title-hero">MINIJUEGOS RELÁMPAGO</h1>
-      <p style="color:var(--text-muted); max-width:680px;">10 rondas de 6.5 segundos. ¡La pantalla de tu celular cambia de mando automáticamente en cada prueba!</p>
+      <h1 class="vision-title-hero">MARATÓN DE 8 MINIJUEGOS</h1>
+      <p style="color:var(--text-muted); max-width:720px;">12 rondas relámpago de 7 segundos con escenarios dinámicos. ¡Tu celular cambia de mando automáticamente!</p>
 
-      <div class="mini-preview-grid">
-        <div class="mini-preview-card">
-          <div style="font-size:2rem;">⚡</div>
-          <div style="font-weight:900; margin-top:4px;">ESQUIVA LÁSERES</div>
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Mando: Joystick</div>
-        </div>
-        <div class="mini-preview-card">
-          <div style="font-size:2rem;">📳</div>
-          <div style="font-weight:900; margin-top:4px;">AGITA LA SODA</div>
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Mando: Sensor + Toque</div>
-        </div>
-        <div class="mini-preview-card">
-          <div style="font-size:2rem;">⏱️</div>
-          <div style="font-weight:900; margin-top:4px;">RELOJ EN 0.00</div>
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Mando: Botón Stop</div>
-        </div>
-        <div class="mini-preview-card">
-          <div style="font-size:2rem;">🔨</div>
-          <div style="font-weight:900; margin-top:4px;">ROMPE PIÑATA</div>
-          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Mando: Golpe Turbo</div>
-        </div>
-      </div>
+      <div class="mini-preview-grid" id="miniPreviewGrid"></div>
 
       <button id="btnStartTv" class="btn-start" style="max-width:360px;">⚡ ¡EMPEZAR MARATÓN!</button>
     </div>
@@ -330,7 +309,7 @@
     <div id="padSetupOverlay" class="vision-overlay" style="z-index:25;">
       <div id="padLeaderBox" style="display:none; width:100%; max-width:480px;">
         <div class="brand-tag">👑 ERES EL LÍDER — MICRO-PARTY</div>
-        <p style="color:var(--text-muted); font-size:0.9rem; margin:8px 0 14px;">Tu celular cambiará de controles automáticamente en cada ronda.</p>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin:8px 0 14px;">8 minijuegos distintos con escenarios vivos y mandos adaptativos.</p>
         <button id="btnStartPad" class="btn-start" style="max-width:320px; padding:12px;" disabled>🔄 ENLAZANDO CON TV...</button>
       </div>
       <div id="padGuestWait" style="display:none;">
@@ -347,9 +326,9 @@
       <p style="color:var(--text-muted); font-size:0.95rem;">Prepárate para la siguiente instrucción...</p>
     </div>
 
-    <!-- MANDO 1: JOYSTICK (ESQUIVA LOS LÁSERES) -->
-    <div class="pad-mode-view" id="modeLasers">
-      <div class="mode-instruction">⚡ ¡ESQUIVA LOS LÁSERES!</div>
+    <!-- MANDO 1: JOYSTICK (LÁSERES / SUELO COLOR / BOMBA / IMANES) -->
+    <div class="pad-mode-view" id="modeJoystick">
+      <div class="mode-instruction" id="joyInstruction">⚡ ¡MUÉVETE CON EL JOYSTICK!</div>
       <div class="joystick-zone" id="joystickZone">
         <div class="joystick-knob" id="joystickKnob"></div>
       </div>
@@ -384,41 +363,94 @@
         <span id="lblMashCount">¡GOLPEAR!</span>
       </button>
     </div>
+
+    <!-- MANDO 5: DISPARO ARCO (TIRO AL BLANCO) -->
+    <div class="pad-mode-view" id="modeShoot">
+      <div class="mode-instruction">🏹 ¡DISPARA A LOS BLANCOS!</div>
+      <button class="big-round-btn btn-shoot-tap" id="btnShootTap">
+        <span style="font-size:2.4rem;">🎯</span>
+        <span id="lblShootHits">¡DISPARAR!</span>
+      </button>
+    </div>
   </div>
 
 <script>
   const MICRO_GAMES = [
     {
       id: "lasers",
+      padMode: "joystick",
+      padText: "⚡ ¡ESQUIVA LOS RAYOS LÁSER!",
       icon: "⚡",
-      title: "¡ESQUIVA LOS LÁSERES!",
-      sub: "Muévete rápido antes de que disparen los rayos",
-      duration: 6.5
+      title: "¡LABORATORIO LÁSER!",
+      sub: "Esquiva rayos horizontales, verticales y diagonales",
+      duration: 7.2
+    },
+    {
+      id: "colors",
+      padMode: "joystick",
+      padText: "🎨 ¡CORRE AL COLOR DE LA TV!",
+      icon: "🎨",
+      title: "¡PISTA DISCO DE COLOR!",
+      sub: "Pisa una loseta del color anunciado antes de que caigan",
+      duration: 7.5
+    },
+    {
+      id: "bomb",
+      padMode: "joystick",
+      padText: "💣 ¡CHOCA PARA PASAR LA BOMBA!",
+      icon: "💣",
+      title: "¡PAPA CALIENTE EXPLOSIVA!",
+      sub: "Toca a otro jugador para pasarle la bomba antes de 0",
+      duration: 7.5
+    },
+    {
+      id: "magnets",
+      padMode: "joystick",
+      padText: "🧲 ¡RESISTE EL IMÁN GIGANTE!",
+      icon: "🧲",
+      title: "¡REACTOR MAGNÉTICO!",
+      sub: "El imán alterna entre atraer y repeler hacia los bordes",
+      duration: 7.2
+    },
+    {
+      id: "shoot",
+      padMode: "shoot",
+      padText: "🏹 ¡DISPARA CUANDO PASEN!",
+      icon: "🏹",
+      title: "¡GALERÍA DE TIRO!",
+      sub: "Acierta a los blancos móviles (los dorados valen doble)",
+      duration: 7.2
     },
     {
       id: "shake",
-      icon: "📳",
-      title: "¡AGITA EL CELULAR!",
-      sub: "Haz estallar tu botella de soda hasta el 100%",
-      duration: 6.5
+      padMode: "shake",
+      padText: "📳 ¡AGITA TU SODA COHETE!",
+      icon: "🥤",
+      title: "¡DESPEGUE DE SODA!",
+      sub: "Agita el celular o toca rápido para lanzar tu cohete",
+      duration: 6.8
     },
     {
       id: "clock",
+      padMode: "clock",
+      padText: "⏱️ ¡DETÉN EL RELOJ EN 0.00!",
       icon: "⏱️",
-      title: "¡DETÉN EL RELOJ EN 0.00!",
-      sub: "El reloj desaparecerá a mitad de camino... ¡calcula!",
-      duration: 6.2
+      title: "¡CÁMARA CRONO!",
+      sub: "Los números se ocultarán... ¡calcula el instante exacto!",
+      duration: 6.5
     },
     {
       id: "mash",
-      icon: "🔨",
-      title: "¡ROMPE LA PIÑATA!",
-      sub: "Toca la pantalla lo más rápido posible",
-      duration: 6.0
+      padMode: "mash",
+      padText: "🔨 ¡ROMPE LA PIÑATA!",
+      icon: "🪅",
+      title: "¡FIESTA DE PIÑATA!",
+      sub: "Golpea lo más rápido posible para llevarte el botín",
+      duration: 6.5
     }
   ];
 
-  const TOTAL_ROUNDS = 10;
+  const TOTAL_ROUNDS = 12;
   const params = new URLSearchParams(window.location.search);
   const roomCode = (params.get("room") || "DEMO").toUpperCase();
   const isHost = params.get("host") === "1";
@@ -443,13 +475,16 @@
     let shakeEnergy = 0;
     let clockStopped = false;
     let mashHits = 0;
+    let shootCount = 0;
     let motionEnabled = false;
 
-    function switchPadMode(mode) {
+    function switchPadMode(mode, instructionText = "") {
       currentMode = mode;
       document.querySelectorAll(".pad-mode-view").forEach((el) => el.classList.remove("active"));
-      if (mode === "lasers") {
-        document.getElementById("modeLasers").classList.add("active");
+
+      if (mode === "joystick") {
+        document.getElementById("joyInstruction").textContent = instructionText || "⚡ ¡MUÉVETE CON EL JOYSTICK!";
+        document.getElementById("modeJoystick").classList.add("active");
       } else if (mode === "shake") {
         shakeEnergy = 0;
         document.getElementById("shakeMeterFill").style.width = "0%";
@@ -464,6 +499,10 @@
         mashHits = 0;
         document.getElementById("lblMashCount").textContent = "¡GOLPEAR!";
         document.getElementById("modeMash").classList.add("active");
+      } else if (mode === "shoot") {
+        shootCount = 0;
+        document.getElementById("lblShootHits").textContent = "¡DISPARAR!";
+        document.getElementById("modeShoot").classList.add("active");
       } else {
         document.getElementById("modeWait").classList.add("active");
       }
@@ -566,7 +605,7 @@
           if (msg.round) {
             document.getElementById("waitRoundLabel").textContent = `RONDA ${msg.round} / ${TOTAL_ROUNDS}`;
           }
-          switchPadMode(msg.mode);
+          switchPadMode(msg.mode, msg.padText || "");
         }
         if (msg.type === "BACK_TO_SETUP") {
           switchPadMode("wait");
@@ -611,7 +650,7 @@
     // --- Controles Mando 1: Joystick ---
     const joyZone = document.getElementById("joystickZone");
     const joyKnob = document.getElementById("joystickKnob");
-    const maxRadius = 52;
+    const maxRadius = 54;
     let activeTouchId = null;
 
     function updateJoy(cxClient, cyClient) {
@@ -626,7 +665,7 @@
         dy = (dy / dist) * maxRadius;
       }
       joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-      if (conn && conn.open && currentMode === "lasers") {
+      if (conn && conn.open && currentMode === "joystick") {
         conn.send({
           type: "JOY_INPUT",
           x: Number((dx / maxRadius).toFixed(3)),
@@ -743,14 +782,41 @@
       triggerMash();
     });
     btnMashTap.onclick = triggerMash;
+
+    // --- Controles Mando 5: Disparo ---
+    const btnShootTap = document.getElementById("btnShootTap");
+    function triggerShoot() {
+      if (currentMode !== "shoot") return;
+      shootCount++;
+      document.getElementById("lblShootHits").textContent = `TIRO #${shootCount}`;
+      VisionUI.vibrate(25);
+      if (conn && conn.open) conn.send({ type: "SHOOT_ARROW" });
+    }
+    btnShootTap.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      triggerShoot();
+    });
+    btnShootTap.onclick = triggerShoot;
   }
 
   // =========================================================================
-  // MODO TV (MOTOR DE MICRO-JUEGOS RELÁMPAGO)
+  // MODO TV (MOTOR DE 8 MICRO-JUEGOS DINÁMICOS)
   // =========================================================================
   else {
     document.getElementById("tvScreen").style.display = "block";
     document.getElementById("tvRoomLabel").textContent = roomCode;
+
+    // Renderizar catálogo de 8 minijuegos en portada
+    const previewGrid = document.getElementById("miniPreviewGrid");
+    MICRO_GAMES.forEach((mg) => {
+      const card = document.createElement("div");
+      card.className = "mini-preview-card";
+      card.innerHTML = `
+        <div style="font-size:1.75rem;">${mg.icon}</div>
+        <div style="font-weight:900; font-size:0.85rem; margin-top:3px;">${mg.title.replace(/¡|!/g, "")}</div>
+      `;
+      previewGrid.appendChild(card);
+    });
 
     let savedPlayers = [];
     try { savedPlayers = JSON.parse(sessionStorage.getItem("VISION_PLAYERS") || "[]"); } catch (_) {}
@@ -775,11 +841,15 @@
       joy: { x: 0, y: 0 },
       x: 0,
       y: 0,
+      vx: 0,
+      vy: 0,
       alive: true,
       shakeProgress: 0,
       shakeDoneTime: null,
       clockStoppedAt: null,
-      mashCount: 0
+      mashCount: 0,
+      shootScore: 0,
+      shootCooldown: 0
     }));
 
     const extraConns = [];
@@ -787,20 +857,62 @@
     let peer = null;
     let returningToHub = false;
 
-    // Estados de la partida: 'setup' | 'countdown' | 'banner' | 'playing' | 'round_result' | 'podium'
     let phase = "setup";
     let currentRound = 0;
     let activeGame = MICRO_GAMES[0];
+    let lastGameId = "";
     let phaseTimer = 0;
     let screenShake = 0;
+    let roundQueue = [];
 
-    // Variables específicas de micro-juegos
+    // 1. Láseres
     const lasers = [];
     let laserSpawnTimer = 0;
+
+    // 2. Reloj
     let clockValue = 5.0;
+
+    // 3. Piñata
     let pinataHp = 100;
     let pinataMaxHp = 100;
     let pinataShake = 0;
+
+    // 4. Pista Disco de Color
+    const TILE_PALETTE = [
+      { id: "RED", name: "ROJO", hex: "#ef4444" },
+      { id: "BLUE", name: "AZUL", hex: "#3b82f6" },
+      { id: "GREEN", name: "VERDE", hex: "#22c55e" },
+      { id: "GOLD", name: "AMARILLO", hex: "#facc15" }
+    ];
+    let floorTiles = [];
+    let targetTileColor = TILE_PALETTE[0];
+    let colorCycleTimer = 0;
+    let colorDropPhase = false;
+
+    // 5. Papa Caliente Explosiva
+    let bombHolderIdx = 0;
+    let bombPassCooldown = 0;
+
+    // 6. Reactor Magnético
+    let magnetPolarity = 1; // 1 = atrae al centro, -1 = repele hacia bordes
+    let magnetSwitchTimer = 0;
+
+    // 7. Galería de Tiro
+    const targets = [];
+    const arrows = [];
+    let targetSpawnTimer = 0;
+
+    function buildRoundQueue() {
+      const pool = [...MICRO_GAMES];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      if (pool[0].id === lastGameId && pool.length > 1) {
+        [pool[0], pool[1]] = [pool[1], pool[0]];
+      }
+      return pool;
+    }
 
     function updateScoreHud() {
       const cluster = document.getElementById("tvScoreCluster");
@@ -850,12 +962,38 @@
       }
     }
 
-    function broadcastMode(mode, roundNum) {
+    function broadcastMode(mode, roundNum, padText = "") {
       players.forEach((p) => {
         if (p.conn && p.conn.open) {
-          p.conn.send({ type: "SET_MODE", mode, round: roundNum });
+          p.conn.send({ type: "SET_MODE", mode, round: roundNum, padText });
         }
       });
+    }
+
+    function setupColorFloor() {
+      floorTiles = [];
+      const cols = 6;
+      const rows = 4;
+      const startX = 350;
+      const startY = 200;
+      const tileW = 150;
+      const tileH = 140;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const pal = TILE_PALETTE[(r * 3 + c + Math.floor(Math.random() * 4)) % TILE_PALETTE.length];
+          floorTiles.push({
+            x: startX + c * tileW,
+            y: startY + r * tileH,
+            w: tileW - 8,
+            h: tileH - 8,
+            colorObj: pal,
+            fallen: false
+          });
+        }
+      }
+      targetTileColor = TILE_PALETTE[Math.floor(Math.random() * TILE_PALETTE.length)];
+      colorCycleTimer = 2.6;
+      colorDropPhase = false;
     }
 
     function prepareNextRound() {
@@ -865,46 +1003,71 @@
         return;
       }
 
+      if (roundQueue.length === 0) roundQueue = buildRoundQueue();
+      activeGame = roundQueue.shift();
+      lastGameId = activeGame.id;
+
       document.getElementById("tvRoundPill").textContent = `⚡ RONDA ${currentRound} / ${TOTAL_ROUNDS}`;
-      activeGame = MICRO_GAMES[(currentRound - 1) % MICRO_GAMES.length];
 
       players.forEach((p, idx) => {
-        const spread = (idx - (players.length - 1) / 2) * 160;
-        p.x = STAGE_W / 2 + spread;
-        p.y = STAGE_H / 2 + 40;
+        const ang = (idx / Math.max(1, players.length)) * Math.PI * 2;
+        p.x = STAGE_W / 2 + Math.cos(ang) * 190;
+        p.y = STAGE_H / 2 + 25 + Math.sin(ang) * 140;
+        p.vx = 0;
+        p.vy = 0;
         p.alive = true;
         p.shakeProgress = 0;
         p.shakeDoneTime = null;
         p.clockStoppedAt = null;
         p.mashCount = 0;
+        p.shootScore = 0;
+        p.shootCooldown = 0;
       });
 
       lasers.length = 0;
-      laserSpawnTimer = 0.2;
+      laserSpawnTimer = 0.25;
       clockValue = 4.6 + Math.random() * 0.8;
       pinataMaxHp = Math.max(35, players.length * 26);
       pinataHp = pinataMaxHp;
       pinataShake = 0;
 
+      if (activeGame.id === "colors") {
+        setupColorFloor();
+      } else if (activeGame.id === "bomb") {
+        bombHolderIdx = Math.floor(Math.random() * players.length);
+        bombPassCooldown = 0.5;
+      } else if (activeGame.id === "magnets") {
+        magnetPolarity = 1;
+        magnetSwitchTimer = 2.1;
+      } else if (activeGame.id === "shoot") {
+        targets.length = 0;
+        arrows.length = 0;
+        targetSpawnTimer = 0.1;
+      }
+
       phase = "banner";
-      phaseTimer = 1.7;
+      phaseTimer = 1.65;
       const banner = document.getElementById("microBanner");
       document.getElementById("bannerIcon").textContent = activeGame.icon;
       document.getElementById("bannerTitle").textContent = activeGame.title;
       document.getElementById("bannerSub").textContent = activeGame.sub;
       banner.style.display = "block";
 
-      broadcastMode(activeGame.id, currentRound);
+      broadcastMode(activeGame.padMode, currentRound, activeGame.padText);
     }
 
     function finishRoundAndAwardPoints() {
       phase = "round_result";
-      phaseTimer = 2.0;
+      phaseTimer = 1.9;
       broadcastMode("wait", currentRound);
 
-      if (activeGame.id === "lasers") {
+      if (activeGame.id === "lasers" || activeGame.id === "colors" || activeGame.id === "magnets") {
         players.forEach((p) => {
           if (p.alive) p.score += 100;
+        });
+      } else if (activeGame.id === "bomb") {
+        players.forEach((p, idx) => {
+          if (idx !== bombHolderIdx) p.score += 100;
         });
       } else if (activeGame.id === "shake") {
         const finishers = players
@@ -924,6 +1087,10 @@
         const ranked = [...players].sort((a, b) => b.mashCount - a.mashCount);
         ranked.forEach((p, i) => {
           if (p.mashCount > 0) p.score += Math.max(40, 120 - i * 30);
+        });
+      } else if (activeGame.id === "shoot") {
+        players.forEach((p) => {
+          p.score += p.shootScore;
         });
       }
 
@@ -954,6 +1121,7 @@
 
     function startMarathon() {
       currentRound = 0;
+      roundQueue = buildRoundQueue();
       players.forEach((p) => { p.score = 0; });
       updateScoreHud();
       document.getElementById("introOverlay").style.display = "none";
@@ -1004,7 +1172,9 @@
               if (msg.avatar) p.avatar = msg.avatar;
               if (msg.color) p.color = msg.color;
               updateScoreHud();
-              if (phase !== "setup") conn.send({ type: "SET_MODE", mode: activeGame.id, round: currentRound });
+              if (phase !== "setup") {
+                conn.send({ type: "SET_MODE", mode: activeGame.padMode, round: currentRound, padText: activeGame.padText });
+              }
             }
           }
           if (msg.type === "START_MATCH" && phase === "setup") {
@@ -1056,12 +1226,26 @@
               }
             }
           }
+          if (msg.type === "SHOOT_ARROW" && phase === "playing" && activeGame.id === "shoot") {
+            const p = players.find((it) => it.conn === conn);
+            if (p && p.shootCooldown <= 0) {
+              p.shootCooldown = 0.25;
+              const laneX = 360 + p.idx * (880 / Math.max(1, players.length - 1 || 1));
+              arrows.push({
+                ownerIdx: p.idx,
+                x: laneX,
+                y: 720,
+                vy: -980,
+                color: p.color
+              });
+            }
+          }
         });
       });
     }
     initTvPeer();
 
-    // ==================== BUCLE PRINCIPAL DE RENDERIZADO ====================
+    // ==================== BUCLE PRINCIPAL ====================
     let lastTime = performance.now();
 
     function loop(now) {
@@ -1079,26 +1263,37 @@
       } else if (phase === "playing") {
         phaseTimer -= dt;
 
+        // 1. LÁSERES
         if (activeGame.id === "lasers") {
-          const arenaRect = { x: 340, y: 150, w: 920, h: 620 };
+          const arenaRect = { x: 320, y: 145, w: 960, h: 630 };
           players.forEach((p) => {
             if (!p.alive) return;
-            p.x = Math.max(arenaRect.x + 28, Math.min(arenaRect.x + arenaRect.w - 28, p.x + p.joy.x * 360 * dt));
-            p.y = Math.max(arenaRect.y + 28, Math.min(arenaRect.y + arenaRect.h - 28, p.y + p.joy.y * 360 * dt));
+            p.x = Math.max(arenaRect.x + 28, Math.min(arenaRect.x + arenaRect.w - 28, p.x + p.joy.x * 390 * dt));
+            p.y = Math.max(arenaRect.y + 28, Math.min(arenaRect.y + arenaRect.h - 28, p.y + p.joy.y * 390 * dt));
           });
 
           laserSpawnTimer -= dt;
           if (laserSpawnTimer <= 0) {
-            laserSpawnTimer = 0.72;
-            const horizontal = Math.random() < 0.5;
-            lasers.push({
-              horizontal,
-              pos: horizontal
-                ? arenaRect.y + 50 + Math.random() * (arenaRect.h - 100)
-                : arenaRect.x + 50 + Math.random() * (arenaRect.w - 100),
-              warn: 0.75,
-              fire: 0.35
-            });
+            laserSpawnTimer = 0.62;
+            const kind = Math.random();
+            if (kind < 0.72) {
+              const horizontal = kind < 0.36;
+              lasers.push({
+                type: horizontal ? "H" : "V",
+                pos: horizontal
+                  ? arenaRect.y + 45 + Math.random() * (arenaRect.h - 90)
+                  : arenaRect.x + 45 + Math.random() * (arenaRect.w - 90),
+                warn: 0.72,
+                fire: 0.32
+              });
+            } else {
+              lasers.push({
+                type: Math.random() < 0.5 ? "D1" : "D2",
+                offset: (Math.random() - 0.5) * 340,
+                warn: 0.78,
+                fire: 0.32
+              });
+            }
           }
 
           for (let i = lasers.length - 1; i >= 0; i--) {
@@ -1109,11 +1304,21 @@
               l.fire -= dt;
               players.forEach((p) => {
                 if (!p.alive) return;
-                const hit = l.horizontal ? Math.abs(p.y - l.pos) < 22 : Math.abs(p.x - l.pos) < 22;
+                let hit = false;
+                if (l.type === "H") hit = Math.abs(p.y - l.pos) < 22;
+                else if (l.type === "V") hit = Math.abs(p.x - l.pos) < 22;
+                else if (l.type === "D1") {
+                  const targetY = arenaRect.y + (p.x - arenaRect.x) * (arenaRect.h / arenaRect.w) + l.offset;
+                  hit = Math.abs(p.y - targetY) < 24;
+                } else if (l.type === "D2") {
+                  const targetY = arenaRect.y + arenaRect.h - (p.x - arenaRect.x) * (arenaRect.h / arenaRect.w) + l.offset;
+                  hit = Math.abs(p.y - targetY) < 24;
+                }
+
                 if (hit) {
                   p.alive = false;
                   screenShake = 14;
-                  spawnParticles(p.x, p.y, "#ef4444", 24, 380);
+                  spawnParticles(p.x, p.y, "#ef4444", 26, 380);
                   if (p.conn && p.conn.open) {
                     try { p.conn.send({ type: "VIBRATE", pattern: [90, 40, 120] }); } catch (_) {}
                   }
@@ -1122,13 +1327,176 @@
               if (l.fire <= 0) lasers.splice(i, 1);
             }
           }
-        } else if (activeGame.id === "clock") {
+        }
+
+        // 2. PISTA DISCO DE COLOR
+        else if (activeGame.id === "colors") {
+          const arenaRect = { x: 350, y: 200, w: 900, h: 560 };
+          players.forEach((p) => {
+            if (!p.alive) return;
+            p.x = Math.max(arenaRect.x + 24, Math.min(arenaRect.x + arenaRect.w - 24, p.x + p.joy.x * 410 * dt));
+            p.y = Math.max(arenaRect.y + 24, Math.min(arenaRect.y + arenaRect.h - 24, p.y + p.joy.y * 410 * dt));
+          });
+
+          colorCycleTimer -= dt;
+          if (colorCycleTimer <= 0) {
+            if (!colorDropPhase) {
+              colorDropPhase = true;
+              colorCycleTimer = 1.25;
+              floorTiles.forEach((t) => {
+                if (t.colorObj.id !== targetTileColor.id) t.fallen = true;
+              });
+              screenShake = 10;
+            } else {
+              setupColorFloor();
+            }
+          }
+
+          if (colorDropPhase) {
+            players.forEach((p) => {
+              if (!p.alive) return;
+              const onSafe = floorTiles.some(
+                (t) => !t.fallen && p.x >= t.x - 10 && p.x <= t.x + t.w + 10 && p.y >= t.y - 10 && p.y <= t.y + t.h + 10
+              );
+              if (!onSafe) {
+                p.alive = false;
+                spawnParticles(p.x, p.y, "#38bdf8", 24, 340);
+                if (p.conn && p.conn.open) {
+                  try { p.conn.send({ type: "VIBRATE", pattern: [90, 40, 110] }); } catch (_) {}
+                }
+              }
+            });
+          }
+        }
+
+        // 3. PAPA CALIENTE EXPLOSIVA
+        else if (activeGame.id === "bomb") {
+          if (bombPassCooldown > 0) bombPassCooldown -= dt;
+          const arenaRect = { x: 330, y: 155, w: 940, h: 610 };
+
+          players.forEach((p, idx) => {
+            const spd = idx === bombHolderIdx ? 445 : 375;
+            p.x = Math.max(arenaRect.x + 28, Math.min(arenaRect.x + arenaRect.w - 28, p.x + p.joy.x * spd * dt));
+            p.y = Math.max(arenaRect.y + 28, Math.min(arenaRect.y + arenaRect.h - 28, p.y + p.joy.y * spd * dt));
+          });
+
+          if (bombPassCooldown <= 0 && players.length > 1) {
+            const holder = players[bombHolderIdx];
+            for (let i = 0; i < players.length; i++) {
+              if (i === bombHolderIdx) continue;
+              const other = players[i];
+              if (Math.hypot(holder.x - other.x, holder.y - other.y) < 58) {
+                bombHolderIdx = i;
+                bombPassCooldown = 0.65;
+                screenShake = 10;
+                spawnParticles(other.x, other.y, "#f97316", 22, 320);
+                if (other.conn && other.conn.open) {
+                  try { other.conn.send({ type: "VIBRATE", pattern: [80, 30, 80] }); } catch (_) {}
+                }
+                break;
+              }
+            }
+          }
+
+          if (phaseTimer <= 0.05) {
+            const victim = players[bombHolderIdx];
+            if (victim) {
+              screenShake = 24;
+              spawnParticles(victim.x, victim.y, "#ef4444", 48, 520);
+            }
+          }
+        }
+
+        // 4. REACTOR MAGNÉTICO
+        else if (activeGame.id === "magnets") {
+          const cx = STAGE_W / 2;
+          const cy = STAGE_H / 2 + 25;
+          const maxR = 295;
+
+          magnetSwitchTimer -= dt;
+          if (magnetSwitchTimer <= 0) {
+            magnetPolarity *= -1;
+            magnetSwitchTimer = 2.0;
+            screenShake = 8;
+          }
+
+          players.forEach((p) => {
+            if (!p.alive) return;
+            const dx = cx - p.x;
+            const dy = cy - p.y;
+            const dist = Math.max(20, Math.hypot(dx, dy));
+            const pull = magnetPolarity * 225;
+            p.x += (p.joy.x * 420 + (dx / dist) * pull) * dt;
+            p.y += (p.joy.y * 420 + (dy / dist) * pull) * dt;
+
+            const newDist = Math.hypot(p.x - cx, p.y - cy);
+            if (newDist > maxR || newDist < 42) {
+              p.alive = false;
+              screenShake = 14;
+              spawnParticles(p.x, p.y, "#a855f7", 26, 380);
+              if (p.conn && p.conn.open) {
+                try { p.conn.send({ type: "VIBRATE", pattern: [90, 40, 120] }); } catch (_) {}
+              }
+            }
+          });
+        }
+
+        // 5. GALERÍA DE TIRO
+        else if (activeGame.id === "shoot") {
+          players.forEach((p) => {
+            if (p.shootCooldown > 0) p.shootCooldown -= dt;
+          });
+
+          targetSpawnTimer -= dt;
+          if (targetSpawnTimer <= 0) {
+            targetSpawnTimer = 0.72;
+            const fromLeft = Math.random() < 0.5;
+            const isGold = Math.random() < 0.28;
+            targets.push({
+              x: fromLeft ? 260 : 1340,
+              y: 230 + Math.random() * 260,
+              vx: (fromLeft ? 1 : -1) * (isGold ? 440 : 290),
+              r: isGold ? 28 : 40,
+              points: isGold ? 35 : 15,
+              isGold
+            });
+          }
+
+          for (let t = targets.length - 1; t >= 0; t--) {
+            targets[t].x += targets[t].vx * dt;
+            if (targets[t].x < 210 || targets[t].x > 1390) targets.splice(t, 1);
+          }
+
+          for (let a = arrows.length - 1; a >= 0; a--) {
+            const ar = arrows[a];
+            ar.y += ar.vy * dt;
+            let hitAny = false;
+            for (let t = targets.length - 1; t >= 0; t--) {
+              const tg = targets[t];
+              if (Math.hypot(ar.x - tg.x, ar.y - tg.y) <= tg.r + 14) {
+                const shooter = players[ar.ownerIdx];
+                if (shooter) shooter.shootScore += tg.points;
+                spawnParticles(tg.x, tg.y, tg.isGold ? "#facc15" : ar.color, 20, 340);
+                targets.splice(t, 1);
+                hitAny = true;
+                break;
+              }
+            }
+            if (hitAny || ar.y < 140) arrows.splice(a, 1);
+          }
+        }
+
+        // 6. RELOJ
+        else if (activeGame.id === "clock") {
           clockValue -= dt * 1.15;
           const allStopped = players.every((p) => p.clockStoppedAt !== null);
           if (allStopped || clockValue < -1.2) {
             phaseTimer = 0;
           }
-        } else if (activeGame.id === "mash") {
+        }
+
+        // 7. PIÑATA
+        else if (activeGame.id === "mash") {
           if (pinataShake > 0) pinataShake = Math.max(0, pinataShake - 45 * dt);
           if (pinataHp <= 0) phaseTimer = 0;
         }
@@ -1152,25 +1520,62 @@
         ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
       }
 
-      ctx.fillStyle = "#090d16";
+      // Fondo dinámico según minijuego activo
+      const bgGrad = ctx.createRadialGradient(STAGE_W / 2, STAGE_H / 2, 80, STAGE_W / 2, STAGE_H / 2, 950);
+      if (activeGame.id === "lasers") {
+        bgGrad.addColorStop(0, "#0f172a");
+        bgGrad.addColorStop(1, "#020617");
+      } else if (activeGame.id === "colors") {
+        bgGrad.addColorStop(0, "#1e1b4b");
+        bgGrad.addColorStop(1, "#090d16");
+      } else if (activeGame.id === "bomb") {
+        bgGrad.addColorStop(0, "#451a03");
+        bgGrad.addColorStop(1, "#0c0a09");
+      } else if (activeGame.id === "magnets") {
+        bgGrad.addColorStop(0, "#2e1065");
+        bgGrad.addColorStop(1, "#090d16");
+      } else if (activeGame.id === "shoot") {
+        bgGrad.addColorStop(0, "#064e3b");
+        bgGrad.addColorStop(1, "#022c22");
+      } else if (activeGame.id === "shake") {
+        bgGrad.addColorStop(0, "#172554");
+        bgGrad.addColorStop(1, "#020617");
+      } else {
+        bgGrad.addColorStop(0, "#1e1b4b");
+        bgGrad.addColorStop(1, "#090d16");
+      }
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
+      // Rejilla decorativa animada en el fondo
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+      ctx.lineWidth = 2;
+      const gridShift = (now * 0.03) % 80;
+      for (let gx = gridShift; gx < STAGE_W; gx += 80) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, STAGE_H);
+        ctx.stroke();
+      }
+
+      // Barra de tiempo superior
       if (phase === "playing") {
         const ratio = Math.max(0, phaseTimer / activeGame.duration);
-        ctx.fillStyle = "#1e293b";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
         ctx.beginPath();
-        ctx.roundRect(340, 86, 920, 18, 9);
+        ctx.roundRect(340, 82, 920, 18, 9);
         ctx.fill();
 
         ctx.fillStyle = ratio < 0.3 ? "#ef4444" : "#facc15";
         ctx.beginPath();
-        ctx.roundRect(340, 86, 920 * ratio, 18, 9);
+        ctx.roundRect(340, 82, 920 * ratio, 18, 9);
         ctx.fill();
       }
 
+      // 1. RENDER LÁSERES
       if (activeGame.id === "lasers") {
-        const arenaRect = { x: 340, y: 150, w: 920, h: 620 };
-        ctx.fillStyle = "#111827";
+        const arenaRect = { x: 320, y: 145, w: 960, h: 630 };
+        ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
         ctx.beginPath();
         ctx.roundRect(arenaRect.x, arenaRect.y, arenaRect.w, arenaRect.h, 24);
         ctx.fill();
@@ -1191,35 +1596,159 @@
             ctx.shadowBlur = 24;
           }
           ctx.beginPath();
-          if (l.horizontal) {
+          if (l.type === "H") {
             ctx.moveTo(arenaRect.x + 8, l.pos);
             ctx.lineTo(arenaRect.x + arenaRect.w - 8, l.pos);
-          } else {
+          } else if (l.type === "V") {
             ctx.moveTo(l.pos, arenaRect.y + 8);
             ctx.lineTo(l.pos, arenaRect.y + arenaRect.h - 8);
+          } else if (l.type === "D1") {
+            ctx.moveTo(arenaRect.x + 8, arenaRect.y + l.offset);
+            ctx.lineTo(arenaRect.x + arenaRect.w - 8, arenaRect.y + arenaRect.h + l.offset);
+          } else {
+            ctx.moveTo(arenaRect.x + 8, arenaRect.y + arenaRect.h + l.offset);
+            ctx.lineTo(arenaRect.x + arenaRect.w - 8, arenaRect.y + l.offset);
           }
           ctx.stroke();
           ctx.restore();
         });
 
-        players.forEach((p) => {
-          if (!p.alive) return;
+        drawPlayersCircle(players);
+      }
+
+      // 2. RENDER PISTA DISCO DE COLOR
+      else if (activeGame.id === "colors") {
+        ctx.fillStyle = targetTileColor.hex;
+        ctx.beginPath();
+        ctx.roundRect(620, 118, 360, 56, 16);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.font = "900 28px sans-serif";
+        ctx.fillStyle = targetTileColor.id === "GOLD" ? "#111827" : "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`COLOR: ${targetTileColor.name}`, STAGE_W / 2, 146);
+
+        floorTiles.forEach((t) => {
+          if (t.fallen) return;
+          ctx.fillStyle = t.colorObj.hex;
+          ctx.beginPath();
+          ctx.roundRect(t.x, t.y, t.w, t.h, 14);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.35)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
+
+        drawPlayersCircle(players);
+      }
+
+      // 3. RENDER PAPA CALIENTE EXPLOSIVA
+      else if (activeGame.id === "bomb") {
+        const arenaRect = { x: 330, y: 155, w: 940, h: 610 };
+        ctx.fillStyle = "rgba(28, 25, 23, 0.9)";
+        ctx.beginPath();
+        ctx.roundRect(arenaRect.x, arenaRect.y, arenaRect.w, arenaRect.h, 24);
+        ctx.fill();
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        drawPlayersCircle(players);
+
+        const holder = players[bombHolderIdx];
+        if (holder) {
+          const pulse = 1 + Math.sin(now * 0.025) * 0.2;
           ctx.save();
-          ctx.translate(p.x, p.y);
+          ctx.translate(holder.x, holder.y - 46);
+          ctx.scale(pulse, pulse);
+          ctx.font = "46px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("💣", 0, 0);
+          ctx.restore();
+        }
+      }
+
+      // 4. RENDER REACTOR MAGNÉTICO
+      else if (activeGame.id === "magnets") {
+        const cx = STAGE_W / 2;
+        const cy = STAGE_H / 2 + 25;
+
+        ctx.strokeStyle = magnetPolarity > 0 ? "#38bdf8" : "#f43f5e";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 295, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const waveR = ((now * 0.14) % 250) + 45;
+        ctx.strokeStyle = magnetPolarity > 0 ? "rgba(56, 189, 248, 0.35)" : "rgba(244, 63, 94, 0.35)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, magnetPolarity > 0 ? 295 - waveR + 45 : waveR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = magnetPolarity > 0 ? "#0284c7" : "#e11d48";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "42px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("🧲", cx, cy);
+
+        ctx.font = "900 24px sans-serif";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(magnetPolarity > 0 ? "ATRAYENDO AL CENTRO" : "REPELIENDO AL BORDE", cx, 132);
+
+        drawPlayersCircle(players);
+      }
+
+      // 5. RENDER GALERÍA DE TIRO
+      else if (activeGame.id === "shoot") {
+        targets.forEach((tg) => {
+          ctx.fillStyle = tg.isGold ? "#facc15" : "#ef4444";
+          ctx.beginPath();
+          ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(tg.x, tg.y, tg.r * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        arrows.forEach((ar) => {
+          ctx.strokeStyle = ar.color;
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(ar.x, ar.y);
+          ctx.lineTo(ar.x, ar.y + 34);
+          ctx.stroke();
+        });
+
+        players.forEach((p) => {
+          const laneX = 360 + p.idx * (880 / Math.max(1, players.length - 1 || 1));
           ctx.fillStyle = p.color;
           ctx.beginPath();
-          ctx.arc(0, 0, 24, 0, Math.PI * 2);
+          ctx.roundRect(laneX - 42, 725, 84, 52, 14);
           ctx.fill();
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-          ctx.font = "26px sans-serif";
+          ctx.font = "28px sans-serif";
           ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(p.avatar, 0, 1);
-          ctx.restore();
+          ctx.fillText(p.avatar, laneX, 758);
+          ctx.font = "900 20px sans-serif";
+          ctx.fillStyle = "#facc15";
+          ctx.fillText(`+${p.shootScore}`, laneX, 804);
         });
-      } else if (activeGame.id === "shake") {
+      }
+
+      // 6. RENDER AGITAR SODA
+      else if (activeGame.id === "shake") {
         players.forEach((p, idx) => {
           const cx = 320 + idx * (960 / Math.max(1, players.length - 1 || 1));
           const baseY = 660;
@@ -1250,7 +1779,10 @@
           ctx.fillText(`${p.avatar} ${Math.floor(p.shakeProgress)}%`, 0, 32);
           ctx.restore();
         });
-      } else if (activeGame.id === "clock") {
+      }
+
+      // 7. RENDER RELOJ
+      else if (activeGame.id === "clock") {
         const hidden = clockValue < 2.2 && phase === "playing";
         ctx.fillStyle = "#111827";
         ctx.beginPath();
@@ -1282,7 +1814,10 @@
           ctx.fillStyle = p.clockStoppedAt === null ? "#94a3b8" : "#4ade80";
           ctx.fillText(p.clockStoppedAt === null ? "..." : `${p.clockStoppedAt.toFixed(2)}s`, cx, 630);
         });
-      } else if (activeGame.id === "mash") {
+      }
+
+      // 8. RENDER PIÑATA
+      else if (activeGame.id === "mash") {
         const ox = (Math.random() - 0.5) * pinataShake;
         const oy = (Math.random() - 0.5) * pinataShake;
 
@@ -1312,6 +1847,7 @@
         });
       }
 
+      // Partículas globales
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.x += pt.vx * dt;
@@ -1328,6 +1864,26 @@
       }
 
       ctx.restore();
+    }
+
+    function drawPlayersCircle(list) {
+      list.forEach((p) => {
+        if (!p.alive) return;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, 25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.font = "27px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.avatar, 0, 1);
+        ctx.restore();
+      });
     }
 
     requestAnimationFrame(loop);
