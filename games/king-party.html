@@ -46,18 +46,18 @@
     .score-card {
       background: var(--panel-glass);
       backdrop-filter: blur(10px);
-      border: 2px solid rgba(255, 255, 255, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.22);
       border-left-width: 6px;
       border-radius: 14px;
       padding: 8px 14px;
       min-width: 162px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .score-card.is-king {
       border-color: var(--gold);
-      box-shadow: 0 0 20px rgba(250, 204, 21, 0.45);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.55);
     }
 
     .timer-box {
@@ -70,7 +70,7 @@
       font-weight: 900;
       color: var(--gold);
       text-align: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
     }
 
     .arena-grid {
@@ -85,7 +85,7 @@
     .arena-card {
       background: var(--panel-glass);
       backdrop-filter: blur(10px);
-      border: 2px solid rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.18);
       border-radius: 16px;
       padding: 16px 12px;
       cursor: pointer;
@@ -94,9 +94,9 @@
 
     .arena-card.selected {
       border-color: var(--gold);
-      background: rgba(250, 204, 21, 0.18);
+      background: rgba(250, 204, 21, 0.22);
       transform: translateY(-3px);
-      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.25);
+      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.35);
     }
 
     /* ================= VISTA CELULAR MANDO ================= */
@@ -125,7 +125,7 @@
     .pad-pill {
       background: var(--panel-glass);
       backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
       padding: 6px 12px;
       border-radius: 12px;
       font-weight: 900;
@@ -140,7 +140,7 @@
       width: min(36vh, 172px);
       height: min(36vh, 172px);
       border-radius: 18px;
-      border: 3px solid rgba(250, 204, 21, 0.65);
+      border: 3px solid rgba(250, 204, 21, 0.75);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
       overflow: hidden;
       background: #020617;
@@ -163,7 +163,7 @@
       font-size: 0.62rem;
       font-weight: 900;
       letter-spacing: 1px;
-      color: rgba(255, 255, 255, 0.9);
+      color: rgba(255, 255, 255, 0.95);
       text-shadow: 0 1px 3px #000;
     }
 
@@ -178,7 +178,7 @@
 
     .pad-arena-btn {
       background: var(--panel-glass);
-      border: 2px solid rgba(255, 255, 255, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.18);
       border-radius: 12px;
       padding: 10px 6px;
       color: var(--text-main);
@@ -189,7 +189,7 @@
 
     .pad-arena-btn.selected {
       border-color: var(--gold);
-      background: rgba(250, 204, 21, 0.22);
+      background: rgba(250, 204, 21, 0.25);
     }
 
     .pad-controls {
@@ -209,8 +209,8 @@
       height: 156px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
-      border: 3px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 0 16px rgba(56, 189, 248, 0.2);
+      border: 3px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 0 16px rgba(56, 189, 248, 0.25);
       position: relative;
       pointer-events: auto;
       touch-action: none;
@@ -223,7 +223,7 @@
       width: 112px;
       height: 112px;
       border-radius: 50%;
-      border: 2px dashed rgba(255, 255, 255, 0.2);
+      border: 2px dashed rgba(255, 255, 255, 0.25);
       pointer-events: none;
     }
 
@@ -231,8 +231,8 @@
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fde047 0%, #d97706 85%);
-      border: 3px solid #f8fafc;
+      background: radial-gradient(circle at 30% 30%, #fef08a 0%, #f59e0b 85%);
+      border: 3px solid #ffffff;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
       position: absolute;
       left: 50%;
@@ -258,7 +258,7 @@
 
     .ctrl-btn {
       border-radius: 22px;
-      border: 3px solid rgba(255, 255, 255, 0.24);
+      border: 3px solid rgba(255, 255, 255, 0.28);
       background: var(--panel-glass);
       color: var(--text-main);
       font-weight: 900;
@@ -278,9 +278,9 @@
       width: 98px;
       height: 98px;
       border-radius: 28px;
-      background: linear-gradient(180deg, #ea580c 0%, #c2410c 100%);
-      border-color: #fdba74;
-      box-shadow: 0 6px 0 #7c2d12;
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      border-color: #fed7aa;
+      box-shadow: 0 6px 0 #9a3412;
       flex-direction: column;
       font-size: 1.85rem;
     }
@@ -289,9 +289,9 @@
       width: 82px;
       height: 82px;
       border-radius: 24px;
-      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
-      border-color: #93c5fd;
-      box-shadow: 0 5px 0 #1e3a8a;
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      border-color: #bfdbfe;
+      box-shadow: 0 5px 0 #1e40af;
       flex-direction: column;
       font-size: 1.65rem;
     }
@@ -310,10 +310,10 @@
     }
 
     .btn-power.has-power {
-      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
-      border-color: #fef08a;
+      background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
+      border-color: #fef9c3;
       color: #111827;
-      box-shadow: 0 4px 0 #a16207, 0 0 18px rgba(250, 204, 21, 0.6);
+      box-shadow: 0 4px 0 #a16207, 0 0 20px rgba(250, 204, 21, 0.75);
     }
 
     .sub-lbl {
@@ -414,30 +414,30 @@
       name: "MONTE SAKURA",
       desc: "Jardín imperial con pagoda, estanques koi, jardines zen y cerezos",
       icon: "🌸",
-      skyTop: "#1a355b", skyMid: "#446888", skyHorizon: "#b58e76",
-      fogColor: 0x677e94, sunColor: 0xe5c98b, mountainColor: 0x294059,
-      ground: "#2b5438", hillBase: "#396846", hillMid: "#487a54", stone: "#4f5e70",
-      leaf: 0xba6683, leafShade: 0x914761, torii: 0x8a2222, particle: 0xdba8b7
+      skyTop: "#1d4ed8", skyMid: "#60a5fa", skyHorizon: "#fbcfe8",
+      fogColor: 0x93c5fd, sunColor: 0xfef08a, mountainColor: 0x3b82f6,
+      ground: "#22c55e", hillBase: "#34d399", hillMid: "#4ade80", stone: "#64748b",
+      leaf: 0xf472b6, leafShade: 0xdb2777, torii: 0xdc2626, particle: 0xf9a8d4
     },
     {
       id: 1,
       name: "CRÁTER DRAGÓN",
       desc: "Fortaleza de obsidiana con magma vivo, estatuas dragón y humo",
       icon: "🌋",
-      skyTop: "#140f18", skyMid: "#341b23", skyHorizon: "#6e3025",
-      fogColor: 0x381e24, sunColor: 0xd97736, mountainColor: 0x1e1317,
-      ground: "#211d1c", hillBase: "#312b29", hillMid: "#423a37", stone: "#1a1715",
-      leaf: 0x9a4714, leafShade: 0x6b2b12, torii: 0x9a4714, particle: 0xd99b66
+      skyTop: "#1e1b4b", skyMid: "#7f1d1d", skyHorizon: "#ea580c",
+      fogColor: 0x7c2d12, sunColor: 0xfbbf24, mountainColor: 0x31102f,
+      ground: "#292524", hillBase: "#44403c", hillMid: "#57534e", stone: "#27272a",
+      leaf: 0xf97316, leafShade: 0xc2410c, torii: 0xea580c, particle: 0xfdba74
     },
     {
       id: 2,
       name: "TEMPLO CELESTIAL",
       desc: "Santuario astral flotante con astrolabios, cascadas y obeliscos",
       icon: "⛩️",
-      skyTop: "#0e1729", skyMid: "#1e3254", skyHorizon: "#40607c",
-      fogColor: 0x223452, sunColor: 0xcbd5e1, mountainColor: 0x182742,
-      ground: "#23344b", hillBase: "#304564", hillMid: "#3f5a7f", stone: "#3b495e",
-      leaf: 0x4b779c, leafShade: 0x325775, torii: 0xb56917, particle: 0x9ec5e0
+      skyTop: "#0c4a6e", skyMid: "#0284c7", skyHorizon: "#7dd3fc",
+      fogColor: 0x38bdf8, sunColor: 0xfef08a, mountainColor: 0x1d4ed8,
+      ground: "#1e3a8a", hillBase: "#2563eb", hillMid: "#38bdf8", stone: "#475569",
+      leaf: 0x22d3ee, leafShade: 0x0891b2, torii: 0xf59e0b, particle: 0xbae6fd
     }
   ];
 
@@ -452,8 +452,9 @@
   const roomCode = (params.get("room") || "DEMO").toUpperCase();
   const isHost = params.get("host") === "1";
 
+  // Gradiente anime luminoso para colores vivos y nítidos
   const ANIME_GRADIENT = (() => {
-    const data = new Uint8Array([46, 106, 166, 210]);
+    const data = new Uint8Array([115, 175, 225, 255]);
     const tex = new THREE.DataTexture(data, 4, 1, THREE.LuminanceFormat);
     tex.minFilter = THREE.NearestFilter;
     tex.magFilter = THREE.NearestFilter;
@@ -490,12 +491,12 @@
       for (let i = 0; i < 280; i++) {
         const x = (i * 73) % 512;
         const y = (i * 137) % 512;
-        ctx.fillStyle = i % 3 === 0 ? "rgba(255,255,255,0.06)" : i % 3 === 1 ? "rgba(10,25,14,0.16)" : "rgba(74, 124, 89, 0.14)";
+        ctx.fillStyle = i % 3 === 0 ? "rgba(255,255,255,0.14)" : i % 3 === 1 ? "rgba(6,78,59,0.22)" : "rgba(134, 239, 172, 0.25)";
         ctx.beginPath();
         ctx.ellipse(x, y, 22, 11, (i % 4) * 0.4, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = "rgba(14, 34, 20, 0.36)";
+        ctx.strokeStyle = "rgba(6, 78, 59, 0.45)";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(x, y);
@@ -505,13 +506,13 @@
         ctx.stroke();
 
         if (i % 4 === 0) {
-          ctx.fillStyle = "rgba(219, 148, 173, 0.58)";
+          ctx.fillStyle = "rgba(244, 114, 182, 0.85)";
           ctx.beginPath();
-          ctx.ellipse(x + 6, y - 4, 3.5, 2.0, 0.6, 0, Math.PI * 2);
+          ctx.ellipse(x + 6, y - 4, 4.0, 2.4, 0.6, 0, Math.PI * 2);
           ctx.fill();
         }
       }
-      ctx.fillStyle = "rgba(100, 116, 139, 0.25)";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.35)";
       for (let p = 0; p < 36; p++) {
         const px = (p * 119) % 512;
         const py = (p * 173) % 512;
@@ -523,12 +524,12 @@
       for (let k = 0; k < 105; k++) {
         const rx = (k * 91) % 512;
         const ry = (k * 67) % 512;
-        ctx.fillStyle = k % 2 === 0 ? "rgba(0,0,0,0.26)" : "rgba(255,255,255,0.04)";
+        ctx.fillStyle = k % 2 === 0 ? "rgba(0,0,0,0.3)" : "rgba(251, 146, 60, 0.12)";
         ctx.beginPath();
         ctx.arc(rx, ry, 14 + (k % 15), 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.strokeStyle = "rgba(8, 6, 6, 0.65)";
+      ctx.strokeStyle = "rgba(12, 10, 9, 0.75)";
       ctx.lineWidth = 3.5;
       for (let i = 0; i < 55; i++) {
         const sx = (i * 53) % 512;
@@ -539,25 +540,25 @@
         ctx.lineTo(sx + 16, sy + 44);
         ctx.stroke();
       }
-      ctx.strokeStyle = "rgba(217, 95, 28, 0.52)";
-      ctx.lineWidth = 2.4;
-      for (let j = 0; j < 32; j++) {
+      ctx.strokeStyle = "rgba(249, 115, 22, 0.85)";
+      ctx.lineWidth = 3.0;
+      for (let j = 0; j < 36; j++) {
         const lx = (j * 89) % 512;
         const ly = (j * 61) % 512;
         ctx.beginPath();
         ctx.moveTo(lx, ly);
-        ctx.lineTo(lx + 24, ly + 28);
+        ctx.lineTo(lx + 26, ly + 30);
         ctx.stroke();
       }
     } else if (type === "astral") {
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.35)";
       ctx.lineWidth = 2.5;
       for (let g = 0; g < 512; g += 64) {
         ctx.strokeRect(g + 3, 3, 58, 506);
         ctx.strokeRect(3, g + 3, 506, 58);
       }
-      ctx.strokeStyle = "rgba(202, 160, 32, 0.38)";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.72)";
+      ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(256, 256, 180, 0, Math.PI * 2);
       ctx.stroke();
@@ -565,16 +566,16 @@
       ctx.arc(256, 256, 115, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = "rgba(186, 230, 253, 0.22)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.45)";
+      ctx.lineWidth = 2;
       ctx.beginPath();
       for (let s = 0; s < 44; s++) {
         const sx = (s * 83) % 512;
         const sy = (s * 113) % 512;
         if (s % 4 === 0) ctx.moveTo(sx, sy);
         else ctx.lineTo(sx, sy);
-        ctx.fillStyle = "rgba(226, 232, 240, 0.3)";
-        ctx.fillRect(sx - 1.5, sy - 1.5, 3, 3);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.fillRect(sx - 2, sy - 2, 4, 4);
       }
       ctx.stroke();
     }
@@ -591,19 +592,19 @@
     c.width = 256;
     c.height = 256;
     const ctx = c.getContext("2d");
-    ctx.fillStyle = "#5c1d0c";
+    ctx.fillStyle = "#ea580c";
     ctx.fillRect(0, 0, 256, 256);
 
     for (let i = 0; i < 46; i++) {
       const x = (i * 61) % 256;
       const y = (i * 97) % 256;
-      ctx.fillStyle = i % 2 === 0 ? "#9a3412" : "#b45309";
+      ctx.fillStyle = i % 2 === 0 ? "#facc15" : "#fb923c";
       ctx.beginPath();
       ctx.ellipse(x, y, 22, 10, (i % 5) * 0.6, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.strokeStyle = "#1c1917";
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#431407";
+    ctx.lineWidth = 3.5;
     for (let j = 0; j < 28; j++) {
       const cx = (j * 47) % 256;
       const cy = (j * 83) % 256;
@@ -620,7 +621,7 @@
     return tex;
   }
 
-  function createStairTexture(stoneHex, trimHex, stepAccentHex = "rgba(255,255,255,0.12)") {
+  function createStairTexture(stoneHex, trimHex, stepAccentHex = "rgba(255,255,255,0.22)") {
     const c = document.createElement("canvas");
     c.width = 256;
     c.height = 512;
@@ -644,7 +645,7 @@
     ctx.fillRect(0, 0, 18, 512);
     ctx.fillRect(238, 0, 18, 512);
 
-    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.fillStyle = "rgba(255,255,255,0.25)";
     ctx.fillRect(18, 0, 4, 512);
     ctx.fillRect(234, 0, 4, 512);
 
@@ -662,7 +663,7 @@
     for (let i = 0; i < 85; i++) {
       const x = (i * 37) % 128;
       const y = (i * 71) % 128;
-      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.15)" : "rgba(0,0,0,0.16)";
+      ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.26)" : "rgba(0,0,0,0.14)";
       ctx.beginPath();
       ctx.ellipse(x, y, 7, 4, (i % 5) * 0.5, 0, Math.PI * 2);
       ctx.fill();
@@ -691,20 +692,20 @@
     const ctx = c.getContext("2d");
     ctx.clearRect(0, 0, 512, 512);
 
-    ctx.strokeStyle = "rgba(217, 165, 24, 0.85)";
-    ctx.lineWidth = 10;
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.96)";
+    ctx.lineWidth = 11;
     ctx.beginPath();
     ctx.arc(256, 256, 236, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = "rgba(234, 198, 68, 0.6)";
-    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(254, 240, 138, 0.85)";
+    ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.arc(256, 256, 196, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = "rgba(217, 165, 24, 0.45)";
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.72)";
+    ctx.lineWidth = 5;
     for (let rot = 0; rot < 2; rot++) {
       ctx.beginPath();
       for (let i = 0; i <= 4; i++) {
@@ -718,8 +719,8 @@
     }
 
     const grd = ctx.createRadialGradient(256, 256, 10, 256, 256, 230);
-    grd.addColorStop(0, "rgba(217, 165, 24, 0.2)");
-    grd.addColorStop(1, "rgba(217, 165, 24, 0.02)");
+    grd.addColorStop(0, "rgba(250, 204, 21, 0.36)");
+    grd.addColorStop(1, "rgba(250, 204, 21, 0.06)");
     ctx.fillStyle = grd;
     ctx.beginPath();
     ctx.arc(256, 256, 234, 0, Math.PI * 2);
@@ -763,7 +764,7 @@
       ctx.lineTo(cx + 22, 42);
       ctx.stroke();
 
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.ellipse(cx, 66, 19, 22, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -802,7 +803,7 @@
       });
     }
 
-    ctx.fillStyle = "rgba(244, 114, 182, 0.35)";
+    ctx.fillStyle = "rgba(244, 114, 182, 0.48)";
     ctx.beginPath();
     ctx.ellipse(54, 92, 10, 5, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -1017,9 +1018,9 @@
     const g = new THREE.Group();
     const redMat = animeMat(redHex);
     const roofMat = animeMat(roofHex);
-    const goldMat = animeMat(0xb56917);
+    const goldMat = animeMat(0xfacc15);
 
-    const base = new THREE.Mesh(new THREE.BoxGeometry(13, 4.0, 13), animeMat(0x475569));
+    const base = new THREE.Mesh(new THREE.BoxGeometry(13, 4.0, 13), animeMat(0x64748b));
     base.position.y = 2.0;
     g.add(base);
 
@@ -1052,7 +1053,7 @@
   function createToriiGate(colorHex) {
     const g = new THREE.Group();
     const mat = animeMat(colorHex);
-    const dark = animeMat(0x181c28);
+    const dark = animeMat(0x1e293b);
 
     const pLGeo = new THREE.CylinderGeometry(0.62, 0.78, 10.5, 10);
     const pL = new THREE.Mesh(pLGeo, mat);
@@ -1086,18 +1087,18 @@
   function createKoiPondWithBridge() {
     const g = new THREE.Group();
     const rimGeo = new THREE.CylinderGeometry(4.8, 5.1, 0.45, 20);
-    const rim = new THREE.Mesh(rimGeo, animeMat(0x526072));
+    const rim = new THREE.Mesh(rimGeo, animeMat(0x64748b));
     rim.position.y = 0.22;
     addAnimeOutline(rim, rimGeo, 1.04);
 
     const water = new THREE.Mesh(
       new THREE.CylinderGeometry(4.25, 4.25, 0.48, 20),
-      animeMat(0x366987)
+      animeMat(0x38bdf8)
     );
     water.position.y = 0.24;
 
-    const padMat = animeMat(0x3d6b4a);
-    const lotusMat = animeMat(0xdba8b7);
+    const padMat = animeMat(0x22c55e);
+    const lotusMat = animeMat(0xf472b6);
     [[-1.6, 1.2], [1.8, -1.1], [-0.9, -1.9]].forEach(([px, pz]) => {
       const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.08, 10), padMat);
       pad.position.set(px, 0.5, pz);
@@ -1107,7 +1108,7 @@
     });
 
     const koiGroup = new THREE.Group();
-    const koiBody = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.85, 6), animeMat(0xea580c));
+    const koiBody = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.85, 6), animeMat(0xf97316));
     koiBody.rotation.z = Math.PI / 2;
     koiBody.position.set(2.2, 0.54, 0);
     koiGroup.add(koiBody);
@@ -1115,12 +1116,12 @@
     g.userData.koiGroup = koiGroup;
 
     const deckGeo = new THREE.BoxGeometry(2.1, 0.28, 9.2);
-    const deck = new THREE.Mesh(deckGeo, animeMat(0x872323));
+    const deck = new THREE.Mesh(deckGeo, animeMat(0xdc2626));
     deck.position.y = 0.72;
     addAnimeOutline(deck, deckGeo, 1.04);
 
     const railGeo = new THREE.BoxGeometry(0.18, 0.75, 9.0);
-    const rL = new THREE.Mesh(railGeo, animeMat(0x872323));
+    const rL = new THREE.Mesh(railGeo, animeMat(0xdc2626));
     rL.position.set(-0.92, 1.15, 0);
     const rR = rL.clone();
     rR.position.x = 0.92;
@@ -1132,21 +1133,21 @@
   function createZenSandGarden() {
     const g = new THREE.Group();
     const frameGeo = new THREE.BoxGeometry(7.2, 0.38, 7.2);
-    const frame = new THREE.Mesh(frameGeo, animeMat(0x475569));
+    const frame = new THREE.Mesh(frameGeo, animeMat(0x64748b));
     frame.position.y = 0.19;
     addAnimeOutline(frame, frameGeo, 1.03);
 
-    const sand = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.42, 6.5), animeMat(0xd6d3d1));
+    const sand = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.42, 6.5), animeMat(0xfef3c7));
     sand.position.y = 0.21;
 
     const rockGeo = new THREE.DodecahedronGeometry(1.05, 0);
-    const rock = new THREE.Mesh(rockGeo, animeMat(0x334155));
+    const rock = new THREE.Mesh(rockGeo, animeMat(0x475569));
     rock.position.set(0.6, 0.85, -0.4);
     addAnimeOutline(rock, rockGeo, 1.05);
 
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(1.45, 1.65, 20),
-      new THREE.MeshBasicMaterial({ color: 0xa8a29e, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide })
     );
     ring.rotation.x = -Math.PI / 2;
     ring.position.set(0.6, 0.44, -0.4);
@@ -1177,8 +1178,8 @@
 
   function createBambooCluster() {
     const g = new THREE.Group();
-    const stalkMat = animeMat(0x4d7c47);
-    const leafMat = animeMat(0x3b6336);
+    const stalkMat = animeMat(0x4ade80);
+    const leafMat = animeMat(0x16a34a);
     [
       [-0.4, 0.2, 6.8, 0.05],
       [0.3, -0.3, 8.1, -0.04],
@@ -1237,11 +1238,11 @@
     addAnimeOutline(col, colGeo, 1.05);
 
     const wingGeo = new THREE.BoxGeometry(3.8, 1.1, 0.5);
-    const wings = new THREE.Mesh(wingGeo, animeMat(0x44403c));
+    const wings = new THREE.Mesh(wingGeo, animeMat(0x57534e));
     wings.position.y = 7.6;
     addAnimeOutline(wings, wingGeo, 1.05);
 
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.0, 1.4, 6), animeMat(0x5c2b12));
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.0, 1.4, 6), animeMat(0x9a3412));
     bowl.position.y = 10.1;
 
     const flame = new THREE.Mesh(new THREE.OctahedronGeometry(1.25, 0), animeMat(fireHex));
@@ -1253,11 +1254,11 @@
 
   function createDragonStatue() {
     const g = new THREE.Group();
-    const bodyMat = animeMat(0x292524);
-    const hornMat = animeMat(0xb56917);
+    const bodyMat = animeMat(0x44403c);
+    const hornMat = animeMat(0xf59e0b);
 
     const pedGeo = new THREE.BoxGeometry(4.4, 2.0, 4.4);
-    const ped = new THREE.Mesh(pedGeo, animeMat(0x1c1917));
+    const ped = new THREE.Mesh(pedGeo, animeMat(0x292524));
     ped.position.y = 1.0;
     addAnimeOutline(ped, pedGeo, 1.03);
 
@@ -1292,11 +1293,11 @@
   function createVolcanicCrater() {
     const g = new THREE.Group();
     const coneGeo = new THREE.CylinderGeometry(1.6, 3.5, 1.8, 10, 1, true);
-    const cone = new THREE.Mesh(coneGeo, animeMat(0x292524));
+    const cone = new THREE.Mesh(coneGeo, animeMat(0x44403c));
     cone.position.y = 0.9;
     addAnimeOutline(cone, coneGeo, 1.04);
 
-    const core = new THREE.Mesh(new THREE.CircleGeometry(1.55, 10), animeMat(0x9a3412));
+    const core = new THREE.Mesh(new THREE.CircleGeometry(1.55, 10), animeMat(0xf97316));
     core.rotation.x = -Math.PI / 2;
     core.position.y = 1.65;
     g.add(cone, core);
@@ -1335,7 +1336,7 @@
     ring.rotation.x = Math.PI / 2;
     ring.position.y = 8.8;
 
-    const topGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), animeMat(0x7dd3fc));
+    const topGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), animeMat(0x38bdf8));
     topGem.position.y = 12.4;
 
     g.add(ob, ring, topGem);
@@ -1349,7 +1350,7 @@
     addAnimeOutline(top, topGeo, 1.04);
 
     const spikeGeo = new THREE.ConeGeometry(3.4, 5.2, 6);
-    const spike = new THREE.Mesh(spikeGeo, animeMat(0x26364d));
+    const spike = new THREE.Mesh(spikeGeo, animeMat(0x3b82f6));
     spike.rotation.x = Math.PI;
     spike.position.y = -3.3;
     addAnimeOutline(spike, spikeGeo, 1.04);
@@ -1359,7 +1360,7 @@
 
     const waterfall = new THREE.Mesh(
       new THREE.PlaneGeometry(1.6, 11),
-      new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
     );
     waterfall.position.set(0, -5.8, 3.4);
 
@@ -1381,7 +1382,7 @@
     lintel.position.set(0, 8.5, 0);
     addAnimeOutline(lintel, lintelGeo, 1.04);
 
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), animeMat(0x7dd3fc));
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), animeMat(0x38bdf8));
     gem.position.set(0, 6.8, 0);
     g.add(pL, pR, lintel, gem);
     return g;
@@ -1389,7 +1390,7 @@
 
   function createAnimeTree(leafHex, shadeHex) {
     const g = new THREE.Group();
-    const barkMat = animeMat(0x4a2c18);
+    const barkMat = animeMat(0x78350f);
     const leafTex = createAnimeFoliageTexture(leafHex);
     const shadeTex = createAnimeFoliageTexture(shadeHex);
 
@@ -1418,17 +1419,18 @@
   function buildArenaScene(scene, arena) {
     while (scene.children.length > 0) scene.remove(scene.children[0]);
     scene.background = createAnimeSkyTexture(arena.skyTop, arena.skyMid, arena.skyHorizon);
-    scene.fog = new THREE.Fog(arena.fogColor, 210, 520);
+    scene.fog = new THREE.Fog(arena.fogColor, 260, 580);
 
-    const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 0.72);
+    // Iluminación vibrante estilo anime
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x334155, 1.05);
     scene.add(hemi);
-    const dir = new THREE.DirectionalLight(0xfef3c7, 0.56);
+    const dir = new THREE.DirectionalLight(0xfffbeb, 1.15);
     dir.position.set(85, 145, 75);
     scene.add(dir);
 
     const sun = new THREE.Mesh(
       new THREE.CircleGeometry(30, 32),
-      new THREE.MeshBasicMaterial({ color: arena.sunColor, transparent: true, opacity: 0.72 })
+      new THREE.MeshBasicMaterial({ color: arena.sunColor, transparent: true, opacity: 0.9 })
     );
     sun.position.set(-48, 60, -195);
     scene.add(sun);
@@ -1476,8 +1478,8 @@
       pagoda.position.set(0, 0, -82);
       scene.add(pagoda);
 
-      const stairMat = animeMat(0xffffff, createStairTexture("#526072", "#872323"));
-      const railMat = animeMat(0x872323);
+      const stairMat = animeMat(0xffffff, createStairTexture("#64748b", "#dc2626"));
+      const railMat = animeMat(0xdc2626);
 
       [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach((ang) => {
         scene.add(createExactSlopeMesh(27.2, 4.2, 38.0, 0.0, 9.4, ang, stairMat, railMat, true));
@@ -1526,7 +1528,7 @@
         bamboo.position.set(Math.cos(ang + 0.16) * 48, 0, Math.sin(ang + 0.16) * 48);
         scene.add(bamboo);
 
-        const rock = createMossRockCluster(arena.stone, 0x3d6b4a);
+        const rock = createMossRockCluster(arena.stone, 0x22c55e);
         rock.position.set(Math.cos(ang - 0.16) * 42, 0, Math.sin(ang - 0.16) * 42);
         scene.add(rock);
       }
@@ -1539,7 +1541,7 @@
 
       const pit = new THREE.Mesh(
         new THREE.CylinderGeometry(28.5, 28.5, 2.7, 36),
-        animeMat(0x1c1917)
+        animeMat(0x27272a)
       );
       pit.position.y = 2.55;
       scene.add(pit);
@@ -1559,18 +1561,18 @@
       addAnimeOutline(center, centerGeo, 1.02);
       scene.add(center);
 
-      const bridgeMat = animeMat(0xffffff, createStairTexture("#332d2b", "#b56917"));
-      const railMat = animeMat(0xb56917);
+      const bridgeMat = animeMat(0xffffff, createStairTexture("#57534e", "#f59e0b"));
+      const railMat = animeMat(0xf59e0b);
 
       [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach((ang) => {
         scene.add(createExactSlopeMesh(13.0, 7.6, 30.0, 3.8, 9.8, ang, bridgeMat, railMat, false));
 
-        const arch = createAstralArch(0x1c1917, 0x9a4714);
+        const arch = createAstralArch(0x292524, 0xf97316);
         arch.position.set(Math.sin(ang) * 31.5, 3.8, Math.cos(ang) * 31.5);
         arch.rotation.y = ang;
         scene.add(arch);
 
-        const banner = createSamuraiBanner(0x991b1b);
+        const banner = createSamuraiBanner(0xef4444);
         const bx = Math.sin(ang + 0.4) * 12.2;
         const bz = Math.cos(ang + 0.4) * 12.2;
         banner.position.set(bx, 7.6, bz);
@@ -1587,7 +1589,7 @@
         for (let s = 0; s < 3; s++) {
           const puff = new THREE.Mesh(
             new THREE.DodecahedronGeometry(1.1, 0),
-            new THREE.MeshBasicMaterial({ color: 0x44403c, transparent: true, opacity: 0.45 })
+            new THREE.MeshBasicMaterial({ color: 0x78716c, transparent: true, opacity: 0.45 })
           );
           puff.position.set(cx, 5.8 + s * 3.0, cz);
           scene.add(puff);
@@ -1609,11 +1611,11 @@
           scene.add(pillar);
         }
 
-        const crystal = createMagmaCrystalCluster(0xc2410c, 0x1c1917);
+        const crystal = createMagmaCrystalCluster(0xf97316, 0x292524);
         crystal.position.set(Math.cos(ang + 0.2) * 49, 3.8, Math.sin(ang + 0.2) * 49);
         scene.add(crystal);
 
-        const rock = createMossRockCluster(0x292524, 0x44403c);
+        const rock = createMossRockCluster(0x44403c, 0x78716c);
         rock.position.set(Math.cos(ang - 0.2) * 46, 3.8, Math.sin(ang - 0.2) * 46);
         scene.add(rock);
       }
@@ -1627,7 +1629,7 @@
 
       const astroRing1 = new THREE.Mesh(
         new THREE.TorusGeometry(62, 0.45, 6, 48),
-        animeMat(0xb56917)
+        animeMat(0xfacc15)
       );
       astroRing1.rotation.x = Math.PI / 2;
       astroRing1.position.y = -1.2;
@@ -1648,13 +1650,13 @@
       addAnimeOutline(topOct, topOctGeo, 1.02);
       scene.add(topOct);
 
-      const crystalMat = animeMat(0xffffff, createStairTexture("#3b6c94", "#b56917", "rgba(186,230,253,0.28)"));
-      const goldRail = animeMat(0xb56917);
+      const crystalMat = animeMat(0xffffff, createStairTexture("#38bdf8", "#facc15", "rgba(255,255,255,0.35)"));
+      const goldRail = animeMat(0xfacc15);
 
       [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach((ang) => {
         scene.add(createExactSlopeMesh(25.0, 4.4, 36.2, 0.0, 9.6, ang, crystalMat, goldRail, true));
 
-        const arch = createAstralArch(arena.stone, 0xb56917);
+        const arch = createAstralArch(arena.stone, 0xfacc15);
         arch.position.set(Math.sin(ang) * 38.5, 0, Math.cos(ang) * 38.5);
         arch.rotation.y = ang;
         scene.add(arch);
@@ -1663,7 +1665,7 @@
       [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4].forEach((ang) => {
         scene.add(createExactSlopeMesh(11.2, 8.8, 21.4, 4.4, 9.0, ang, crystalMat, goldRail, true));
 
-        const banner = createSamuraiBanner(0x2563eb);
+        const banner = createSamuraiBanner(0x38bdf8);
         const bx = Math.sin(ang + 0.35) * 11.2;
         const bz = Math.cos(ang + 0.35) * 11.2;
         banner.position.set(bx, 8.8, bz);
@@ -1676,16 +1678,16 @@
         ob.position.set(Math.sin(ang) * 44, 0, Math.cos(ang) * 44);
         scene.add(ob);
 
-        const crystal = createMagmaCrystalCluster(0x5b8fb9, 0x334155);
+        const crystal = createMagmaCrystalCluster(0x22d3ee, 0x3b82f6);
         crystal.position.set(Math.sin(ang + 0.22) * 48, 0, Math.cos(ang + 0.22) * 48);
         scene.add(crystal);
 
-        const lantern = createStoneLantern(arena.stone, 0x9ec5e0);
+        const lantern = createStoneLantern(arena.stone, 0x7dd3fc);
         lantern.position.set(Math.sin(ang - 0.22) * 42, 0, Math.cos(ang - 0.22) * 42);
         scene.add(lantern);
 
         if (i % 2 === 1) {
-          const island = createFloatingSatelliteIsland(arena.stone, 0xb56917);
+          const island = createFloatingSatelliteIsland(arena.stone, 0xfacc15);
           island.position.set(Math.sin(ang) * 65, 2.5, Math.cos(ang) * 65);
           island.rotation.y = ang;
           scene.add(island);
@@ -1694,9 +1696,9 @@
     }
 
     const particles = [];
-    const pMat = new THREE.MeshBasicMaterial({ color: arena.particle, transparent: true, opacity: 0.65, depthWrite: false });
+    const pMat = new THREE.MeshBasicMaterial({ color: arena.particle, transparent: true, opacity: 0.8, depthWrite: false });
     for (let p = 0; p < 54; p++) {
-      const pt = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.1), pMat);
+      const pt = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.12), pMat);
       pt.position.set(
         (Math.random() - 0.5) * 102,
         2 + Math.random() * 28,
@@ -1716,9 +1718,9 @@
     const beamMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(8.2, 8.2, 11, 24, 1, true),
       new THREE.MeshBasicMaterial({
-        color: 0xd97706,
+        color: 0xfacc15,
         transparent: true,
-        opacity: 0.08,
+        opacity: 0.15,
         side: THREE.DoubleSide,
         depthWrite: false
       })
@@ -1727,7 +1729,7 @@
 
     const crownMesh = new THREE.Mesh(
       new THREE.OctahedronGeometry(1.35, 0),
-      animeMat(0xd9a518)
+      animeMat(0xfacc15)
     );
     crownMesh.position.y = 6.2;
     addAnimeOutline(crownMesh, new THREE.OctahedronGeometry(1.35, 0), 1.08);
@@ -1740,12 +1742,12 @@
     [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach((ang) => {
       const boxGroup = new THREE.Group();
       const cubeGeo = new THREE.BoxGeometry(2.1, 1.8, 2.1);
-      const cube = new THREE.Mesh(cubeGeo, animeMat(0x872323));
+      const cube = new THREE.Mesh(cubeGeo, animeMat(0xef4444));
       addAnimeOutline(cube, cubeGeo, 1.07);
 
       const band = new THREE.Mesh(
         new THREE.BoxGeometry(2.25, 0.45, 2.25),
-        animeMat(0xb56917)
+        animeMat(0xfacc15)
       );
       boxGroup.add(cube, band);
       const bx = Math.cos(ang + Math.PI / 4) * 23;
@@ -1761,28 +1763,28 @@
   // ==================== HÉROE CHIBI 3D SEGÚN EL ICONO ELEGIDO EN EL HUB ====================
   function resolveCharacterProfile(avatarEmoji, fallbackColor) {
     const map = {
-      "🦊": { species: "FOX", body: 0xea580c, head: 0xf97316, ear: 0xea580c, earInner: 0xfef3c7, snout: 0xfef3c7, tail: 0xf97316 },
-      "🐼": { species: "PANDA", body: 0x1e293b, head: 0xf8fafc, ear: 0x111521, earInner: 0x334155, snout: 0xf8fafc, tail: 0xf8fafc },
-      "🐯": { species: "TIGER", body: 0xf59e0b, head: 0xfbbf24, ear: 0xf59e0b, earInner: 0x111521, snout: 0xfef3c7, tail: 0xf59e0b },
-      "🦁": { species: "LION", body: 0xd97706, head: 0xfbbf24, ear: 0xd97706, earInner: 0xfef3c7, snout: 0xfef3c7, tail: 0xd97706 },
-      "🐸": { species: "FROG", body: 0x16a34a, head: 0x22c55e, ear: 0x22c55e, earInner: 0xf8fafc, snout: 0x86efac, tail: null },
-      "🐵": { species: "MONKEY", body: 0x78350f, head: 0x92400e, ear: 0x92400e, earInner: 0xfde68a, snout: 0xfde68a, tail: 0x78350f },
-      "🐶": { species: "DOG", body: 0xb45309, head: 0xd97706, ear: 0x78350f, earInner: 0x78350f, snout: 0xfef3c7, tail: 0xd97706 },
-      "🐱": { species: "CAT", body: 0xeab308, head: 0xfacc15, ear: 0xeab308, earInner: 0xfda4af, snout: 0xfef9c3, tail: 0xeab308 },
-      "🐰": { species: "RABBIT", body: 0xf1f5f9, head: 0xffffff, ear: 0xffffff, earInner: 0xfda4af, snout: 0xf8fafc, tail: 0xffffff },
-      "🐻": { species: "BEAR", body: 0x78350f, head: 0x92400e, ear: 0x78350f, earInner: 0xd97706, snout: 0xfde68a, tail: 0x78350f },
-      "🐨": { species: "KOALA", body: 0x64748b, head: 0x94a3b8, ear: 0x64748b, earInner: 0xf1f5f9, snout: 0x1e293b, tail: null },
-      "🐺": { species: "WOLF", body: 0x334155, head: 0x475569, ear: 0x334155, earInner: 0x94a3b8, snout: 0xcbd5e1, tail: 0x475569 },
-      "🐉": { species: "DRAGON", body: 0x15803d, head: 0x16a34a, ear: 0xb56917, earInner: 0xfacc15, snout: 0x4ade80, tail: 0x16a34a },
-      "🤖": { species: "ROBOT", body: 0x475569, head: 0x94a3b8, ear: 0x38bdf8, earInner: 0x38bdf8, snout: 0x334155, tail: null },
-      "👾": { species: "ALIEN", body: 0x6d28d9, head: 0x8b5cf6, ear: 0x38bdf8, earInner: 0x38bdf8, snout: null, tail: null },
-      "👑": { species: "KING", body: fallbackColor, head: 0xf5d0b5, ear: 0xd9a518, earInner: 0xd9a518, snout: null, tail: null },
-      "👽": { species: "ALIEN", body: 0x4d7c0f, head: 0x84cc16, ear: 0x84cc16, earInner: 0xecfccb, snout: null, tail: null }
+      "🦊": { species: "FOX", body: 0xf97316, head: 0xfb923c, ear: 0xf97316, earInner: 0xfef3c7, snout: 0xfef3c7, tail: 0xfb923c },
+      "🐼": { species: "PANDA", body: 0x1e293b, head: 0xffffff, ear: 0x111521, earInner: 0x475569, snout: 0xffffff, tail: 0xffffff },
+      "🐯": { species: "TIGER", body: 0xf59e0b, head: 0xfacc15, ear: 0xf59e0b, earInner: 0x111521, snout: 0xfef3c7, tail: 0xf59e0b },
+      "🦁": { species: "LION", body: 0xeab308, head: 0xfde047, ear: 0xeab308, earInner: 0xfef3c7, snout: 0xfef3c7, tail: 0xeab308 },
+      "🐸": { species: "FROG", body: 0x16a34a, head: 0x4ade80, ear: 0x4ade80, earInner: 0xffffff, snout: 0x86efac, tail: null },
+      "🐵": { species: "MONKEY", body: 0x92400e, head: 0xb45309, ear: 0xb45309, earInner: 0xfde68a, snout: 0xfde68a, tail: 0x92400e },
+      "🐶": { species: "DOG", body: 0xd97706, head: 0xf59e0b, ear: 0x92400e, earInner: 0x92400e, snout: 0xfef3c7, tail: 0xf59e0b },
+      "🐱": { species: "CAT", body: 0xfacc15, head: 0xfef08a, ear: 0xfacc15, earInner: 0xf472b6, snout: 0xfef9c3, tail: 0xfacc15 },
+      "🐰": { species: "RABBIT", body: 0xf8fafc, head: 0xffffff, ear: 0xffffff, earInner: 0xf472b6, snout: 0xffffff, tail: 0xffffff },
+      "🐻": { species: "BEAR", body: 0x92400e, head: 0xb45309, ear: 0x92400e, earInner: 0xf59e0b, snout: 0xfde68a, tail: 0x92400e },
+      "🐨": { species: "KOALA", body: 0x64748b, head: 0x94a3b8, ear: 0x64748b, earInner: 0xf8fafc, snout: 0x1e293b, tail: null },
+      "🐺": { species: "WOLF", body: 0x475569, head: 0x64748b, ear: 0x475569, earInner: 0xcbd5e1, snout: 0xe2e8f0, tail: 0x64748b },
+      "🐉": { species: "DRAGON", body: 0x16a34a, head: 0x22c55e, ear: 0xfacc15, earInner: 0xfef08a, snout: 0x86efac, tail: 0x22c55e },
+      "🤖": { species: "ROBOT", body: 0x64748b, head: 0x94a3b8, ear: 0x38bdf8, earInner: 0x38bdf8, snout: 0x334155, tail: null },
+      "👾": { species: "ALIEN", body: 0x7c3aed, head: 0xa78bfa, ear: 0x38bdf8, earInner: 0x38bdf8, snout: null, tail: null },
+      "👑": { species: "KING", body: fallbackColor, head: 0xffedd5, ear: 0xfacc15, earInner: 0xfacc15, snout: null, tail: null },
+      "👽": { species: "ALIEN", body: 0x65a30d, head: 0xa3e635, ear: 0xa3e635, earInner: 0xf7fee7, snout: null, tail: null }
     };
     return map[avatarEmoji] || {
       species: "DEFAULT",
       body: fallbackColor,
-      head: 0xf5d0b5,
+      head: 0xffedd5,
       ear: fallbackColor,
       earInner: 0xfef3c7,
       snout: null,
@@ -1799,8 +1801,8 @@
     const earMat = animeMat(prof.ear);
     const earInnerMat = animeMat(prof.earInner);
     const darkMat = animeMat(0x141824);
-    const clothMat = animeMat(0xe2e8f0);
-    const goldMat = animeMat(0xb56917);
+    const clothMat = animeMat(0xffffff);
+    const goldMat = animeMat(0xfacc15);
 
     const groundShadow = new THREE.Mesh(
       new THREE.CircleGeometry(1.38, 18),
@@ -1942,7 +1944,7 @@
       });
     } else if (prof.species === "LION") {
       const maneGeo = new THREE.TorusGeometry(1.25, 0.48, 8, 18);
-      const mane = new THREE.Mesh(maneGeo, animeMat(0x78350f));
+      const mane = new THREE.Mesh(maneGeo, animeMat(0x92400e));
       mane.position.set(0, 3.48, -0.15);
       addAnimeOutline(mane, maneGeo, 1.05);
       g.add(mane);
@@ -2003,25 +2005,25 @@
 
     const aura = new THREE.Mesh(
       new THREE.RingGeometry(1.3, 1.68, 24),
-      new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.72, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false })
     );
     aura.rotation.x = -Math.PI / 2;
     aura.position.y = 0.08;
 
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(0.72, 1.1, 5), animeMat(0xd9a518));
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(0.72, 1.1, 5), animeMat(0xfacc15));
     crown.position.y = 5.95;
     crown.visible = false;
 
     const shield = new THREE.Mesh(
       new THREE.CylinderGeometry(2.05, 2.05, 3.8, 6, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.35, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45, depthWrite: false })
     );
     shield.position.y = 2.0;
     shield.visible = false;
 
     const titanAura = new THREE.Mesh(
       new THREE.RingGeometry(1.75, 2.35, 16),
-      new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false })
     );
     titanAura.rotation.x = -Math.PI / 2;
     titanAura.position.y = 0.14;
@@ -2029,7 +2031,7 @@
 
     const speedAura = new THREE.Mesh(
       new THREE.TorusGeometry(1.55, 0.12, 6, 18),
-      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.85, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.9, depthWrite: false })
     );
     speedAura.rotation.x = Math.PI / 2;
     speedAura.position.y = 0.45;
@@ -2116,7 +2118,7 @@
     const renderer = new THREE.WebGLRenderer({ canvas: povCanvas, antialias: false });
     renderer.setSize(220, 220);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.76;
+    renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 320);
@@ -2432,7 +2434,7 @@
     function spawnAnimeImpactEffect(x, y, z, colorHex) {
       const wave = new THREE.Mesh(
         new THREE.RingGeometry(0.6, 1.35, 20),
-        new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.8, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false })
       );
       wave.rotation.x = -Math.PI / 2;
       wave.position.set(x, y + 0.45, z);
@@ -2442,7 +2444,7 @@
       for (let s = 0; s < 5; s++) {
         const spark = new THREE.Mesh(
           new THREE.BoxGeometry(0.28, 0.28, 1.1),
-          new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.85, depthWrite: false })
+          new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.95, depthWrite: false })
         );
         const a = (s / 5) * Math.PI * 2;
         spark.position.set(x + Math.cos(a) * 1.1, y + 1.8, z + Math.sin(a) * 1.1);
@@ -2500,13 +2502,13 @@
     const renderer = new THREE.WebGLRenderer({ canvas: tvCanvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.76;
+    renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
 
     const camCurrentPos = new THREE.Vector3(0, 50, 58);
     const camCurrentLook = new THREE.Vector3(0, 4, 2);
-    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 560);
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 620);
     camera.position.copy(camCurrentPos);
     camera.lookAt(camCurrentLook);
 
