@@ -6,16 +6,15 @@
   <title>VISION CORP — SMASH PARTY</title>
   <link rel="stylesheet" href="../css/style.css" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="../js/vision-ui.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     /* ================= VISTA TV ================= */
     #tvScreen {
       display: none;
       width: 100%;
       height: 100%;
       position: relative;
-      background: #0b1120;
+      background: var(--bg-deep);
       overflow: hidden;
     }
 
@@ -38,13 +37,14 @@
     }
 
     .timer-pill {
-      background: rgba(15, 23, 42, 0.9);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
       border: 2px solid #eab308;
       border-radius: 14px;
       padding: 7px 16px;
       font-size: 1.35rem;
       font-weight: 900;
-      color: #facc15;
+      color: var(--gold);
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
     }
 
@@ -55,7 +55,8 @@
     }
 
     .fighter-hud-card {
-      background: rgba(15, 23, 42, 0.92);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
       border: 2px solid rgba(255, 255, 255, 0.22);
       border-radius: 16px;
       padding: 8px 14px;
@@ -74,7 +75,7 @@
 
     .fighter-hud-card.ult-ready {
       box-shadow: 0 0 22px rgba(250, 204, 21, 0.85);
-      border-color: #facc15 !important;
+      border-color: var(--gold) !important;
     }
 
     .hud-avatar-ring {
@@ -96,8 +97,8 @@
       bottom: -4px;
       left: -4px;
       background: #0f172a;
-      border: 2px solid #facc15;
-      color: #facc15;
+      border: 2px solid var(--gold);
+      color: var(--gold);
       font-size: 0.72rem;
       font-weight: 900;
       width: 20px;
@@ -130,34 +131,6 @@
       transition: width 0.12s;
     }
 
-    .btn-hub-back {
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.92);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    #introOverlay, #podiumOverlay {
-      position: absolute;
-      inset: 0;
-      z-index: 40;
-      background: radial-gradient(circle at top, rgba(24, 33, 54, 0.95) 0%, rgba(11, 16, 29, 0.98) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-
-    #podiumOverlay {
-      display: none;
-    }
-
     .arena-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -168,7 +141,8 @@
     }
 
     .arena-card {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
       border: 2px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
       padding: 16px 12px;
@@ -178,42 +152,8 @@
 
     .arena-card.selected {
       border-color: #eab308;
-      background: rgba(234, 179, 8, 0.16);
+      background: rgba(234, 179, 8, 0.18);
       transform: translateY(-2px);
-    }
-
-    .podium-list {
-      width: 100%;
-      max-width: 520px;
-      margin: 18px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .podium-row {
-      background: var(--panel);
-      padding: 14px 18px;
-      border-radius: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 900;
-      font-size: 1.15rem;
-    }
-
-    #countdownBanner {
-      position: absolute;
-      top: 48%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 5.2rem;
-      font-weight: 900;
-      color: #facc15;
-      text-shadow: 0 5px 0 #78350f, 0 12px 28px rgba(0, 0, 0, 0.85);
-      z-index: 35;
-      pointer-events: none;
-      display: none;
     }
 
     /* ================= VISTA CELULAR MANDO ================= */
@@ -240,8 +180,9 @@
     }
 
     .pad-pill {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
       padding: 6px 12px;
       border-radius: 12px;
       font-weight: 900;
@@ -253,26 +194,14 @@
       top: 50px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.88);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
       border: 1px solid rgba(234, 179, 8, 0.45);
       border-radius: 14px;
       padding: 6px 14px;
       text-align: center;
       pointer-events: none;
       z-index: 8;
-    }
-
-    #padSetupOverlay {
-      position: absolute;
-      inset: 0;
-      z-index: 25;
-      background: rgba(13, 19, 33, 0.96);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      text-align: center;
     }
 
     .pad-arenas-row {
@@ -371,6 +300,7 @@
       justify-content: center;
       touch-action: manipulation;
       box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5);
+      cursor: pointer;
     }
 
     .ctrl-btn:active {
@@ -414,7 +344,7 @@
     .btn-special.cooldown {
       background: rgba(30, 41, 59, 0.92);
       border-color: rgba(255, 255, 255, 0.2);
-      color: #94a3b8;
+      color: var(--text-muted);
       box-shadow: 0 4px 0 #090d16;
     }
 
@@ -434,7 +364,7 @@
     .btn-ult.charging {
       background: rgba(30, 41, 59, 0.92);
       border-color: rgba(255, 255, 255, 0.18);
-      color: #94a3b8;
+      color: var(--text-muted);
       box-shadow: 0 4px 0 #090d16;
       animation: none;
     }
@@ -457,7 +387,7 @@
   <div id="tvScreen">
     <div class="tv-top-bar">
       <div style="display:flex; gap:10px; align-items:center;">
-        <button id="btnTvBackHub" class="btn-hub-back">⬅ VOLVER AL INICIO</button>
+        <button id="btnTvBackHub" class="btn-hub-back">🏠 INICIO</button>
         <div class="timer-pill" id="tvTimerBox">⚔️ 03:00</div>
       </div>
       <div class="smash-hud-cluster" id="tvSmashHud"></div>
@@ -466,34 +396,26 @@
     <div id="countdownBanner">3</div>
 
     <!-- Selección de Arena -->
-    <div id="introOverlay">
+    <div id="introOverlay" class="vision-overlay">
       <div class="brand-tag">VISION CORP // SMASH PARTY • SALA <span id="tvRoomLabel">---</span></div>
-      <h1 style="font-size:2.4rem; font-weight:900; margin-bottom:6px;">ARENA DE COMBATE ANIME</h1>
-      <p style="color:#cbd5e1; max-width:650px;">Cada héroe lucha con su verdadera forma, armadura y técnicas únicas. Ejecuta combos de 3 golpes y desata tu Ultimate.</p>
+      <h1 class="vision-title-hero">ARENA DE COMBATE ANIME</h1>
+      <p style="color:var(--text-muted); max-width:650px;">Cada héroe lucha con su verdadera forma, armadura y técnicas únicas. Ejecuta combos de 3 golpes y desata tu Ultimate.</p>
       <div class="arena-grid" id="tvArenaGrid"></div>
       <button id="btnStartTv" class="btn-start" style="max-width:360px;">⚔️ ¡A PELEAR!</button>
     </div>
 
     <canvas id="tvCanvas"></canvas>
 
-    <!-- Podio Final -->
-    <div id="podiumOverlay">
-      <div class="brand-tag">¡GAME SET!</div>
-      <h1 style="font-size:2.6rem; font-weight:900; color:#facc15;">🏆 CAMPEÓN DE SMASH PARTY</h1>
-      <div class="podium-list" id="podiumList"></div>
-      <div style="display:flex; gap:14px; max-width:520px; width:100%;">
-        <button id="btnReplayTv" class="btn-start">🔄 REVANCHA</button>
-        <button id="btnFinishHubTv" class="btn-start" style="background:linear-gradient(180deg,#2563eb,#1d4ed8); box-shadow:0 6px 0 #1e3a8a;">🏠 VOLVER AL INICIO</button>
-      </div>
-    </div>
+    <!-- Podio Final Estandarizado -->
+    <div id="podiumOverlay" style="display:none;"></div>
   </div>
 
   <!-- ================= PANTALLA CELULAR MANDO ================= -->
   <div id="padScreen">
     <div id="rotatePrompt">
       <div class="phone-anim">📱</div>
-      <h2 style="color:#facc15; margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
-      <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para pelear.</p>
+      <h2 style="color:var(--gold); margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
+      <p style="color:var(--text-muted); max-width:280px;">Gira tu teléfono en horizontal para pelear.</p>
     </div>
 
     <div class="pad-hud-top">
@@ -503,11 +425,11 @@
     </div>
 
     <div class="skill-banner-center">
-      <div id="padHeroTitle" style="font-size:0.68rem; color:#94a3b8; font-weight:800;">GUERRERO ANIME</div>
+      <div id="padHeroTitle" style="font-size:0.68rem; color:var(--text-muted); font-weight:800;">GUERRERO ANIME</div>
       <div id="padSkillDesc" style="font-size:0.85rem; font-weight:900; color:#38bdf8;">⚡ TÉCNICA ESPECIAL</div>
     </div>
 
-    <div id="padSetupOverlay">
+    <div id="padSetupOverlay" class="vision-overlay" style="z-index:25;">
       <div id="padLeaderBox" style="display:none; width:100%; max-width:580px;">
         <div class="brand-tag">👑 ERES EL LÍDER — ELIGE ARENA RECTA</div>
         <div class="pad-arenas-row" id="padArenaRow"></div>
@@ -515,8 +437,8 @@
       </div>
       <div id="padGuestWait" style="display:none;">
         <div style="font-size:2.2rem; margin-bottom:6px;">⚔️</div>
-        <h3 style="color:#facc15;">ARENA LISTA</h3>
-        <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie el combate...</p>
+        <h3 style="color:var(--gold); font-weight:900;">ARENA LISTA</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie el combate...</p>
       </div>
     </div>
 
@@ -896,6 +818,7 @@
     }
 
     document.getElementById("btnPadBackHub").onclick = () => {
+      VisionUI.vibrate(25);
       if (conn && conn.open) {
         try { conn.send({ type: "REQUEST_RETURN_HUB" }); } catch (_) {}
         setTimeout(goBackToHubMobile, 300);
@@ -912,6 +835,7 @@
         btn.className = "pad-arena-btn" + (ar.id === 0 ? " selected" : "");
         btn.innerHTML = `<div style="font-size:1.4rem;">${ar.icon}</div>${ar.name}`;
         btn.onclick = () => {
+          VisionUI.vibrate(20);
           selectedArena = ar.id;
           document.querySelectorAll(".pad-arena-btn").forEach((b) => b.classList.remove("selected"));
           btn.classList.add("selected");
@@ -970,12 +894,16 @@
       attempt.on("data", (msg) => {
         if (msg.type === "MATCH_STARTED") {
           document.getElementById("padSetupOverlay").style.display = "none";
+          VisionUI.vibrate(45);
         }
         if (msg.type === "BACK_TO_SETUP") {
           document.getElementById("padSetupOverlay").style.display = "flex";
         }
         if (msg.type === "RETURN_HUB") {
           goBackToHubMobile();
+        }
+        if (msg.type === "VIBRATE") {
+          VisionUI.vibrate(msg.pattern || 50);
         }
         if (msg.type === "HUD_SYNC") {
           const me = msg.players.find((p) => p.name === myName);
@@ -1019,6 +947,7 @@
     });
 
     document.getElementById("btnStartPad").onclick = () => {
+      VisionUI.vibrate(35);
       if (conn && conn.open && isLeader) {
         conn.send({ type: "START_MATCH", arenaId: selectedArena });
       }
@@ -1062,6 +991,7 @@
 
     joyZone.addEventListener("touchstart", (e) => {
       e.preventDefault();
+      VisionUI.vibrate(12);
       const t = e.changedTouches[0];
       activeTouchId = t.identifier;
       updateJoy(t.clientX, t.clientY);
@@ -1086,21 +1016,38 @@
     });
     joyZone.addEventListener("touchcancel", resetJoy);
 
-    const bindActionBtn = (id, type) => {
+    let mouseJoyDrag = false;
+    joyZone.addEventListener("mousedown", (e) => {
+      mouseJoyDrag = true;
+      updateJoy(e.clientX, e.clientY);
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (mouseJoyDrag) updateJoy(e.clientX, e.clientY);
+    });
+    window.addEventListener("mouseup", () => {
+      if (mouseJoyDrag) {
+        mouseJoyDrag = false;
+        resetJoy();
+      }
+    });
+
+    const bindActionBtn = (id, type, vibPattern) => {
       const el = document.getElementById(id);
       el.addEventListener("touchstart", (e) => {
         e.preventDefault();
+        VisionUI.vibrate(vibPattern);
         if (conn && conn.open) conn.send({ type });
       });
       el.onclick = () => {
+        VisionUI.vibrate(vibPattern);
         if (conn && conn.open) conn.send({ type });
       };
     };
 
-    bindActionBtn("btnJump", "ACTION_JUMP");
-    bindActionBtn("btnAttack", "ACTION_ATTACK");
-    bindActionBtn("btnSpecial", "ACTION_SPECIAL");
-    bindActionBtn("btnUltimate", "ACTION_ULTIMATE");
+    bindActionBtn("btnJump", "ACTION_JUMP", 18);
+    bindActionBtn("btnAttack", "ACTION_ATTACK", 25);
+    bindActionBtn("btnSpecial", "ACTION_SPECIAL", 40);
+    bindActionBtn("btnUltimate", "ACTION_ULTIMATE", [70, 40, 110]);
   }
 
   // =========================================================================
@@ -1209,7 +1156,7 @@
         card.innerHTML = `
           <div style="font-size:2.4rem;">${ar.icon}</div>
           <div style="font-weight:900; margin-top:6px;">${ar.name}</div>
-          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:4px;">${ar.desc}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">${ar.desc}</div>
         `;
         card.onclick = () => {
           selectedArenaId = ar.id;
@@ -1308,7 +1255,6 @@
       p.attackTimer = p.attackMax;
       p.hitSet.clear();
 
-      // El Robot dispara un pulso rápido de plasma desde su cañón
       if (p.profile.weapon === "PLASMA_CANNON") {
         projectiles.push({
           ownerIdx: p.idx,
@@ -1329,7 +1275,6 @@
         return;
       }
 
-      // El Conejo dispara flechas rápidas desde su arco
       if (p.profile.weapon === "STAR_BOW") {
         projectiles.push({
           ownerIdx: p.idx,
@@ -1349,7 +1294,6 @@
         return;
       }
 
-      // Armas cuerpo a cuerpo (Espada, Katana, Hacha, Martillo, Lanza, Báculo)
       if (p.comboStep === 3) {
         p.vx = p.facing * 310;
         p.squashX = 1.26;
@@ -1374,7 +1318,6 @@
 
       const sk = p.skill;
       if (sk.id === "SOLAR_WAVE") {
-        // León / Tigre / Perro: Tajo de espada que lanza una media luna de fuego solar
         p.vx = p.facing * 260;
         projectiles.push({
           ownerIdx: p.idx,
@@ -1393,7 +1336,6 @@
         spawnEffect(p.x + p.facing * 50, p.y - 54, sk.color, 95, "WEAPON_ARC", p.facing);
         spawnBurstParticles(p.x + p.facing * 60, p.y - 54, sk.color, 20, 380);
       } else if (sk.id === "PLASMA_BEAM") {
-        // Robot: Disparo láser electromagnético continuo desde el cañón de su brazo
         p.vx = -p.facing * 280;
         beams.push({
           ownerIdx: p.idx,
@@ -1412,7 +1354,6 @@
         spawnEffect(p.x + p.facing * 52, p.y - 50, sk.color, 85, "RING");
         spawnBurstParticles(p.x + p.facing * 52, p.y - 50, sk.color, 24, 410);
       } else if (sk.id === "FLASH_SLASH") {
-        // Zorro / Lobo / Gato: Corte relámpago con rayos zigzag
         p.vx = p.facing * 1240;
         p.vy = -70;
         p.squashX = 1.4;
@@ -1420,7 +1361,6 @@
         spawnEffect(p.x, p.y - 54, sk.color, 120, "LIGHTNING_BOLT", p.facing);
         spawnBurstParticles(p.x, p.y - 48, sk.color, 26, 490);
       } else if (sk.id === "DRAGON_BREATH") {
-        // Dragón: Chorro de llamas en espiral
         for (let f = 0; f < 4; f++) {
           projectiles.push({
             ownerIdx: p.idx,
@@ -1439,7 +1379,6 @@
         }
         spawnBurstParticles(p.x + p.facing * 55, p.y - 58, "#facc15", 24, 420);
       } else if (sk.id === "EARTH_SHATTER") {
-        // Panda / Oso / Mono: Golpe de báculo/martillo que levanta 3 pilares de roca del suelo
         p.vy = -340;
         p.squashX = 1.38;
         p.squashY = 0.68;
@@ -1463,7 +1402,6 @@
         spawnEffect(p.x + p.facing * 60, p.y, sk.color, 180, "QUAKE");
         spawnBurstParticles(p.x + p.facing * 60, p.y, sk.color, 28, 480);
       } else if (sk.id === "KUNAI_FAN") {
-        // Rana / Conejo: Abanico de 3 Kunais de agua / Flechas estelares afiladas
         [-0.22, 0, 0.22].forEach((ang) => {
           projectiles.push({
             ownerIdx: p.idx,
@@ -1483,7 +1421,6 @@
         p.vx = -p.facing * 260;
         spawnBurstParticles(p.x + p.facing * 45, p.y - 52, sk.color, 18, 340);
       } else if (sk.id === "GRAVITY_VORTEX") {
-        // Alien / Koala: Agujero de gusano psíquico con anillos orbitales
         projectiles.push({
           ownerIdx: p.idx,
           x: p.x + p.facing * 65,
@@ -1500,7 +1437,6 @@
         });
         spawnEffect(p.x + p.facing * 55, p.y - 54, sk.color, 85, "VORTEX");
       } else if (sk.id === "ROYAL_PILLAR") {
-        // Rey: Columna sagrada de luz con corona rúnica
         const targetX = p.x + p.facing * 165;
         beams.push({
           ownerIdx: p.idx,
@@ -1545,7 +1481,6 @@
 
       const u = p.ult;
       if (u.id === "SOLAR_EXCALIBUR") {
-        // León / Perro / Rey: Espada gigante de luz solar horizontal + ondas doradas
         beams.push({
           ownerIdx: p.idx,
           x: p.x + p.facing * 45,
@@ -1561,7 +1496,6 @@
           hitSet: new Set()
         });
       } else if (u.id === "ORBITAL_STRIKE") {
-        // Robot: 5 rayos láser orbitales verticales caen desde el cielo en secuencia
         for (let i = 0; i < 5; i++) {
           const beamX = 360 + i * 220;
           beams.push({
@@ -1582,7 +1516,6 @@
           spawnEffect(beamX, MAIN_PLATFORM.y, u.color, 130, "QUAKE");
         }
       } else if (u.id === "DRAGON_FURY") {
-        // Dragón: Gran serpiente/cabeza de fuego dracónico que cruza la arena
         projectiles.push({
           ownerIdx: p.idx,
           x: p.x + p.facing * 70,
@@ -1598,7 +1531,6 @@
           life: 1.65
         });
       } else if (u.id === "MOUNTAIN_ERUPTION") {
-        // Panda / Oso / Mono: Erupción de 7 columnas gigantes de piedra/bambú a lo largo de la arena
         for (let i = 0; i < 7; i++) {
           const colX = 310 + i * 165;
           projectiles.push({
@@ -1618,7 +1550,6 @@
           spawnEffect(colX, MAIN_PLATFORM.y, u.color, 120, "QUAKE");
         }
       } else if (u.id === "COSMIC_NOVA") {
-        // Alien / Koala: 3 singularidades cósmicas con anillos planetarios que barren el cielo
         [-180, 0, 180].forEach((offsetY, idx) => {
           projectiles.push({
             ownerIdx: p.idx,
@@ -1636,7 +1567,6 @@
           });
         });
       } else if (u.id === "CELESTIAL_RAIN") {
-        // Rana / Conejo: Lluvia diagonal de 9 flechas/kunais gigantes de luz
         for (let i = 0; i < 9; i++) {
           const dropX = 280 + i * 135;
           projectiles.push({
@@ -1655,7 +1585,6 @@
           });
         }
       } else {
-        // Zorro / Lobo / Tigre / Gato: Tormenta de 7 cortes gigantes de katana en abanico
         for (let i = 0; i < 7; i++) {
           const ang = -0.45 + i * 0.15;
           projectiles.push({
@@ -1690,6 +1619,10 @@
       target.squashY = 1.32;
       hitstop = Math.max(hitstop, 0.052);
       screenShake = Math.min(24, 8 + target.damage * 0.09);
+
+      if (target.conn && target.conn.open) {
+        try { target.conn.send({ type: "VIBRATE", pattern: [50, 30, 80] }); } catch (_) {}
+      }
 
       spawnEffect(target.x, target.y - 54, attacker.profile.accent, 105, "IMPACT");
       spawnBurstParticles(target.x, target.y - 54, attacker.profile.accent, 22, 430);
@@ -1734,24 +1667,11 @@
       updateSmashHud();
       document.getElementById("introOverlay").style.display = "none";
       document.getElementById("podiumOverlay").style.display = "none";
-
-      const banner = document.getElementById("countdownBanner");
-      banner.style.display = "block";
-      let count = 3;
-      banner.textContent = count;
       matchRunning = false;
 
-      const timer = setInterval(() => {
-        count--;
-        if (count > 0) banner.textContent = count;
-        else if (count === 0) {
-          banner.textContent = "¡BRAWL!";
-          matchRunning = true;
-        } else {
-          banner.style.display = "none";
-          clearInterval(timer);
-        }
-      }, 700);
+      VisionUI.runCountdown("countdownBanner", () => {
+        matchRunning = true;
+      });
     }
 
     function endMatch() {
@@ -1762,19 +1682,21 @@
         return a.damage - b.damage;
       });
 
-      const list = document.getElementById("podiumList");
-      list.innerHTML = "";
-      sorted.forEach((p, idx) => {
-        const row = document.createElement("div");
-        row.className = "podium-row";
-        row.style.borderLeft = `6px solid ${p.color}`;
-        row.innerHTML = `
-          <span>#${idx + 1} [${p.tag}] ${p.avatar} ${p.name}</span>
-          <span>${p.stocks > 0 ? "❤️".repeat(p.stocks) : "KO"} • ${p.kos} KOs</span>
-        `;
-        list.appendChild(row);
+      VisionUI.renderPodium({
+        overlayId: "podiumOverlay",
+        title: "🏆 CAMPEÓN DE SMASH PARTY",
+        sortedPlayers: sorted,
+        scoreFormatter: (p) => `${p.stocks > 0 ? "❤️".repeat(p.stocks) : "KO"} • ${p.kos} KOs`,
+        onReplay: () => {
+          matchRunning = false;
+          document.getElementById("podiumOverlay").style.display = "none";
+          document.getElementById("introOverlay").style.display = "flex";
+          players.forEach((p) => {
+            if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
+          });
+        },
+        onHub: returnAllToHub
       });
-      document.getElementById("podiumOverlay").style.display = "flex";
     }
 
     function returnAllToHub() {
@@ -1796,15 +1718,6 @@
 
     document.getElementById("btnStartTv").onclick = () => startMatch(selectedArenaId);
     document.getElementById("btnTvBackHub").onclick = returnAllToHub;
-    document.getElementById("btnFinishHubTv").onclick = returnAllToHub;
-    document.getElementById("btnReplayTv").onclick = () => {
-      matchRunning = false;
-      document.getElementById("podiumOverlay").style.display = "none";
-      document.getElementById("introOverlay").style.display = "flex";
-      players.forEach((p) => {
-        if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
-      });
-    };
 
     function initTvPeer() {
       if (peer) { try { peer.destroy(); } catch (_) {} }
@@ -2256,7 +2169,7 @@
       ctx.stroke();
     }
 
-    // ==================== PERSONAJES CHIBI ANIME SIN BORDE STICKER (FIDELIDAD POR ESPECIE) ====================
+    // ==================== PERSONAJES CHIBI ANIME (FIDELIDAD POR ESPECIE) ====================
     function drawSpeciesTail(prof, runCycle, bob) {
       const sp = prof.species;
       ctx.save();
@@ -2322,7 +2235,6 @@
       const isSpec = p.specialTimer > 0;
       const atkProg = isAtk ? 1 - p.attackTimer / p.attackMax : 0;
 
-      // Ángulo dinámico de balanceo del arma
       let swingAngle = -0.35;
       if (isAtk) {
         swingAngle = p.comboStep === 3 ? -1.4 + atkProg * 3.1 : -1.1 + atkProg * 2.5;
@@ -2333,7 +2245,6 @@
       ctx.translate(20, -45);
       ctx.rotate(swingAngle);
 
-      // Arco de corte de energía anime pegado al filo del arma
       if (isAtk && prof.weapon !== "PLASMA_CANNON" && prof.weapon !== "STAR_BOW") {
         ctx.save();
         const slashR = p.comboStep === 3 ? 68 : 54;
@@ -2355,7 +2266,6 @@
       ctx.lineWidth = 2.6;
 
       if (prof.weapon === "SOLAR_GREATSWORD") {
-        // Mandoble Real con empuñadura dorada y hoja luminosa
         ctx.fillStyle = "#facc15";
         ctx.fillRect(-4, -12, 6, 24);
         ctx.strokeRect(-4, -12, 6, 24);
@@ -2378,7 +2288,6 @@
         ctx.lineTo(54, 0);
         ctx.stroke();
       } else if (prof.weapon === "PLASMA_CANNON") {
-        // Cañón de brazo robótico integrado
         ctx.rotate(-swingAngle);
         ctx.fillStyle = "#334155";
         ctx.beginPath();
@@ -2392,7 +2301,6 @@
         ctx.fill();
         ctx.stroke();
       } else if (prof.weapon === "LIGHTNING_KATANA") {
-        // Katana curva shinobi con aura eléctrica
         ctx.fillStyle = "#18181b";
         ctx.fillRect(-8, -3, 12, 6);
         ctx.fillStyle = "#facc15";
@@ -2408,7 +2316,6 @@
         ctx.fill();
         ctx.stroke();
       } else if (prof.weapon === "BATTLE_AXE") {
-        // Hacha doble de acero oscuro
         ctx.fillStyle = "#78350f";
         ctx.fillRect(-6, -3, 52, 6);
         ctx.strokeRect(-6, -3, 52, 6);
@@ -2423,7 +2330,6 @@
         ctx.fill();
         ctx.stroke();
       } else if (prof.weapon === "WAR_HAMMER") {
-        // Martillo de guerra pesado
         ctx.fillStyle = "#78350f";
         ctx.fillRect(-6, -3, 46, 6);
         ctx.fillStyle = "#475569";
@@ -2434,7 +2340,6 @@
         ctx.fillStyle = "#f59e0b";
         ctx.fillRect(36, -18, 10, 36);
       } else if (prof.weapon === "DRAGON_SPEAR") {
-        // Lanza dracónica con punta de fuego
         ctx.fillStyle = "#7f1d1d";
         ctx.fillRect(-14, -2.5, 58, 5);
         ctx.fillStyle = "#f97316";
@@ -2447,7 +2352,6 @@
         ctx.fill();
         ctx.stroke();
       } else if (prof.weapon === "JADE_STAFF") {
-        // Báculo extensible con puntas doradas
         ctx.fillStyle = "#15803d";
         ctx.beginPath();
         ctx.roundRect(-24, -3.5, 76, 7, 3.5);
@@ -2457,7 +2361,6 @@
         ctx.fillRect(-24, -4, 9, 8);
         ctx.fillRect(43, -4, 9, 8);
       } else if (prof.weapon === "GRAVITY_SCEPTER") {
-        // Cetro orbital cósmico
         ctx.fillStyle = "#312e81";
         ctx.fillRect(-6, -3, 44, 6);
         ctx.fillStyle = "#c084fc";
@@ -2471,7 +2374,6 @@
         ctx.ellipse(44, 0, 18, 6, 0.4, 0, Math.PI * 2);
         ctx.stroke();
       } else if (prof.weapon === "STAR_BOW") {
-        // Arco lunar luminoso
         ctx.rotate(-swingAngle);
         ctx.strokeStyle = "#f472b6";
         ctx.lineWidth = 4.5;
@@ -2485,7 +2387,6 @@
         ctx.lineTo(19, 26);
         ctx.stroke();
       } else {
-        // Kunai Shinobi
         ctx.fillStyle = "#38bdf8";
         ctx.beginPath();
         ctx.moveTo(6, -6);
@@ -2506,9 +2407,7 @@
       ctx.strokeStyle = "#18181b";
       ctx.lineWidth = 2.8;
 
-      // 1. CASO ROBOT: Cabeza mecánica chibi con visor cibernético luminoso
       if (sp === "ROBOT") {
-        // Antena superior
         ctx.strokeStyle = "#94a3b8";
         ctx.lineWidth = 3.5;
         ctx.beginPath();
@@ -2520,7 +2419,6 @@
         ctx.arc(0, -36, 5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Casco metálico
         ctx.strokeStyle = "#18181b";
         ctx.lineWidth = 2.8;
         ctx.fillStyle = prof.furMain;
@@ -2529,7 +2427,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Orejeras laterales de titanio
         ctx.fillStyle = "#38bdf8";
         ctx.beginPath();
         ctx.roundRect(-29, -8, 6, 16, 3);
@@ -2537,7 +2434,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Visor digital oscuro con ojos LED expresivos
         ctx.fillStyle = "#090d16";
         ctx.beginPath();
         ctx.roundRect(-18, -10, 40, 20, 8);
@@ -2563,9 +2459,7 @@
         return;
       }
 
-      // 2. MELENA / OREJAS / CUERNOS DE CADA ESPECIE
       if (sp === "LION") {
-        // Gran melena flameante alrededor de la cabeza del león
         ctx.fillStyle = prof.maneColor;
         ctx.beginPath();
         const spikes = 14;
@@ -2581,7 +2475,6 @@
         ctx.fill();
         ctx.stroke();
       } else if (sp === "DRAGON") {
-        // Cuernos dorados de dragón
         ctx.fillStyle = "#facc15";
         ctx.beginPath();
         ctx.moveTo(-14, -18);
@@ -2593,7 +2486,6 @@
         ctx.fill();
         ctx.stroke();
       } else if (sp === "FOX" || sp === "WOLF" || sp === "CAT" || sp === "DOG") {
-        // Orejas puntiagudas de cánido/felino
         ctx.fillStyle = prof.furMain;
         ctx.beginPath();
         ctx.moveTo(-21, -12);
@@ -2605,7 +2497,6 @@
         ctx.fill();
         ctx.stroke();
       } else if (sp === "RABBIT") {
-        // Orejas largas de conejo
         ctx.fillStyle = prof.furMain;
         ctx.beginPath();
         ctx.ellipse(-11, -33, 6, 17, -0.15, 0, Math.PI * 2);
@@ -2618,7 +2509,6 @@
         ctx.ellipse(11, -33, 3, 12, 0.15, 0, Math.PI * 2);
         ctx.fill();
       } else if (sp === "PANDA" || sp === "BEAR" || sp === "MONKEY" || sp === "KOALA") {
-        // Orejas redondas
         ctx.fillStyle = sp === "PANDA" ? "#0f172a" : prof.furMain;
         ctx.beginPath();
         ctx.arc(-20, -19, 9, 0, Math.PI * 2);
@@ -2626,7 +2516,6 @@
         ctx.fill();
         ctx.stroke();
       } else if (sp === "ALIEN") {
-        // Antenas alienígenas
         ctx.strokeStyle = prof.furMain;
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -2642,7 +2531,6 @@
         ctx.fill();
       }
 
-      // 3. CABEZA PRINCIPAL CHIBI DE LA ESPECIE
       ctx.strokeStyle = "#18181b";
       ctx.lineWidth = 2.8;
       ctx.fillStyle = prof.furMain;
@@ -2651,7 +2539,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Manchas de Panda o rayas de Tigre
       if (sp === "PANDA") {
         ctx.fillStyle = "#0f172a";
         ctx.beginPath();
@@ -2667,21 +2554,18 @@
         ctx.fill();
       }
 
-      // Hocico claro para animales (León, Zorro, Lobo, Oso, Gato, Perro, Tigre)
       if (!["KING", "ALIEN", "FROG"].includes(sp)) {
         ctx.fillStyle = prof.furLight;
         ctx.beginPath();
         ctx.ellipse(5, 9, 12, 8.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Nariz animalita
         ctx.fillStyle = sp === "DOG" || sp === "BEAR" || sp === "WOLF" ? "#0f172a" : "#f43f5e";
         ctx.beginPath();
         ctx.ellipse(6, 5, 3.8, 2.5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Corona Real si es Rey o León Paladín
       if (sp === "KING" || sp === "LION") {
         ctx.fillStyle = "#facc15";
         ctx.beginPath();
@@ -2697,7 +2581,6 @@
         ctx.stroke();
       }
 
-      // 4. OJOS ANIME EXPRESIVOS CON DOBLE DESTELLO BLANCO
       if (isBlinking) {
         ctx.strokeStyle = "#18181b";
         ctx.lineWidth = 2.6;
@@ -2740,7 +2623,6 @@
         });
       }
 
-      // Boca / Rugido en acción
       ctx.strokeStyle = "#18181b";
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -2760,7 +2642,6 @@
     function drawChibiFighter(p, now) {
       if (p.stocks <= 0) return;
 
-      // Estelas de velocidad (sin borde sticker, silueta translúcida limpia)
       p.afterImages.forEach((img) => {
         ctx.save();
         ctx.globalAlpha = img.alpha * 0.4;
@@ -2777,7 +2658,6 @@
       ctx.save();
       ctx.translate(p.x, p.y);
 
-      // Aura eléctrica dorada cuando la ULTIMATE está lista
       if (p.ultCharge >= 100) {
         const auraR = 64 + Math.sin(now * 0.016) * 7;
         const auraGrd = ctx.createRadialGradient(0, -56, 12, 0, -56, auraR);
@@ -2789,13 +2669,11 @@
         ctx.fill();
       }
 
-      // Sombra en el suelo
       ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
       ctx.beginPath();
       ctx.ellipse(0, 0, 32, 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Etiqueta superior del jugador
       ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
       ctx.beginPath();
       ctx.roundRect(-44, -156, 88, 24, 8);
@@ -2818,7 +2696,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Aplicar squash & stretch + inclinación de carrera
       const lean = Math.max(-0.2, Math.min(0.2, p.vx / 2200));
       ctx.rotate(lean);
       ctx.scale(p.facing * p.squashX, p.squashY);
@@ -2833,10 +2710,8 @@
       ctx.strokeStyle = "#18181b";
       ctx.lineWidth = 2.8;
 
-      // Cola de la especie detrás
       drawSpeciesTail(prof, runCycle, bob);
 
-      // Capa heroica si el personaje tiene capa
       if (prof.capeColor) {
         ctx.fillStyle = prof.capeColor;
         ctx.beginPath();
@@ -2848,7 +2723,6 @@
         ctx.stroke();
       }
 
-      // Piernas y grebas blindadas / botas
       [-9 + runCycle * 11, 7 - runCycle * 11].forEach((lx) => {
         ctx.fillStyle = prof.species === "ROBOT" ? "#475569" : "#1e293b";
         ctx.beginPath();
@@ -2863,14 +2737,12 @@
         ctx.stroke();
       });
 
-      // Coraza / Armadura articulada del personaje
       ctx.fillStyle = prof.armorMain;
       ctx.beginPath();
       ctx.roundRect(-19, -60 + bob, 38, 38, 10);
       ctx.fill();
       ctx.stroke();
 
-      // Detalle pectoral (Núcleo luminoso en Robot / Emblema dorado en armaduras)
       if (prof.species === "ROBOT") {
         ctx.fillStyle = "#38bdf8";
         ctx.beginPath();
@@ -2892,24 +2764,20 @@
         ctx.strokeRect(-19, -32 + bob, 38, 6);
       }
 
-      // Hombrera metálica
       ctx.fillStyle = prof.armorTrim;
       ctx.beginPath();
       ctx.arc(-18, -54 + bob, 7.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Brazo trasero
       ctx.fillStyle = prof.furMain;
       ctx.beginPath();
       ctx.roundRect(-23, -52 + bob, 8, 18, 4);
       ctx.fill();
       ctx.stroke();
 
-      // Arma animada en mano delantera
       drawWeaponAnimation(prof, p);
 
-      // Cabeza chibi de la especie sin borde sticker
       ctx.save();
       ctx.translate(0, bob);
       drawSpeciesHead(prof, isBlinking, isAction);
@@ -3055,7 +2923,6 @@
             });
           }
 
-          // Hitbox cuerpo a cuerpo para armas melee y dash eléctrico
           const isMeleeAttack = p.attackTimer > 0 && p.profile.weapon !== "PLASMA_CANNON" && p.profile.weapon !== "STAR_BOW";
           const isFlashDash = p.specialTimer > 0 && p.skill.id === "FLASH_SLASH";
           if (isMeleeAttack || isFlashDash) {
@@ -3082,6 +2949,10 @@
             const koY = Math.max(70, Math.min(STAGE_H - 70, p.y));
             spawnEffect(koX, koY, "#ef4444", 180, "KO");
             spawnBurstParticles(koX, koY, "#ef4444", 32, 540);
+
+            if (p.conn && p.conn.open) {
+              try { p.conn.send({ type: "VIBRATE", pattern: [140, 50, 180] }); } catch (_) {}
+            }
 
             const rivals = players.filter((r) => r.idx !== p.idx && r.stocks > 0);
             if (rivals.length > 0) rivals[0].kos++;
@@ -3180,7 +3051,6 @@
 
       drawAnimeStage(ARENAS[selectedArenaId] || ARENAS[0], now);
 
-      // Dibujar rayos láser / espada Excalibur / pilares reales
       beams.forEach((bm) => {
         const prog = bm.life / bm.maxLife;
         ctx.save();
@@ -3197,7 +3067,6 @@
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(startX, bm.y - thick * 0.42, bm.length, thick * 0.84);
 
-          // Punta de espada gigante si es Excalibur del León
           if (bm.style === "SOLAR_BLADE") {
             const tipX = bm.dir > 0 ? bm.x + bm.length : bm.x - bm.length;
             ctx.fillStyle = bm.color;
@@ -3218,13 +3087,11 @@
         ctx.restore();
       });
 
-      // Dibujar proyectiles temáticos únicos por personaje (nada de bolas genéricas)
       projectiles.forEach((pr) => {
         ctx.save();
         ctx.translate(pr.x, pr.y);
 
         if (pr.shape === "CRESCENT_SLASH") {
-          // Media luna de espada / katana con doble filo brillante
           ctx.scale(pr.dir || 1, 1);
           ctx.fillStyle = pr.color;
           ctx.beginPath();
@@ -3235,7 +3102,6 @@
           ctx.lineWidth = 4;
           ctx.stroke();
         } else if (pr.shape === "PLASMA_BOLT") {
-          // Dardo de plasma cibernético alargado
           ctx.scale(pr.dir || 1, 1);
           ctx.fillStyle = pr.color;
           ctx.beginPath();
@@ -3246,7 +3112,6 @@
           ctx.roundRect(-pr.radius * 1.1, -pr.radius * 0.2, pr.radius * 2.2, pr.radius * 0.4, 4);
           ctx.fill();
         } else if (pr.shape === "ENERGY_ARROW") {
-          // Flecha / Kunai afilado con estela
           const ang = Math.atan2(pr.vy, pr.vx);
           ctx.rotate(ang);
           ctx.fillStyle = pr.color;
@@ -3261,7 +3126,6 @@
           ctx.lineWidth = 2.5;
           ctx.stroke();
         } else if (pr.shape === "EARTH_SPIKE") {
-          // Pilar de roca / bambú dentado emergiendo
           ctx.fillStyle = pr.color;
           ctx.strokeStyle = "#18181b";
           ctx.lineWidth = 3;
@@ -3273,7 +3137,6 @@
           ctx.fill();
           ctx.stroke();
         } else if (pr.shape === "FLAME_SPIRAL") {
-          // Llama dracónica en forma de gota ígnea
           ctx.scale(pr.dir || 1, 1);
           ctx.fillStyle = "#ef4444";
           ctx.beginPath();
@@ -3286,7 +3149,6 @@
           ctx.arc(pr.radius * 0.2, 0, pr.radius * 0.45, 0, Math.PI * 2);
           ctx.fill();
         } else if (pr.shape === "DRAGON_HEAD_FIRE") {
-          // Cabeza de dragón de fuego gigante (Ultimate del Dragón)
           ctx.scale(pr.dir || 1, 1);
           ctx.fillStyle = "#ef4444";
           ctx.beginPath();
@@ -3304,7 +3166,6 @@
           ctx.lineWidth = 4;
           ctx.stroke();
         } else if (pr.shape === "VORTEX_ORB") {
-          // Singularidad cósmica con anillos orbitales giratorios
           ctx.rotate(now * 0.02);
           ctx.fillStyle = "#090d16";
           ctx.beginPath();
@@ -3323,10 +3184,8 @@
         ctx.restore();
       });
 
-      // Dibujar personajes Chibi Anime sin borde sticker
       players.forEach((p) => drawChibiFighter(p, now));
 
-      // Dibujar partículas y destellos estelares anime
       for (let pt = particles.length - 1; pt >= 0; pt--) {
         const part = particles[pt];
         part.x += part.vx * dt;
@@ -3358,7 +3217,6 @@
         if (part.life <= 0) particles.splice(pt, 1);
       }
 
-      // Dibujar ondas, rayos y arcos de impacto anime
       for (let e = effects.length - 1; e >= 0; e--) {
         const ef = effects[e];
         ef.life -= dt;
@@ -3398,7 +3256,6 @@
         if (ef.life <= 0) effects.splice(e, 1);
       }
 
-      // Banner Dramático Anime Cut-In con la verdadera cabeza de la especie al activar ULTIMATE
       if (ultCutIn) {
         ultCutIn.life -= dt;
         const alpha = Math.min(1, (ultCutIn.life / ultCutIn.maxLife) * 2.1);
