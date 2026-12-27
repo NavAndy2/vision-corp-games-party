@@ -14,7 +14,7 @@
       width: 100%;
       height: 100%;
       position: relative;
-      background: var(--bg-deep);
+      background: var(--bg-deep, #090d16);
       overflow: hidden;
     }
 
@@ -24,8 +24,76 @@
       display: block;
     }
 
+    /* HUD Superior TV Unificado */
+    .tv-hud-header {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .tv-players-hud {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tv-player-pill {
+      background: var(--panel-glass, rgba(15, 23, 42, 0.78));
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-left: 4px solid #fff;
+      border-radius: 14px;
+      padding: 7px 13px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      color: #f8fafc;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tv-player-pill.eliminated {
+      opacity: 0.52;
+      filter: grayscale(0.8);
+    }
+
+    .tv-player-stats {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      font-weight: 800;
+    }
+
+    .tv-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .vision-timer-pill {
+      background: var(--panel-glass, rgba(15, 23, 42, 0.82));
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 8px 16px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #f8fafc;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
     .vision-timer-pill.sudden {
-      border-color: var(--danger);
+      border-color: var(--danger, #ef4444);
+      background: rgba(127, 29, 29, 0.75);
       color: #fca5a5;
       animation: pulseWarn 0.55s infinite alternate;
     }
@@ -39,24 +107,25 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
-      max-width: 880px;
+      max-width: 920px;
       width: 100%;
       margin: 18px 0;
     }
 
     .arena-card {
-      background: var(--panel-glass);
+      background: var(--panel-glass, rgba(15, 23, 42, 0.78));
       backdrop-filter: blur(10px);
       border: 2px solid rgba(255, 255, 255, 0.14);
       border-radius: 18px;
       padding: 16px 14px;
       cursor: pointer;
       transition: 0.15s;
+      text-align: center;
     }
 
     .arena-card.selected {
-      border-color: var(--gold);
-      background: rgba(250, 204, 21, 0.16);
+      border-color: var(--gold, #facc15);
+      background: rgba(250, 204, 21, 0.18);
       transform: translateY(-3px);
       box-shadow: 0 8px 24px rgba(250, 204, 21, 0.25);
     }
@@ -66,14 +135,38 @@
       gap: 14px;
       flex-wrap: wrap;
       justify-content: center;
-      background: var(--panel-glass);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: var(--panel-glass, rgba(15, 23, 42, 0.78));
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
       padding: 10px 18px;
       border-radius: 14px;
       font-size: 0.85rem;
       font-weight: 900;
-      color: var(--text-muted);
-      margin-bottom: 8px;
+      color: var(--text-muted, #cbd5e1);
+      margin-bottom: 6px;
+    }
+
+    /* Podio Fallback Estilizado */
+    .podium-fallback-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid var(--gold, #facc15);
+      border-radius: 24px;
+      padding: 28px 32px;
+      max-width: 540px;
+      width: 92%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .podium-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(30, 41, 59, 0.85);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin: 10px 0;
+      font-weight: 900;
+      border-left: 5px solid #fff;
     }
 
     /* ================= VISTA CELULAR MANDO ================= */
@@ -88,7 +181,7 @@
 
     .pad-hud-top {
       position: absolute;
-      top: 12px;
+      top: 10px;
       left: 14px;
       right: 14px;
       z-index: 30;
@@ -99,13 +192,14 @@
     }
 
     .pad-pill {
-      background: var(--panel-glass);
+      background: var(--panel-glass, rgba(15, 23, 42, 0.82));
       backdrop-filter: blur(10px);
       border: 1.5px solid rgba(255, 255, 255, 0.2);
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: 12px;
       font-weight: 900;
       font-size: 0.85rem;
+      color: #f8fafc;
     }
 
     .pad-arenas-row {
@@ -118,19 +212,19 @@
     }
 
     .pad-arena-btn {
-      background: var(--panel-glass);
+      background: var(--panel-glass, rgba(15, 23, 42, 0.82));
       border: 2px solid rgba(255, 255, 255, 0.16);
       border-radius: 14px;
       padding: 10px 6px;
-      color: var(--text-main);
+      color: var(--text-main, #f8fafc);
       font-weight: 900;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       cursor: pointer;
     }
 
     .pad-arena-btn.selected {
-      border-color: var(--gold);
-      background: rgba(250, 204, 21, 0.2);
+      border-color: var(--gold, #facc15);
+      background: rgba(250, 204, 21, 0.22);
     }
 
     .pad-controls {
@@ -140,41 +234,92 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 20px 30px;
+      padding: 18px 28px;
+      pointer-events: none;
+    }
+
+    .joystick-zone {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.72);
+      border: 3px solid rgba(56, 189, 248, 0.45);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65), 0 8px 20px rgba(0, 0, 0, 0.5);
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .joystick-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border: 3px solid #e0f2fe;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.6);
       pointer-events: none;
     }
 
     .action-row {
       display: flex;
-      gap: 18px;
+      gap: 16px;
       align-items: flex-end;
       pointer-events: auto;
     }
 
+    .pad-action-btn {
+      border-radius: 50%;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      cursor: pointer;
+      transition: transform 0.06s;
+      user-select: none;
+    }
+
+    .pad-action-btn:active,
+    .pad-action-btn.pressed {
+      transform: translateY(4px) scale(0.95);
+    }
+
     .btn-bomb-circle {
-      width: 118px;
-      height: 118px;
-      font-size: 2.3rem;
+      width: 112px;
+      height: 112px;
+      font-size: 2.2rem;
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      border: 3px solid #fca5a5;
+      box-shadow: 0 6px 0 #7f1d1d;
     }
 
     .btn-detonate-circle {
-      width: 88px;
-      height: 88px;
-      font-size: 1.65rem;
+      width: 84px;
+      height: 84px;
+      font-size: 1.55rem;
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      border: 3px solid #e9d5ff;
+      box-shadow: 0 5px 0 #4c1d95;
     }
 
     .btn-detonate-circle.locked {
       background: rgba(30, 41, 59, 0.9);
       border-color: rgba(255, 255, 255, 0.18);
       box-shadow: 0 5px 0 #090d16;
-      opacity: 0.5;
+      opacity: 0.48;
     }
 
     .sub-lbl {
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-weight: 900;
       margin-top: 2px;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
   </style>
 </head>
@@ -182,14 +327,23 @@
 
   <!-- ================= PANTALLA TV ================= -->
   <div id="tvScreen">
-    <div id="tvTopBar"></div>
+    <div class="tv-hud-header" id="tvTopBar">
+      <div class="tv-players-hud" id="tvPlayersHud"></div>
+      <div class="tv-right-controls">
+        <div class="vision-timer-pill" id="tvTimerPill">💣 02:30</div>
+        <button id="btnTvBackHub" class="btn-hub-back">🏠 INICIO</button>
+      </div>
+    </div>
+
     <div id="countdownBanner">3</div>
 
     <!-- Selección de Bioma / Laberinto -->
     <div id="introOverlay" class="vision-overlay">
       <div class="brand-tag">VISION CORP // BOMBER PARTY • SALA <span id="tvRoomLabel">---</span></div>
       <h1 class="vision-title-hero">LABERINTO EXPLOSIVO</h1>
-      <p style="color:var(--text-muted); max-width:650px; margin-bottom:10px;">Destruye bloques para conseguir mejoras, encierra a tus rivales con explosiones en cadena y sobrevive hasta el final.</p>
+      <p style="color:var(--text-muted, #cbd5e1); max-width:650px; margin-bottom:10px;">
+        Destruye bloques para conseguir mejoras, encierra a tus rivales con explosiones en cadena y sobrevive hasta el final.
+      </p>
       <div class="legend-bar">
         <span>💣 +1 BOMBA</span>
         <span>🔥 +1 ALCANCE</span>
@@ -205,21 +359,21 @@
     <canvas id="tvCanvas"></canvas>
 
     <!-- Podio Final Estandarizado -->
-    <div id="podiumOverlay" style="display:none;"></div>
+    <div id="podiumOverlay" class="vision-overlay" style="display:none;"></div>
   </div>
 
   <!-- ================= PANTALLA CELULAR MANDO ================= -->
   <div id="padScreen">
     <div id="rotatePrompt">
       <div class="phone-anim">📱</div>
-      <h2 style="color:var(--gold); margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
-      <p style="color:var(--text-muted); max-width:280px;">Gira tu teléfono en horizontal para jugar.</p>
+      <h2 style="color:var(--gold, #facc15); margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
+      <p style="color:var(--text-muted, #cbd5e1); max-width:280px;">Gira tu teléfono en horizontal para jugar.</p>
     </div>
 
     <div class="pad-hud-top">
       <div class="pad-pill" id="padPlayerBadge">💣 J1</div>
       <div class="pad-pill" id="padPowerStats">💣1 • 🔥2 • ⚡1</div>
-      <button id="btnPadBackHub" class="btn-hub-back" style="padding:6px 12px; font-size:0.8rem;">🏠 INICIO</button>
+      <button id="btnPadBackHub" class="btn-hub-back" style="pointer-events:auto; padding:6px 12px; font-size:0.8rem;">🏠 INICIO</button>
     </div>
 
     <div id="padSetupOverlay" class="vision-overlay" style="z-index:25;">
@@ -230,22 +384,22 @@
       </div>
       <div id="padGuestWait" style="display:none;">
         <div style="font-size:2.3rem; margin-bottom:6px;">💣</div>
-        <h3 style="color:var(--gold); font-weight:900;">ARENA LISTA</h3>
-        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie la partida...</p>
+        <h3 style="color:var(--gold, #facc15); font-weight:900;">ARENA LISTA</h3>
+        <p style="color:var(--text-muted, #cbd5e1); font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie la partida...</p>
       </div>
     </div>
 
     <div class="pad-controls">
-      <div class="vision-joystick-zone" id="joystickZone">
-        <div class="vision-joystick-knob" id="joystickKnob"></div>
+      <div class="vision-joystick-zone joystick-zone" id="joystickZone">
+        <div class="vision-joystick-knob joystick-knob" id="joystickKnob"></div>
       </div>
 
       <div class="action-row">
-        <button class="vision-btn-3d vision-btn-cyan btn-detonate-circle locked" id="btnDetonate">
+        <button class="pad-action-btn vision-btn-3d vision-btn-cyan btn-detonate-circle locked" id="btnDetonate">
           <span>📡</span>
           <span class="sub-lbl" id="lblDetonate">REMOTO</span>
         </button>
-        <button class="vision-btn-3d vision-btn-danger btn-bomb-circle" id="btnBomb">
+        <button class="pad-action-btn vision-btn-3d vision-btn-danger btn-bomb-circle" id="btnBomb">
           <span>💣</span>
           <span class="sub-lbl">BOMBA</span>
         </button>
@@ -254,6 +408,42 @@
   </div>
 
 <script>
+  const UI = window.VisionUI || {
+    vibrate: (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} },
+    runCountdown: (id, cb) => {
+      const el = document.getElementById(id);
+      if (!el) { cb(); return; }
+      el.style.display = "flex";
+      let n = 3;
+      el.textContent = n;
+      const iv = setInterval(() => {
+        n--;
+        if (n > 0) el.textContent = n;
+        else if (n === 0) el.textContent = "¡YA!";
+        else {
+          clearInterval(iv);
+          el.style.display = "none";
+          cb();
+        }
+      }, 700);
+    }
+  };
+
+  // Polyfill seguro de roundRect para navegadores o Smart TVs antiguos
+  if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+      const rad = Math.min(typeof r === "number" ? r : 0, w / 2, h / 2);
+      this.beginPath();
+      this.moveTo(x + rad, y);
+      this.arcTo(x + w, y, x + w, y + h, rad);
+      this.arcTo(x + w, y + h, x, y + h, rad);
+      this.arcTo(x, y + h, x, y, rad);
+      this.arcTo(x, y, x + w, y, rad);
+      this.closePath();
+      return this;
+    };
+  }
+
   const ARENAS = [
     {
       id: 0,
@@ -261,6 +451,8 @@
       name: "BOSQUE Y ACANTILADOS",
       desc: "Pradera verde sobre roca facetada con árboles frondosos y cajas de madera",
       icon: "🌲",
+      bgTop: "#0f291e",
+      bgBottom: "#091510",
       floorLight: "#365314",
       floorDark: "#273e11",
       floorGrout: "#17250a",
@@ -279,6 +471,8 @@
       name: "CAÑÓN ÁRIDO",
       desc: "Mesetas terracota con oasis turquesa, cristales verdes y bloques de arenisca",
       icon: "🏜️",
+      bgTop: "#431407",
+      bgBottom: "#1c0a04",
       floorLight: "#7c2d12",
       floorDark: "#63220d",
       floorGrout: "#3b1206",
@@ -297,6 +491,8 @@
       name: "ESTACIÓN COSMOS",
       desc: "Arena galáctica con rocas de magma naranja, domos cian y cubos de plasma",
       icon: "🚀",
+      bgTop: "#0f172a",
+      bgBottom: "#020617",
       floorLight: "#1e293b",
       floorDark: "#131c31",
       floorGrout: "#090d16",
@@ -366,7 +562,7 @@
     }
 
     document.getElementById("btnPadBackHub").onclick = () => {
-      VisionUI.vibrate(25);
+      UI.vibrate(25);
       if (conn && conn.open) {
         try { conn.send({ type: "REQUEST_RETURN_HUB" }); } catch (_) {}
         setTimeout(goBackToHubMobile, 300);
@@ -383,7 +579,7 @@
         btn.className = "pad-arena-btn" + (ar.id === 0 ? " selected" : "");
         btn.innerHTML = `<div style="font-size:1.4rem;">${ar.icon}</div>${ar.name}`;
         btn.onclick = () => {
-          VisionUI.vibrate(20);
+          UI.vibrate(20);
           selectedArena = ar.id;
           document.querySelectorAll(".pad-arena-btn").forEach((b) => b.classList.remove("selected"));
           btn.classList.add("selected");
@@ -442,7 +638,7 @@
       attempt.on("data", (msg) => {
         if (msg.type === "MATCH_STARTED") {
           document.getElementById("padSetupOverlay").style.display = "none";
-          VisionUI.vibrate(40);
+          UI.vibrate(40);
         }
         if (msg.type === "BACK_TO_SETUP") {
           document.getElementById("padSetupOverlay").style.display = "flex";
@@ -451,7 +647,7 @@
           goBackToHubMobile();
         }
         if (msg.type === "VIBRATE") {
-          VisionUI.vibrate(msg.pattern || 60);
+          UI.vibrate(msg.pattern || 60);
         }
         if (msg.type === "HUD_SYNC") {
           const me = msg.players.find((p) => p.name === myName);
@@ -468,7 +664,7 @@
               document.getElementById("lblDetonate").textContent = "DETONAR";
             } else {
               detBtn.classList.add("locked");
-              document.getElementById("lblDetonate").textContent = "SIN REMOTO";
+              document.getElementById("lblDetonate").textContent = "REMOTO";
             }
           }
         }
@@ -481,6 +677,13 @@
           if (!retryGameTimer) retryGameTimer = setInterval(connectToTv, 1400);
         }
       });
+
+      attempt.on("error", () => {
+        if (conn === attempt && !leavingToHub) {
+          connectingGame = false;
+          setConnectedUi(false);
+        }
+      });
     }
 
     peer.on("open", () => {
@@ -488,8 +691,22 @@
       retryGameTimer = setInterval(connectToTv, 1400);
     });
 
+    peer.on("error", (err) => {
+      connectingGame = false;
+      if (err.type === "peer-unavailable") {
+        if (gameTimeout) clearTimeout(gameTimeout);
+        setTimeout(connectToTv, 600);
+      } else {
+        setConnectedUi(false);
+      }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      try { peer.destroy(); } catch (_) {}
+    });
+
     document.getElementById("btnStartPad").onclick = () => {
-      VisionUI.vibrate(35);
+      UI.vibrate(35);
       if (conn && conn.open && isLeader) {
         conn.send({ type: "START_MATCH", arenaId: selectedArena });
       }
@@ -497,7 +714,7 @@
 
     const joyZone = document.getElementById("joystickZone");
     const joyKnob = document.getElementById("joystickKnob");
-    const maxRadius = 48;
+    const maxRadius = 46;
     let activeTouchId = null;
 
     function sendJoy() {
@@ -557,15 +774,36 @@
     });
     joyZone.addEventListener("touchcancel", resetJoy);
 
+    // Soporte de mouse para probar el joystick en PC
+    let mouseDragging = false;
+    joyZone.addEventListener("mousedown", (e) => {
+      mouseDragging = true;
+      updateJoy(e.clientX, e.clientY);
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (mouseDragging) updateJoy(e.clientX, e.clientY);
+    });
+    window.addEventListener("mouseup", () => {
+      if (mouseDragging) {
+        mouseDragging = false;
+        resetJoy();
+      }
+    });
+
     const bindActionBtn = (id, type) => {
       const el = document.getElementById(id);
       el.addEventListener("touchstart", (e) => {
         e.preventDefault();
-        VisionUI.vibrate(25);
+        el.classList.add("pressed");
+        UI.vibrate(25);
         if (conn && conn.open) conn.send({ type });
       });
+      el.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        el.classList.remove("pressed");
+      });
       el.onclick = () => {
-        VisionUI.vibrate(25);
+        UI.vibrate(25);
         if (conn && conn.open) conn.send({ type });
       };
     };
@@ -575,7 +813,7 @@
   }
 
   // =========================================================================
-  // MODO TV (MOTOR BOMBER PARTY UNIFICADO CON VISIONUI)
+  // MODO TV (MOTOR BOMBER PARTY ESTABLE Y UNIFICADO)
   // =========================================================================
   else {
     document.getElementById("tvScreen").style.display = "block";
@@ -595,7 +833,7 @@
     const BOARD_W = COLS * TILE;
     const BOARD_H = ROWS * TILE;
     const BOARD_X = (STAGE_W - BOARD_W) / 2;
-    const BOARD_Y = (STAGE_H - BOARD_H) / 2 + 36;
+    const BOARD_Y = (STAGE_H - BOARD_H) / 2 + 34;
 
     const SPAWN_CORNERS = [
       { c: 1, r: 1 },
@@ -667,7 +905,7 @@
           left++;
         }
       }
-      return list.slice(0, list.length - 9);
+      return list.slice(0, Math.max(0, list.length - 9));
     }
 
     function renderArenaGrid() {
@@ -679,7 +917,7 @@
         card.innerHTML = `
           <div style="font-size:2.4rem;">${ar.icon}</div>
           <div style="font-weight:900; margin-top:6px;">${ar.name}</div>
-          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">${ar.desc}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted, #cbd5e1); margin-top:4px;">${ar.desc}</div>
         `;
         card.onclick = () => {
           selectedArenaId = ar.id;
@@ -697,22 +935,33 @@
     }
 
     function updateBomberHud() {
-      VisionUI.renderTopBar({
-        containerId: "tvTopBar",
-        timerText: formatTimerText(),
-        players,
-        onBack: returnAllToHub,
-        statFormatter: (p) =>
-          p.alive
-            ? `💣${p.maxBombs} 🔥${p.range} ⚡${p.speedLvl}${p.canKick ? " 🥾" : ""}${p.hasRemote ? " 📡" : ""}${p.hasShield ? " 🛡️" : ""}`
-            : "💀 ELIMINADO"
-      });
-      const pill = document.querySelector("#tvTopBar .vision-timer-pill");
-      if (pill && matchRunning && timeLeft <= SUDDEN_DEATH_TIME) {
-        pill.classList.add("sudden");
+      const timerEl = document.getElementById("tvTimerPill");
+      if (timerEl) {
+        timerEl.textContent = formatTimerText();
+        if (matchRunning && timeLeft <= SUDDEN_DEATH_TIME) timerEl.classList.add("sudden");
+        else timerEl.classList.remove("sudden");
       }
+
+      const hudContainer = document.getElementById("tvPlayersHud");
+      if (!hudContainer) return;
+      hudContainer.innerHTML = "";
+
+      players.forEach((p) => {
+        const pill = document.createElement("div");
+        pill.className = "tv-player-pill" + (p.alive ? "" : " eliminated");
+        pill.style.borderLeftColor = p.color;
+
+        const statsText = p.alive
+          ? `💣${p.maxBombs} 🔥${p.range} ⚡${p.speedLvl}${p.canKick ? " 🥾" : ""}${p.hasRemote ? " 📡" : ""}${p.hasShield ? " 🛡️" : ""}`
+          : "💀 ELIMINADO";
+
+        pill.innerHTML = `
+          <div>${p.avatar} ${p.name} <span style="color:#facc15;">(${p.wins}🏆)</span></div>
+          <div class="tv-player-stats">${statsText}</div>
+        `;
+        hudContainer.appendChild(pill);
+      });
     }
-    updateBomberHud();
 
     const canvas = document.getElementById("tvCanvas");
     const ctx = canvas.getContext("2d");
@@ -762,6 +1011,16 @@
         }
       }
     }
+
+    // Inicializamos el tablero y posiciones desde la carga para evitar errores visuales
+    generateMaze();
+    players.forEach((p, idx) => {
+      const sp = SPAWN_CORNERS[idx % SPAWN_CORNERS.length];
+      const pos = tileToPixel(sp.c, sp.r);
+      p.x = pos.x;
+      p.y = pos.y;
+    });
+    updateBomberHud();
 
     function spawnParticles(x, y, color, count = 16, speed = 280) {
       for (let i = 0; i < count; i++) {
@@ -907,6 +1166,57 @@
       updateBomberHud();
     }
 
+    function showPodiumOverlay(sorted) {
+      const overlay = document.getElementById("podiumOverlay");
+      const replayFn = () => {
+        matchRunning = false;
+        overlay.style.display = "none";
+        document.getElementById("introOverlay").style.display = "flex";
+        players.forEach((p) => {
+          if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
+        });
+      };
+
+      if (UI.renderPodium) {
+        try {
+          UI.renderPodium({
+            overlayId: "podiumOverlay",
+            title: "REY DE LAS BOMBAS",
+            sortedPlayers: sorted,
+            scoreFormatter: (p) => `${p.alive ? "👑 VIVO" : "💀 KO"} • ${p.kos} Bajas`,
+            onReplay: replayFn,
+            onHub: returnAllToHub
+          });
+          overlay.style.display = "flex";
+          return;
+        } catch (_) {}
+      }
+
+      // Renderizado de respaldo garantizado
+      const medals = ["🥇", "🥈", "🥉", "4°"];
+      overlay.innerHTML = `
+        <div class="podium-fallback-box">
+          <div class="brand-tag">VISION CORP // BOMBER PARTY</div>
+          <h1 class="vision-title-hero" style="font-size:2rem; margin:8px 0 16px;">🏆 REY DE LAS BOMBAS</h1>
+          <div>
+            ${sorted.map((p, i) => `
+              <div class="podium-row" style="border-left-color:${p.color};">
+                <span>${medals[i] || ""} ${p.avatar} ${p.name}</span>
+                <span style="color:#facc15;">${p.alive ? "👑 VIVO" : "💀 KO"} • ${p.kos} Bajas</span>
+              </div>
+            `).join("")}
+          </div>
+          <div style="display:flex; gap:12px; justify-content:center; margin-top:20px;">
+            <button id="btnFallbackReplay" class="btn-start" style="padding:12px 20px;">🔄 OTRA PARTIDA</button>
+            <button id="btnFallbackHub" class="btn-hub-back" style="padding:12px 20px;">🏠 INICIO</button>
+          </div>
+        </div>
+      `;
+      overlay.style.display = "flex";
+      document.getElementById("btnFallbackReplay").onclick = replayFn;
+      document.getElementById("btnFallbackHub").onclick = returnAllToHub;
+    }
+
     function startMatch(arenaId) {
       selectedArenaId = arenaId;
       timeLeft = MATCH_SECONDS;
@@ -944,12 +1254,12 @@
         }
       });
 
-      updateBomberHud();
       document.getElementById("introOverlay").style.display = "none";
       document.getElementById("podiumOverlay").style.display = "none";
       matchRunning = false;
+      updateBomberHud();
 
-      VisionUI.runCountdown("countdownBanner", () => {
+      UI.runCountdown("countdownBanner", () => {
         matchRunning = true;
       });
     }
@@ -958,6 +1268,7 @@
       matchRunning = false;
       const alivePlayers = players.filter((p) => p.alive);
       if (alivePlayers.length === 1) alivePlayers[0].wins++;
+      updateBomberHud();
 
       const sorted = [...players].sort((a, b) => {
         if (a.alive !== b.alive) return a.alive ? -1 : 1;
@@ -965,21 +1276,7 @@
         return b.kos - a.kos;
       });
 
-      VisionUI.renderPodium({
-        overlayId: "podiumOverlay",
-        title: "REY DE LAS BOMBAS",
-        sortedPlayers: sorted,
-        scoreFormatter: (p) => `${p.alive ? "👑 VIVO" : "💀 KO"} • ${p.kos} Bajas`,
-        onReplay: () => {
-          matchRunning = false;
-          document.getElementById("podiumOverlay").style.display = "none";
-          document.getElementById("introOverlay").style.display = "flex";
-          players.forEach((p) => {
-            if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
-          });
-        },
-        onHub: returnAllToHub
-      });
+      showPodiumOverlay(sorted);
     }
 
     function returnAllToHub() {
@@ -1000,6 +1297,7 @@
     }
 
     document.getElementById("btnStartTv").onclick = () => startMatch(selectedArenaId);
+    document.getElementById("btnTvBackHub").onclick = returnAllToHub;
 
     function initTvPeer() {
       if (peer) { try { peer.destroy(); } catch (_) {} }
@@ -1047,6 +1345,9 @@
         });
       });
     }
+    window.addEventListener("beforeunload", () => {
+      if (peer) { try { peer.destroy(); } catch (_) {} }
+    });
     initTvPeer();
 
     // ==================== COLISIONES CON DESLIZAMIENTO EN ESQUINAS ====================
@@ -1121,22 +1422,99 @@
       }
     }
 
-    // ==================== RENDERIZADO DE ARENA CON BIOMAS VISIONUI ====================
-    function drawBoard(arena, now) {
-      // Fondo ambiental según el bioma (forest, desert, space)
-      VisionUI.drawBiomeBackground(ctx, arena.biome, STAGE_W, STAGE_H, now);
+    // ==================== RENDERIZADO DE ARENA CON RESPALDO SEGURO ====================
+    function drawFallbackBackground(arena, now) {
+      const grad = ctx.createRadialGradient(STAGE_W / 2, STAGE_H / 2, 120, STAGE_W / 2, STAGE_H / 2, 950);
+      grad.addColorStop(0, arena.bgTop);
+      grad.addColorStop(1, arena.bgBottom);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
-      // Islas/cristales decorativos flotando a los lados del tablero
-      if (arena.biome === "forest") {
-        VisionUI.drawBiomeProp(ctx, "forest", "island", 135, 310, 1.15);
-        VisionUI.drawBiomeProp(ctx, "forest", "tree", 135, 290, 0.9);
-        VisionUI.drawBiomeProp(ctx, "forest", "island", STAGE_W - 135, 620, 1.15);
-        VisionUI.drawBiomeProp(ctx, "forest", "tree", STAGE_W - 135, 600, 0.9);
-      } else if (arena.biome === "desert") {
-        VisionUI.drawBiomeProp(ctx, "desert", "island", 135, 320, 1.15);
-        VisionUI.drawBiomeProp(ctx, "desert", "crystal", 135, 295, 0.95);
-        VisionUI.drawBiomeProp(ctx, "desert", "island", STAGE_W - 135, 610, 1.15);
-        VisionUI.drawBiomeProp(ctx, "desert", "crystal", STAGE_W - 135, 585, 0.95);
+      // Partículas/estrellas ambientales sutiles
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      for (let i = 0; i < 24; i++) {
+        const px = ((i * 197 + now * 0.015) % STAGE_W);
+        const py = ((i * 131 + Math.sin(now * 0.001 + i) * 18) % STAGE_H);
+        ctx.beginPath();
+        ctx.arc(px, py, (i % 3) + 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawFallbackCharacter(p, now) {
+      if (p.invulnTimer > 0 && Math.floor(now / 70) % 2 === 0) return;
+
+      const bob = p.moving ? Math.abs(Math.sin(p.walkPhase * 12)) * 5 : 0;
+      ctx.save();
+      ctx.translate(p.x, p.y - bob);
+
+      // Sombra
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.beginPath();
+      ctx.ellipse(0, 22 + bob, 19, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Escudo energético
+      if (p.hasShield) {
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 31 + Math.sin(now * 0.01) * 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Cuerpo circular anime con borde negro
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#090d16";
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Avatar emoji
+      ctx.font = "26px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(p.avatar, 0, 1);
+
+      // Etiqueta flotante del jugador
+      ctx.font = "900 13px sans-serif";
+      ctx.fillStyle = "#090d16";
+      ctx.beginPath();
+      ctx.roundRect(-28, -40, 56, 17, 6);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(p.tag, 0, -31);
+
+      ctx.restore();
+    }
+
+    function drawBoard(arena, now) {
+      let drewBiome = false;
+      if (UI.drawBiomeBackground) {
+        try {
+          UI.drawBiomeBackground(ctx, arena.biome, STAGE_W, STAGE_H, now);
+          drewBiome = true;
+          if (UI.drawBiomeProp) {
+            if (arena.biome === "forest") {
+              UI.drawBiomeProp(ctx, "forest", "island", 135, 310, 1.15);
+              UI.drawBiomeProp(ctx, "forest", "tree", 135, 290, 0.9);
+              UI.drawBiomeProp(ctx, "forest", "island", STAGE_W - 135, 620, 1.15);
+              UI.drawBiomeProp(ctx, "forest", "tree", STAGE_W - 135, 600, 0.9);
+            } else if (arena.biome === "desert") {
+              UI.drawBiomeProp(ctx, "desert", "island", 135, 320, 1.15);
+              UI.drawBiomeProp(ctx, "desert", "crystal", 135, 295, 0.95);
+              UI.drawBiomeProp(ctx, "desert", "island", STAGE_W - 135, 610, 1.15);
+              UI.drawBiomeProp(ctx, "desert", "crystal", STAGE_W - 135, 585, 0.95);
+            }
+          }
+        } catch (_) {
+          drewBiome = false;
+        }
+      }
+      if (!drewBiome) {
+        drawFallbackBackground(arena, now);
       }
 
       // Marco exterior 2.5D
@@ -1294,7 +1672,7 @@
 
       if (matchRunning) {
         timeLeft -= dt;
-        const timerEl = document.querySelector("#tvTopBar .vision-timer-pill");
+        const timerEl = document.getElementById("tvTimerPill");
         if (timerEl) {
           timerEl.textContent = formatTimerText();
           if (timeLeft <= SUDDEN_DEATH_TIME) timerEl.classList.add("sudden");
@@ -1463,25 +1841,35 @@
         ctx.restore();
       });
 
-      // Personajes unificados de VisionUI (según el avatar elegido en el lobby)
       [...players]
         .sort((a, b) => a.y - b.y)
         .forEach((p) => {
           if (!p.alive) return;
-          VisionUI.drawCharacter(ctx, {
-            x: p.x,
-            y: p.y,
-            color: p.color,
-            avatar: p.avatar,
-            name: p.name,
-            scale: 0.96,
-            facing: p.facingX >= 0 ? 1 : -1,
-            walkPhase: p.walkPhase,
-            moving: p.moving,
-            hasShield: p.hasShield,
-            invuln: p.invulnTimer > 0,
-            now
-          });
+          let drewChar = false;
+          if (UI.drawCharacter) {
+            try {
+              UI.drawCharacter(ctx, {
+                x: p.x,
+                y: p.y,
+                color: p.color,
+                avatar: p.avatar,
+                name: p.name,
+                scale: 0.96,
+                facing: p.facingX >= 0 ? 1 : -1,
+                walkPhase: p.walkPhase,
+                moving: p.moving,
+                hasShield: p.hasShield,
+                invuln: p.invulnTimer > 0,
+                now
+              });
+              drewChar = true;
+            } catch (_) {
+              drewChar = false;
+            }
+          }
+          if (!drewChar) {
+            drawFallbackCharacter(p, now);
+          }
         });
 
       for (let pt = particles.length - 1; pt >= 0; pt--) {
