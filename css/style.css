@@ -1,12 +1,29 @@
+/* ==========================================================================
+   VISION CORP — SISTEMA DE DISEÑO UNIFICADO (COMPATIBLE CON TODOS LOS MODOS)
+   ========================================================================== */
 :root {
-  --bg: #111622;
-  --panel: #1b2234;
-  --accent: #ff6b2b;
-  --blue: #2b95ff;
-  --gold: #ffc83b;
+  /* Variables globales unificadas */
+  --bg: #090d16;
+  --bg-deep: #090d16;
+  --panel: rgba(17, 24, 39, 0.84);
+  --panel-glass: rgba(15, 23, 42, 0.84);
+  --panel-solid: #111827;
+
+  /* Acentos de marca (Oro victorias / Cian acciones secundarias) */
+  --gold: #facc15;
+  --gold-dark: #b45309;
+  --cyan: #38bdf8;
+  --cyan-dark: #0369a1;
+  --blue: #38bdf8;
+  --accent: #facc15;
   --green: #16a34a;
-  --red: #dc2626;
-  --text: #ffffff;
+  --red: #ef4444;
+  --danger: #ef4444;
+  --danger-dark: #991b1b;
+
+  --text: #f8fafc;
+  --text-main: #f8fafc;
+  --text-muted: #cbd5e1;
 }
 
 * {
@@ -16,45 +33,283 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
-  background: var(--bg);
-  color: var(--text);
+  background: var(--bg-deep);
+  color: var(--text-main);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   overflow: hidden;
   width: 100vw;
   height: 100dvh;
 }
 
+/* ================= ETIQUETAS Y BOTONES GLOBALES ================= */
 .brand-tag {
-  font-size: 0.82rem;
-  letter-spacing: 3px;
-  color: var(--gold);
-  font-weight: 800;
-  margin-bottom: 4px;
+  display: inline-block;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1.5px solid var(--cyan);
+  color: var(--cyan);
+  font-size: 0.8rem;
+  letter-spacing: 2.2px;
+  font-weight: 900;
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
 }
 
 .btn-start {
   width: 100%;
-  padding: 14px;
-  border: none;
+  padding: 14px 20px;
+  border: 2px solid #fef08a;
   border-radius: 16px;
-  background: linear-gradient(180deg, #ff7e36 0%, #ea580c 100%);
-  color: #fff;
+  background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+  color: #090d16;
   font-size: 1.08rem;
   font-weight: 900;
+  letter-spacing: 0.6px;
   cursor: pointer;
-  box-shadow: 0 6px 0 #9a3412, 0 10px 20px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 6px 0 var(--gold-dark), 0 10px 24px rgba(250, 204, 21, 0.32);
+  transition: transform 0.12s, filter 0.15s;
+}
+.btn-start:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; filter: grayscale(0.7); }
+.btn-start:not(:disabled):active { transform: translateY(4px); box-shadow: 0 2px 0 var(--gold-dark); }
+
+.btn-secondary-cyan {
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 16px;
+  border: 2px solid #bae6fd;
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  color: #090d16;
+  font-size: 1.08rem;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  box-shadow: 0 6px 0 var(--cyan-dark), 0 10px 24px rgba(56, 189, 248, 0.28);
+  cursor: pointer;
   transition: transform 0.12s;
 }
-.btn-start:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
-.btn-start:not(:disabled):active { transform: translateY(3px); }
+.btn-secondary-cyan:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--cyan-dark); }
 
-/* AVISO PARA PONER EL CELULAR EN HORIZONTAL */
+/* ================= BARRA SUPERIOR UNIFICADA (TV HUD) ================= */
+.vision-top-bar {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  right: 18px;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.vision-top-left {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.btn-hub-back {
+  pointer-events: auto;
+  background: var(--panel-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-main);
+  border: 1.5px solid var(--cyan);
+  padding: 10px 16px;
+  border-radius: 14px;
+  font-weight: 900;
+  font-size: 0.88rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.btn-hub-back:active { transform: scale(0.96); }
+
+.vision-timer-pill {
+  background: var(--panel-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  padding: 8px 18px;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 2px 0 #090d16;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.vision-hud-cluster {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.vision-player-card {
+  background: var(--panel-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2.5px solid rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
+  padding: 7px 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 175px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.2s, filter 0.2s;
+}
+.vision-player-card.eliminated { opacity: 0.38; filter: grayscale(1); }
+
+.vision-avatar-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #0f172a;
+  border: 2.5px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  flex-shrink: 0;
+}
+
+/* ================= OVERLAYS GLASSMORPHISM, TÍTULOS Y PODIO FINAL ================= */
+.vision-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: radial-gradient(circle at top, rgba(17, 24, 39, 0.88) 0%, rgba(9, 13, 22, 0.96) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.vision-title-hero {
+  font-size: 2.7rem;
+  font-weight: 900;
+  color: var(--text-main);
+  text-shadow: 0 4px 0 #090d16, 0 8px 24px rgba(0, 0, 0, 0.75);
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.vision-countdown {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 45;
+  font-size: 6rem;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 6px 0 #78350f, 0 14px 32px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  display: none;
+}
+
+.podium-list {
+  width: 100%;
+  max-width: 560px;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.podium-row {
+  background: var(--panel-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-left-width: 7px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 900;
+  font-size: 1.15rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.podium-row.first-place {
+  border-color: var(--gold);
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.18) 0%, rgba(15, 23, 42, 0.9) 100%);
+}
+
+/* ================= MANDO CELULAR ESTANDARIZADO (JOYSTICK Y BOTONES 3D) ================= */
+.vision-joystick-zone {
+  width: 162px;
+  height: 162px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 41, 59, 0.88) 0%, rgba(9, 13, 22, 0.96) 100%);
+  border: 3px solid var(--cyan);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.7), inset 0 0 18px rgba(56, 189, 248, 0.25);
+  position: relative;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.vision-joystick-knob {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fef08a 0%, #eab308 85%);
+  border: 3px solid #ffffff;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.75);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.vision-btn-3d {
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  color: #ffffff;
+  font-weight: 900;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  pointer-events: auto;
+  transition: transform 0.07s;
+}
+.vision-btn-3d:active { transform: translateY(5px) scale(0.94); }
+
+.vision-btn-gold {
+  background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+  color: #090d16;
+  box-shadow: 0 7px 0 #713f12, 0 0 24px rgba(250, 204, 21, 0.45);
+}
+
+.vision-btn-cyan {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  box-shadow: 0 7px 0 #0c4a6e, 0 0 24px rgba(56, 189, 248, 0.45);
+}
+
+.vision-btn-danger {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  box-shadow: 0 7px 0 #7f1d1d, 0 0 24px rgba(239, 68, 68, 0.5);
+}
+
+/* ================= AVISO PARA PONER EL CELULAR EN HORIZONTAL ================= */
 #rotatePrompt {
   display: none; position: fixed; inset: 0; z-index: 999;
-  background: rgba(15, 23, 42, 0.97);
+  background: rgba(9, 13, 22, 0.97);
   flex-direction: column; align-items: center; justify-content: center;
   text-align: center; padding: 28px;
 }
