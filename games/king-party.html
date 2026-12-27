@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/style.css" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="../js/vision-ui.js"></script>
   <style>
     /* ================= VISTA TV ================= */
     #tvScreen {
@@ -14,7 +15,7 @@
       width: 100%;
       height: 100%;
       position: relative;
-      background: #0d1321;
+      background: var(--bg-deep);
       overflow: hidden;
     }
 
@@ -43,72 +44,47 @@
     }
 
     .score-card {
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(6px);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
       border: 2px solid rgba(255, 255, 255, 0.16);
       border-left-width: 6px;
       border-radius: 14px;
       padding: 8px 14px;
       min-width: 162px;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .score-card.is-king {
-      border-color: #eab308;
-      box-shadow: 0 0 18px rgba(234, 179, 8, 0.4);
+      border-color: var(--gold);
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.45);
     }
 
     .timer-box {
-      background: rgba(15, 23, 42, 0.92);
-      border: 2px solid #eab308;
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
+      border: 2px solid var(--gold);
       border-radius: 16px;
       padding: 8px 22px;
       font-size: 1.65rem;
       font-weight: 900;
-      color: #facc15;
+      color: var(--gold);
       text-align: center;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
-    }
-
-    .btn-hub-back {
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.9);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    #introOverlay, #podiumOverlay {
-      position: absolute;
-      inset: 0;
-      z-index: 40;
-      background: radial-gradient(circle at top, rgba(24, 33, 54, 0.95) 0%, rgba(11, 16, 29, 0.98) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-
-    #podiumOverlay {
-      display: none;
     }
 
     .arena-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 14px;
-      max-width: 820px;
+      max-width: 860px;
       width: 100%;
       margin: 18px 0;
     }
 
     .arena-card {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
       border: 2px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
       padding: 16px 12px;
@@ -117,43 +93,10 @@
     }
 
     .arena-card.selected {
-      border-color: #eab308;
-      background: rgba(234, 179, 8, 0.16);
-      transform: translateY(-2px);
-    }
-
-    .podium-list {
-      width: 100%;
-      max-width: 520px;
-      margin: 18px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .podium-row {
-      background: var(--panel);
-      padding: 14px 18px;
-      border-radius: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 900;
-      font-size: 1.15rem;
-    }
-
-    #countdownBanner {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 5rem;
-      font-weight: 900;
-      color: #facc15;
-      text-shadow: 0 5px 0 #78350f, 0 12px 28px rgba(0, 0, 0, 0.85);
-      z-index: 35;
-      pointer-events: none;
-      display: none;
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.18);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.25);
     }
 
     /* ================= VISTA CELULAR MANDO ================= */
@@ -162,7 +105,7 @@
       width: 100%;
       height: 100%;
       position: relative;
-      background: radial-gradient(circle at center, #1a2336 0%, #090d16 100%);
+      background: radial-gradient(circle at center, #111827 0%, #090d16 100%);
       overflow: hidden;
       user-select: none;
     }
@@ -180,8 +123,9 @@
     }
 
     .pad-pill {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
       padding: 6px 12px;
       border-radius: 12px;
       font-weight: 900;
@@ -193,10 +137,10 @@
       top: 50px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(36vh, 168px);
-      height: min(36vh, 168px);
+      width: min(36vh, 172px);
+      height: min(36vh, 172px);
       border-radius: 18px;
-      border: 2px solid rgba(234, 179, 8, 0.55);
+      border: 3px solid rgba(250, 204, 21, 0.65);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
       overflow: hidden;
       background: #020617;
@@ -218,21 +162,9 @@
       text-align: center;
       font-size: 0.62rem;
       font-weight: 900;
-      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.9);
       text-shadow: 0 1px 3px #000;
-    }
-
-    #padSetupOverlay {
-      position: absolute;
-      inset: 0;
-      z-index: 25;
-      background: rgba(13, 19, 33, 0.96);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      text-align: center;
     }
 
     .pad-arenas-row {
@@ -245,19 +177,19 @@
     }
 
     .pad-arena-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 2px solid rgba(255, 255, 255, 0.14);
+      background: var(--panel-glass);
+      border: 2px solid rgba(255, 255, 255, 0.16);
       border-radius: 12px;
       padding: 10px 6px;
-      color: #fff;
-      font-weight: 800;
+      color: var(--text-main);
+      font-weight: 900;
       font-size: 0.85rem;
       cursor: pointer;
     }
 
     .pad-arena-btn.selected {
-      border-color: #eab308;
-      background: rgba(234, 179, 8, 0.2);
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.22);
     }
 
     .pad-controls {
@@ -277,8 +209,8 @@
       height: 156px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
-      border: 3px solid rgba(255, 255, 255, 0.24);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 0 16px rgba(56, 189, 248, 0.15);
+      border: 3px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 0 16px rgba(56, 189, 248, 0.2);
       position: relative;
       pointer-events: auto;
       touch-action: none;
@@ -291,7 +223,7 @@
       width: 112px;
       height: 112px;
       border-radius: 50%;
-      border: 2px dashed rgba(255, 255, 255, 0.16);
+      border: 2px dashed rgba(255, 255, 255, 0.2);
       pointer-events: none;
     }
 
@@ -327,14 +259,15 @@
     .ctrl-btn {
       border-radius: 22px;
       border: 3px solid rgba(255, 255, 255, 0.24);
-      background: rgba(15, 23, 42, 0.88);
-      color: #fff;
+      background: var(--panel-glass);
+      color: var(--text-main);
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       touch-action: manipulation;
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5);
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55);
+      transition: transform 0.06s;
     }
 
     .ctrl-btn:active, .ctrl-btn.pressed {
@@ -364,12 +297,12 @@
     }
 
     .btn-power {
-      width: 144px;
+      width: 152px;
       height: 56px;
       border-radius: 16px;
       background: rgba(30, 41, 59, 0.92);
       border-color: rgba(255, 255, 255, 0.25);
-      color: #cbd5e1;
+      color: var(--text-muted);
       font-size: 1.15rem;
       box-shadow: 0 4px 0 #090d16;
       gap: 6px;
@@ -377,10 +310,10 @@
     }
 
     .btn-power.has-power {
-      background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
       border-color: #fef08a;
       color: #111827;
-      box-shadow: 0 4px 0 #854d0e, 0 0 16px rgba(234, 179, 8, 0.55);
+      box-shadow: 0 4px 0 #a16207, 0 0 18px rgba(250, 204, 21, 0.6);
     }
 
     .sub-lbl {
@@ -397,40 +330,32 @@
     <div class="tv-top-bar">
       <div class="score-board" id="tvScoreBoard"></div>
       <div class="timer-box" id="tvTimerBox">👑 01:30</div>
-      <button id="btnTvBackHub" class="btn-hub-back">⬅ VOLVER AL INICIO</button>
+      <button id="btnTvBackHub" class="btn-hub-back">🏠 INICIO</button>
     </div>
 
     <div id="countdownBanner">3</div>
 
     <!-- Selección de arena -->
-    <div id="introOverlay">
+    <div id="introOverlay" class="vision-overlay">
       <div class="brand-tag">VISION CORP // EL REY DE LA COLINA • SALA <span id="tvRoomLabel">---</span></div>
-      <h1 style="font-size:2.3rem; font-weight:900; margin-bottom:6px;">SANTUARIO DE LA CIMA</h1>
-      <p style="color:#cbd5e1; max-width:600px;">Sube por las escalinatas, puentes o rampas hacia el sello dorado y empuja a tus rivales fuera de la cima.</p>
+      <h1 class="vision-title-hero">SANTUARIO DE LA CIMA</h1>
+      <p style="color:var(--text-muted); max-width:600px;">Sube por las escalinatas, puentes o rampas hacia el sello dorado y empuja a tus rivales fuera de la cima.</p>
       <div class="arena-grid" id="tvArenaGrid"></div>
       <button id="btnStartTv" class="btn-start" style="max-width:360px;">👑 COMENZAR BATALLA</button>
     </div>
 
     <canvas id="tvCanvas"></canvas>
 
-    <!-- Podio final -->
-    <div id="podiumOverlay">
-      <div class="brand-tag">TIEMPO AGOTADO</div>
-      <h1 style="font-size:2.6rem; font-weight:900; color:#facc15;">👑 NUEVO REY DE LA COLINA</h1>
-      <div class="podium-list" id="podiumList"></div>
-      <div style="display:flex; gap:14px; max-width:520px; width:100%;">
-        <button id="btnReplayTv" class="btn-start">🔄 REVANCHA</button>
-        <button id="btnFinishHubTv" class="btn-start" style="background:linear-gradient(180deg,#2563eb,#1d4ed8); box-shadow:0 6px 0 #1e3a8a;">🏠 VOLVER AL INICIO</button>
-      </div>
-    </div>
+    <!-- Podio final estandarizado -->
+    <div id="podiumOverlay" style="display:none;"></div>
   </div>
 
   <!-- ================= PANTALLA CELULAR MANDO ================= -->
   <div id="padScreen">
     <div id="rotatePrompt">
       <div class="phone-anim">📱</div>
-      <h2 style="color:#facc15; margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
-      <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para jugar.</p>
+      <h2 style="color:var(--gold); margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
+      <p style="color:var(--text-muted); max-width:280px;">Gira tu teléfono en horizontal para jugar.</p>
     </div>
 
     <div class="pad-hud-top">
@@ -439,12 +364,12 @@
       <button id="btnPadBackHub" class="btn-hub-back" style="pointer-events:auto; padding:6px 12px; font-size:0.8rem;">🏠 INICIO</button>
     </div>
 
-    <div class="pov-guide-frame">
+    <div class="pov-guide-frame" id="povFrame">
       <canvas id="povCanvas"></canvas>
       <div class="pov-guide-label">TU HÉROE</div>
     </div>
 
-    <div id="padSetupOverlay">
+    <div id="padSetupOverlay" class="vision-overlay" style="z-index:25;">
       <div id="padLeaderBox" style="display:none; width:100%; max-width:580px;">
         <div class="brand-tag">👑 ERES EL LÍDER — ELIGE SANTUARIO</div>
         <div class="pad-arenas-row" id="padArenaRow"></div>
@@ -452,8 +377,8 @@
       </div>
       <div id="padGuestWait" style="display:none;">
         <div style="font-size:2.2rem; margin-bottom:6px;">👑</div>
-        <h3 style="color:#facc15;">LISTOS PARA LA CIMA</h3>
-        <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie la batalla...</p>
+        <h3 style="color:var(--gold); font-weight:900;">LISTOS PARA LA CIMA</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie la batalla...</p>
       </div>
     </div>
 
@@ -810,7 +735,6 @@
     const ctx = c.getContext("2d");
     ctx.clearRect(0, 0, 256, 128);
 
-    // Manchas negras alrededor de los ojos para Panda
     if (species === "PANDA") {
       ctx.fillStyle = "#111521";
       ctx.beginPath();
@@ -821,7 +745,6 @@
       ctx.fill();
     }
 
-    // Rayas de tigre en la frente y mejillas
     if (species === "TIGER") {
       ctx.fillStyle = "#111521";
       ctx.beginPath();
@@ -868,7 +791,6 @@
     drawAnimeEye(74);
     drawAnimeEye(182);
 
-    // Bigotes para gato/zorro/tigre
     if (species === "CAT" || species === "FOX" || species === "TIGER") {
       ctx.strokeStyle = "#111521";
       ctx.lineWidth = 3;
@@ -893,7 +815,7 @@
 
   const RUNE_CIRCLE_TEX = createRuneCircleTexture();
 
-  // Cartel flotante J1/J2/J3/J4 encima de la cabeza: SIEMPRE VISIBLE
+  // Cartel flotante J1/J2/J3/J4 encima de la cabeza
   function createPlayerBadgeSprite(tagText, nameText, colorHex) {
     const canvas = document.createElement("canvas");
     canvas.width = 256;
@@ -959,7 +881,6 @@
     const cardinal = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
     const diagonal = [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4];
 
-    // MAPA 0: MONTE SAKURA
     if (arenaId === 0) {
       if (dist <= 11.5) return 8.4;
 
@@ -975,7 +896,6 @@
       return 0;
     }
 
-    // MAPA 1: CRÁTER DRAGÓN
     if (arenaId === 1) {
       if (dist <= 13.5) return 7.6;
 
@@ -986,7 +906,6 @@
       return 3.8;
     }
 
-    // MAPA 2: TEMPLO CELESTIAL (2 TRAMOS DE ESCALINATAS ASTRALES CONECTADOS CON DESCANSO)
     const octDist = Math.max(Math.abs(x), Math.abs(z), (Math.abs(x) + Math.abs(z)) * 0.7071);
 
     if (octDist <= 11.6) return 8.8;
@@ -1187,7 +1106,6 @@
       g.add(pad, lotus);
     });
 
-    // Pez koi animado dentro del estanque
     const koiGroup = new THREE.Group();
     const koiBody = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.85, 6), animeMat(0xea580c));
     koiBody.rotation.z = Math.PI / 2;
@@ -1527,7 +1445,6 @@
     const koiGroups = [];
     const smokePuffs = [];
 
-    // ================= MAPA 0: MONTE SAKURA =================
     if (arena.id === 0) {
       const floorGeo = new THREE.CylinderGeometry(64, 68, 2.8, 40);
       const floor = new THREE.Mesh(floorGeo, animeMat(0xffffff, floorTex));
@@ -1613,10 +1530,7 @@
         rock.position.set(Math.cos(ang - 0.16) * 42, 0, Math.sin(ang - 0.16) * 42);
         scene.add(rock);
       }
-    }
-
-    // ================= MAPA 1: CRÁTER DRAGÓN =================
-    else if (arena.id === 1) {
+    } else if (arena.id === 1) {
       const outerWallGeo = new THREE.CylinderGeometry(64, 67, 3.8, 36);
       const outerWall = new THREE.Mesh(outerWallGeo, animeMat(0xffffff, floorTex));
       outerWall.position.y = 1.9;
@@ -1670,7 +1584,6 @@
         crater.position.set(cx, 3.8, cz);
         scene.add(crater);
 
-        // Columna de humo ascendente del cráter
         for (let s = 0; s < 3; s++) {
           const puff = new THREE.Mesh(
             new THREE.DodecahedronGeometry(1.1, 0),
@@ -1704,10 +1617,7 @@
         rock.position.set(Math.cos(ang - 0.2) * 46, 3.8, Math.sin(ang - 0.2) * 46);
         scene.add(rock);
       }
-    }
-
-    // ================= MAPA 2: TEMPLO CELESTIAL =================
-    else {
+    } else {
       const baseOctGeo = new THREE.CylinderGeometry(58, 52, 3.0, 8);
       const baseOct = new THREE.Mesh(baseOctGeo, animeMat(0xffffff, floorTex));
       baseOct.position.y = -1.5;
@@ -1865,6 +1775,7 @@
       "🐺": { species: "WOLF", body: 0x334155, head: 0x475569, ear: 0x334155, earInner: 0x94a3b8, snout: 0xcbd5e1, tail: 0x475569 },
       "🐉": { species: "DRAGON", body: 0x15803d, head: 0x16a34a, ear: 0xb56917, earInner: 0xfacc15, snout: 0x4ade80, tail: 0x16a34a },
       "🤖": { species: "ROBOT", body: 0x475569, head: 0x94a3b8, ear: 0x38bdf8, earInner: 0x38bdf8, snout: 0x334155, tail: null },
+      "👾": { species: "ALIEN", body: 0x6d28d9, head: 0x8b5cf6, ear: 0x38bdf8, earInner: 0x38bdf8, snout: null, tail: null },
       "👑": { species: "KING", body: fallbackColor, head: 0xf5d0b5, ear: 0xd9a518, earInner: 0xd9a518, snout: null, tail: null },
       "👽": { species: "ALIEN", body: 0x4d7c0f, head: 0x84cc16, ear: 0x84cc16, earInner: 0xecfccb, snout: null, tail: null }
     };
@@ -1966,7 +1877,6 @@
     addAnimeOutline(tailR, tailGeo, 1.07);
     scarfGroup.add(tailL, tailR);
 
-    // Cola animal si corresponde
     if (prof.tail) {
       const tailMeshGeo = prof.species === "PANDA" || prof.species === "BEAR" || prof.species === "RABBIT"
         ? new THREE.SphereGeometry(0.45, 10, 10)
@@ -1980,7 +1890,6 @@
       g.add(animalTail);
     }
 
-    // Cabeza según personaje
     const headGeo = prof.species === "ROBOT"
       ? new THREE.BoxGeometry(2.15, 2.0, 2.05)
       : new THREE.SphereGeometry(1.18, 18, 18);
@@ -1995,7 +1904,6 @@
     );
     facePlane.position.y = 3.42;
 
-    // Hocico 3D para animales
     if (prof.snout) {
       const snoutGeo = new THREE.SphereGeometry(0.44, 12, 10);
       const snout = new THREE.Mesh(snoutGeo, animeMat(prof.snout));
@@ -2011,9 +1919,7 @@
       g.add(snout, nose);
     }
 
-    // Rasgos craneales distintivos por cada avatar del Hub
     if (prof.species === "FOX" || prof.species === "CAT" || prof.species === "WOLF") {
-      // Orejas puntiagudas
       [-0.74, 0.74].forEach((ex, i) => {
         const earGeo = new THREE.ConeGeometry(0.44, 1.15, 4);
         const ear = new THREE.Mesh(earGeo, earMat);
@@ -2023,7 +1929,6 @@
         g.add(ear);
       });
     } else if (prof.species === "PANDA" || prof.species === "BEAR" || prof.species === "KOALA" || prof.species === "TIGER" || prof.species === "MONKEY") {
-      // Orejas redondas
       const rScale = prof.species === "KOALA" || prof.species === "MONKEY" ? 0.56 : 0.42;
       [-0.86, 0.86].forEach((ex) => {
         const earGeo = new THREE.SphereGeometry(rScale, 12, 12);
@@ -2036,14 +1941,12 @@
         g.add(ear, inner);
       });
     } else if (prof.species === "LION") {
-      // Melena majestuosa de león
       const maneGeo = new THREE.TorusGeometry(1.25, 0.48, 8, 18);
       const mane = new THREE.Mesh(maneGeo, animeMat(0x78350f));
       mane.position.set(0, 3.48, -0.15);
       addAnimeOutline(mane, maneGeo, 1.05);
       g.add(mane);
     } else if (prof.species === "RABBIT") {
-      // Orejas largas de conejo
       [-0.48, 0.48].forEach((ex, i) => {
         const earGeo = new THREE.CylinderGeometry(0.24, 0.28, 1.75, 8);
         const ear = new THREE.Mesh(earGeo, earMat);
@@ -2053,7 +1956,6 @@
         g.add(ear);
       });
     } else if (prof.species === "DOG") {
-      // Orejas caídas de perro
       [-1.12, 1.12].forEach((ex, i) => {
         const earGeo = new THREE.BoxGeometry(0.38, 1.15, 0.65);
         const ear = new THREE.Mesh(earGeo, earMat);
@@ -2063,7 +1965,6 @@
         g.add(ear);
       });
     } else if (prof.species === "FROG") {
-      // Ojos saltones superiores de rana
       [-0.65, 0.65].forEach((ex) => {
         const bulgeGeo = new THREE.SphereGeometry(0.45, 12, 12);
         const bulge = new THREE.Mesh(bulgeGeo, headMat);
@@ -2072,7 +1973,6 @@
         g.add(bulge);
       });
     } else if (prof.species === "DRAGON") {
-      // Cuernos dorados de dragón
       [-0.65, 0.65].forEach((ex, i) => {
         const hornGeo = new THREE.ConeGeometry(0.28, 1.45, 5);
         const horn = new THREE.Mesh(hornGeo, goldMat);
@@ -2082,19 +1982,16 @@
         g.add(horn);
       });
     } else if (prof.species === "ROBOT" || prof.species === "ALIEN") {
-      // Antena luminosa
       const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.95, 6), goldMat);
       ant.position.set(0, 4.85, 0);
       const orb = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 8), earMat);
       orb.position.set(0, 5.42, 0);
       g.add(ant, orb);
     } else if (prof.species === "KING") {
-      // Corona fija en la cabeza
       const kingCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.58, 0.72, 6), goldMat);
       kingCrown.position.set(0, 4.82, 0);
       g.add(kingCrown);
     } else {
-      // Cabello anime por defecto
       const hairMat = animeMat(colorHex);
       const hairCapGeo = new THREE.SphereGeometry(1.25, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.56);
       const hairCap = new THREE.Mesh(hairCapGeo, hairMat);
@@ -2186,6 +2083,7 @@
     }
 
     document.getElementById("btnPadBackHub").onclick = () => {
+      VisionUI.vibrate(25);
       if (conn && conn.open) {
         try { conn.send({ type: "REQUEST_RETURN_HUB" }); } catch (_) {}
         setTimeout(goBackToHubMobile, 300);
@@ -2202,6 +2100,7 @@
         btn.className = "pad-arena-btn" + (ar.id === 0 ? " selected" : "");
         btn.innerHTML = `<div style="font-size:1.4rem;">${ar.icon}</div>${ar.name}`;
         btn.onclick = () => {
+          VisionUI.vibrate(20);
           selectedArena = ar.id;
           document.querySelectorAll(".pad-arena-btn").forEach((b) => b.classList.remove("selected"));
           btn.classList.add("selected");
@@ -2215,7 +2114,7 @@
 
     const povCanvas = document.getElementById("povCanvas");
     const renderer = new THREE.WebGLRenderer({ canvas: povCanvas, antialias: false });
-    renderer.setSize(180, 180);
+    renderer.setSize(220, 220);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.76;
 
@@ -2284,6 +2183,7 @@
           buildArenaScene(scene, ARENAS[msg.arenaId] || ARENAS[0]);
           Object.keys(playerMeshes).forEach((k) => delete playerMeshes[k]);
           document.getElementById("padSetupOverlay").style.display = "none";
+          VisionUI.vibrate(40);
         }
         if (msg.type === "BACK_TO_SETUP") {
           document.getElementById("padSetupOverlay").style.display = "flex";
@@ -2291,12 +2191,17 @@
         if (msg.type === "RETURN_HUB") {
           goBackToHubMobile();
         }
+        if (msg.type === "VIBRATE") {
+          VisionUI.vibrate(msg.pattern || 45);
+        }
         if (msg.type === "STATE_SYNC") {
           const me = msg.players.find((p) => p.name === myName);
           if (me) {
             myPose = { x: me.x, y: me.y, z: me.z };
             document.getElementById("padPlayerBadge").textContent = `${me.avatar} ${me.tag} • ${myName}`;
             document.getElementById("padScoreInfo").textContent = `${Math.floor(me.score)} PTS • #${me.rank}`;
+            document.getElementById("povFrame").style.borderColor = me.isKing ? "#facc15" : "rgba(250, 204, 21, 0.5)";
+
             const pBtn = document.getElementById("btnPower");
             if (me.power) {
               pBtn.classList.add("has-power");
@@ -2313,8 +2218,13 @@
               playerMeshes[p.name] = createAnimeFighterMesh(p.color, p.tag, p.name, p.avatar);
               scene.add(playerMeshes[p.name]);
             }
-            playerMeshes[p.name].position.set(p.x, p.y, p.z);
-            playerMeshes[p.name].rotation.y = p.angle;
+            const mesh = playerMeshes[p.name];
+            mesh.position.set(p.x, p.y, p.z);
+            mesh.rotation.y = p.angle;
+            mesh.userData.crown.visible = !!p.isKing;
+            mesh.userData.shield.visible = !!p.hasShield;
+            mesh.userData.titanAura.visible = !!p.hasTitan;
+            mesh.userData.speedAura.visible = !!p.hasSpeed;
           });
         }
       });
@@ -2334,6 +2244,7 @@
     });
 
     document.getElementById("btnStartPad").onclick = () => {
+      VisionUI.vibrate(35);
       if (conn && conn.open && isLeader) {
         conn.send({ type: "START_MATCH", arenaId: selectedArena });
       }
@@ -2379,6 +2290,7 @@
 
     joyZone.addEventListener("touchstart", (e) => {
       e.preventDefault();
+      VisionUI.vibrate(12);
       const t = e.changedTouches[0];
       activeTouchId = t.identifier;
       updateJoystickFromClientXY(t.clientX, t.clientY);
@@ -2424,25 +2336,31 @@
 
     document.getElementById("btnJump").addEventListener("touchstart", (e) => {
       e.preventDefault();
+      VisionUI.vibrate(20);
       if (conn && conn.open) conn.send({ type: "ACTION_JUMP" });
     });
     document.getElementById("btnJump").onclick = () => {
+      VisionUI.vibrate(20);
       if (conn && conn.open) conn.send({ type: "ACTION_JUMP" });
     };
 
     document.getElementById("btnDash").addEventListener("touchstart", (e) => {
       e.preventDefault();
+      VisionUI.vibrate(35);
       if (conn && conn.open) conn.send({ type: "ACTION_DASH" });
     });
     document.getElementById("btnDash").onclick = () => {
+      VisionUI.vibrate(35);
       if (conn && conn.open) conn.send({ type: "ACTION_DASH" });
     };
 
     document.getElementById("btnPower").addEventListener("touchstart", (e) => {
       e.preventDefault();
+      VisionUI.vibrate(30);
       if (conn && conn.open) conn.send({ type: "ACTION_POWER" });
     });
     document.getElementById("btnPower").onclick = () => {
+      VisionUI.vibrate(30);
       if (conn && conn.open) conn.send({ type: "ACTION_POWER" });
     };
   }
@@ -2543,7 +2461,7 @@
         card.innerHTML = `
           <div style="font-size:2.3rem;">${ar.icon}</div>
           <div style="font-weight:900; margin-top:6px;">${ar.name}</div>
-          <div style="font-size:0.78rem; color:#cbd5e1; margin-top:4px;">${ar.desc}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">${ar.desc}</div>
         `;
         card.onclick = () => {
           selectedArenaId = ar.id;
@@ -2571,7 +2489,7 @@
             <span style="background:${p.color}; padding:2px 6px; border-radius:6px; margin-right:5px;">${p.tag}</span>
             ${p.avatar} ${isKing ? "👑 " : ""}${p.name} ${activePowerBadge}
           </div>
-          <div style="font-size:1.25rem; font-weight:900; color:#facc15; margin-top:3px;">${Math.floor(p.score)} PTS</div>
+          <div style="font-size:1.25rem; font-weight:900; color:var(--gold); margin-top:3px;">${Math.floor(p.score)} PTS</div>
         `;
         board.appendChild(card);
       });
@@ -2637,24 +2555,11 @@
 
       document.getElementById("introOverlay").style.display = "none";
       document.getElementById("podiumOverlay").style.display = "none";
-
-      const banner = document.getElementById("countdownBanner");
-      banner.style.display = "block";
-      let count = 3;
-      banner.textContent = count;
       matchRunning = false;
 
-      const timer = setInterval(() => {
-        count--;
-        if (count > 0) banner.textContent = count;
-        else if (count === 0) {
-          banner.textContent = "¡A LA CIMA!";
-          matchRunning = true;
-        } else {
-          banner.style.display = "none";
-          clearInterval(timer);
-        }
-      }, 750);
+      VisionUI.runCountdown("countdownBanner", () => {
+        matchRunning = true;
+      });
     }
 
     function returnAllToHub() {
@@ -2676,15 +2581,6 @@
 
     document.getElementById("btnStartTv").onclick = () => startMatch(selectedArenaId);
     document.getElementById("btnTvBackHub").onclick = returnAllToHub;
-    document.getElementById("btnFinishHubTv").onclick = returnAllToHub;
-    document.getElementById("btnReplayTv").onclick = () => {
-      matchRunning = false;
-      document.getElementById("podiumOverlay").style.display = "none";
-      document.getElementById("introOverlay").style.display = "flex";
-      players.forEach((p) => {
-        if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
-      });
-    };
 
     function initTvPeer() {
       if (peer) { try { peer.destroy(); } catch (_) {} }
@@ -2934,6 +2830,9 @@
               if (!p.power) {
                 p.power = HILL_POWERUPS[Math.floor(Math.random() * HILL_POWERUPS.length)];
                 spawnAnimeImpactEffect(box.position.x, box.position.y, box.position.z, 0xfacc15);
+                if (p.conn && p.conn.open) {
+                  try { p.conn.send({ type: "VIBRATE", pattern: 40 }); } catch (_) {}
+                }
               }
               box.visible = false;
               setTimeout(() => { box.visible = true; }, 4500);
@@ -2995,6 +2894,9 @@
 
               if (a.dashTimer > 0 && !a.hitTargets.has(b.idx)) {
                 a.hitTargets.add(b.idx);
+                if (b.conn && b.conn.open) {
+                  try { b.conn.send({ type: "VIBRATE", pattern: [60, 30, 80] }); } catch (_) {}
+                }
                 if (b.anchorTimer > 0) {
                   a.vx = -nx * 24;
                   a.vz = -nz * 24;
@@ -3022,6 +2924,9 @@
 
               if (b.dashTimer > 0 && !b.hitTargets.has(a.idx)) {
                 b.hitTargets.add(a.idx);
+                if (a.conn && a.conn.open) {
+                  try { a.conn.send({ type: "VIBRATE", pattern: [60, 30, 80] }); } catch (_) {}
+                }
                 if (a.anchorTimer > 0) {
                   b.vx = nx * 24;
                   b.vz = nz * 24;
@@ -3072,16 +2977,21 @@
 
         if (timeLeft <= 0) {
           matchRunning = false;
-          const list = document.getElementById("podiumList");
-          list.innerHTML = "";
-          sorted.forEach((p, idx) => {
-            const row = document.createElement("div");
-            row.className = "podium-row";
-            row.style.borderLeft = `6px solid ${p.color}`;
-            row.innerHTML = `<span>#${idx + 1} [${p.tag}] ${p.avatar} ${p.name}</span><span>${Math.floor(p.score)} PTS</span>`;
-            list.appendChild(row);
+          VisionUI.renderPodium({
+            overlayId: "podiumOverlay",
+            title: "👑 NUEVO REY DE LA COLINA",
+            sortedPlayers: sorted,
+            scoreFormatter: (p) => `${Math.floor(p.score)} PTS`,
+            onReplay: () => {
+              matchRunning = false;
+              document.getElementById("podiumOverlay").style.display = "none";
+              document.getElementById("introOverlay").style.display = "flex";
+              players.forEach((p) => {
+                if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
+              });
+            },
+            onHub: returnAllToHub
           });
-          document.getElementById("podiumOverlay").style.display = "flex";
         }
       }
 
@@ -3103,7 +3013,11 @@
             angle: p.angle,
             score: p.score,
             rank: p.rank,
-            power: p.power
+            power: p.power,
+            isKing: p.rank === 1 && p.score > 0,
+            hasShield: p.anchorTimer > 0,
+            hasTitan: p.superPushTimer > 0,
+            hasSpeed: p.speedTimer > 0
           }))
         };
         players.forEach((p) => {
