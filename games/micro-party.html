@@ -6,16 +6,15 @@
   <title>VISION CORP — MICRO-PARTY</title>
   <link rel="stylesheet" href="../css/style.css" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="../js/vision-ui.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     /* ================= VISTA TV ================= */
     #tvScreen {
       display: none;
       width: 100%;
       height: 100%;
       position: relative;
-      background: #090d16;
+      background: var(--bg-deep);
       overflow: hidden;
     }
 
@@ -38,7 +37,8 @@
     }
 
     .round-pill {
-      background: rgba(15, 23, 42, 0.92);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
       border: 2px solid #a855f7;
       border-radius: 14px;
       padding: 7px 16px;
@@ -56,7 +56,8 @@
     }
 
     .score-card {
-      background: rgba(15, 23, 42, 0.92);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
       border: 2px solid rgba(255, 255, 255, 0.22);
       border-radius: 14px;
       padding: 6px 12px;
@@ -65,17 +66,6 @@
       gap: 8px;
       font-weight: 900;
       font-size: 0.9rem;
-    }
-
-    .btn-hub-back {
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.92);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      cursor: pointer;
     }
 
     /* Banner gigante tipo WarioWare */
@@ -88,8 +78,9 @@
       text-align: center;
       pointer-events: none;
       display: none;
-      background: rgba(9, 13, 22, 0.9);
-      border: 4px solid #facc15;
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(12px);
+      border: 4px solid var(--gold);
       border-radius: 28px;
       padding: 24px 44px;
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85);
@@ -101,21 +92,6 @@
       to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
     }
 
-    #introOverlay, #podiumOverlay {
-      position: absolute;
-      inset: 0;
-      z-index: 40;
-      background: radial-gradient(circle at top, rgba(30, 27, 75, 0.96) 0%, rgba(9, 13, 22, 0.99) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-
-    #podiumOverlay { display: none; }
-
     .mini-preview-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -126,30 +102,11 @@
     }
 
     .mini-preview-card {
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
       border: 2px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
       padding: 14px 10px;
-    }
-
-    .podium-list {
-      width: 100%;
-      max-width: 540px;
-      margin: 18px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .podium-row {
-      background: var(--panel);
-      padding: 14px 18px;
-      border-radius: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 900;
-      font-size: 1.15rem;
     }
 
     /* ================= VISTA CELULAR MANDO DINÁMICO ================= */
@@ -176,25 +133,13 @@
     }
 
     .pad-pill {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--panel-glass);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
       padding: 6px 12px;
       border-radius: 12px;
       font-weight: 900;
       font-size: 0.85rem;
-    }
-
-    #padSetupOverlay {
-      position: absolute;
-      inset: 0;
-      z-index: 25;
-      background: rgba(13, 19, 33, 0.96);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      text-align: center;
     }
 
     /* Contenedores de interfaz dinámica en celular */
@@ -216,7 +161,7 @@
     .mode-instruction {
       font-size: 1.35rem;
       font-weight: 900;
-      color: #facc15;
+      color: var(--gold);
       margin-bottom: 10px;
       text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
     }
@@ -279,6 +224,7 @@
       justify-content: center;
       touch-action: manipulation;
       cursor: pointer;
+      transition: transform 0.06s;
     }
 
     .big-round-btn:active {
@@ -299,7 +245,7 @@
       background: #1e293b;
       border-color: #64748b;
       box-shadow: none;
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     .btn-mash-tap {
@@ -314,45 +260,47 @@
   <div id="tvScreen">
     <div class="tv-top-bar">
       <div style="display:flex; gap:10px; align-items:center;">
-        <button id="btnTvBackHub" class="btn-hub-back">⬅ VOLVER AL INICIO</button>
+        <button id="btnTvBackHub" class="btn-hub-back">🏠 INICIO</button>
         <div class="round-pill" id="tvRoundPill">⚡ RONDA 1 / 10</div>
       </div>
       <div class="score-cluster" id="tvScoreCluster"></div>
     </div>
 
+    <div id="countdownBanner">3</div>
+
     <!-- Banner de instrucción rápida -->
     <div id="microBanner">
       <div id="bannerIcon" style="font-size:3.5rem; margin-bottom:4px;">⚡</div>
-      <div id="bannerTitle" style="font-size:2.7rem; font-weight:900; color:#facc15;">¡ESQUIVA LOS LÁSERES!</div>
-      <div id="bannerSub" style="font-size:1.05rem; color:#e2e8f0; margin-top:4px;">¡Usa el joystick en tu celular!</div>
+      <div id="bannerTitle" style="font-size:2.7rem; font-weight:900; color:var(--gold);">¡ESQUIVA LOS LÁSERES!</div>
+      <div id="bannerSub" style="font-size:1.05rem; color:var(--text-main); margin-top:4px;">¡Usa el joystick en tu celular!</div>
     </div>
 
     <!-- Pantalla inicial -->
-    <div id="introOverlay">
+    <div id="introOverlay" class="vision-overlay">
       <div class="brand-tag">VISION CORP // MICRO-PARTY • SALA <span id="tvRoomLabel">---</span></div>
-      <h1 style="font-size:2.5rem; font-weight:900; margin-bottom:6px;">MINIJUEGOS RELÁMPAGO</h1>
-      <p style="color:#cbd5e1; max-width:680px;">10 rondas de 6.5 segundos. ¡La pantalla de tu celular cambia de mando automáticamente en cada prueba!</p>
+      <h1 class="vision-title-hero">MINIJUEGOS RELÁMPAGO</h1>
+      <p style="color:var(--text-muted); max-width:680px;">10 rondas de 6.5 segundos. ¡La pantalla de tu celular cambia de mando automáticamente en cada prueba!</p>
 
       <div class="mini-preview-grid">
         <div class="mini-preview-card">
           <div style="font-size:2rem;">⚡</div>
           <div style="font-weight:900; margin-top:4px;">ESQUIVA LÁSERES</div>
-          <div style="font-size:0.75rem; color:#94a3b8; margin-top:3px;">Mando: Joystick</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Mando: Joystick</div>
         </div>
         <div class="mini-preview-card">
           <div style="font-size:2rem;">📳</div>
           <div style="font-weight:900; margin-top:4px;">AGITA LA SODA</div>
-          <div style="font-size:0.75rem; color:#94a3b8; margin-top:3px;">Mando: Sensor + Toque</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Mando: Sensor + Toque</div>
         </div>
         <div class="mini-preview-card">
           <div style="font-size:2rem;">⏱️</div>
           <div style="font-weight:900; margin-top:4px;">RELOJ EN 0.00</div>
-          <div style="font-size:0.75rem; color:#94a3b8; margin-top:3px;">Mando: Botón Stop</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Mando: Botón Stop</div>
         </div>
         <div class="mini-preview-card">
           <div style="font-size:2rem;">🔨</div>
           <div style="font-weight:900; margin-top:4px;">ROMPE PIÑATA</div>
-          <div style="font-size:0.75rem; color:#94a3b8; margin-top:3px;">Mando: Golpe Turbo</div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">Mando: Golpe Turbo</div>
         </div>
       </div>
 
@@ -361,24 +309,16 @@
 
     <canvas id="tvCanvas"></canvas>
 
-    <!-- Podio Final -->
-    <div id="podiumOverlay">
-      <div class="brand-tag">¡MARATÓN COMPLETADO!</div>
-      <h1 style="font-size:2.6rem; font-weight:900; color:#facc15;">🏆 CAMPEÓN MICRO-PARTY</h1>
-      <div class="podium-list" id="podiumList"></div>
-      <div style="display:flex; gap:14px; max-width:520px; width:100%;">
-        <button id="btnReplayTv" class="btn-start">🔄 JUGAR DE NUEVO</button>
-        <button id="btnFinishHubTv" class="btn-start" style="background:linear-gradient(180deg,#2563eb,#1d4ed8); box-shadow:0 6px 0 #1e3a8a;">🏠 VOLVER AL INICIO</button>
-      </div>
-    </div>
+    <!-- Podio Final Estandarizado -->
+    <div id="podiumOverlay" style="display:none;"></div>
   </div>
 
   <!-- ================= PANTALLA CELULAR MANDO DINÁMICO ================= -->
   <div id="padScreen">
     <div id="rotatePrompt">
       <div class="phone-anim">📱</div>
-      <h2 style="color:#facc15; margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
-      <p style="color:#cbd5e1; max-width:280px;">Gira tu teléfono en horizontal para jugar.</p>
+      <h2 style="color:var(--gold); margin-bottom:8px;">PON TU CELULAR ECHADO</h2>
+      <p style="color:var(--text-muted); max-width:280px;">Gira tu teléfono en horizontal para jugar.</p>
     </div>
 
     <div class="pad-hud-top">
@@ -387,16 +327,16 @@
       <button id="btnPadBackHub" class="btn-hub-back" style="pointer-events:auto; padding:6px 12px; font-size:0.8rem;">🏠 INICIO</button>
     </div>
 
-    <div id="padSetupOverlay">
+    <div id="padSetupOverlay" class="vision-overlay" style="z-index:25;">
       <div id="padLeaderBox" style="display:none; width:100%; max-width:480px;">
         <div class="brand-tag">👑 ERES EL LÍDER — MICRO-PARTY</div>
-        <p style="color:#cbd5e1; font-size:0.9rem; margin:8px 0 14px;">Tu celular cambiará de controles automáticamente en cada ronda.</p>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin:8px 0 14px;">Tu celular cambiará de controles automáticamente en cada ronda.</p>
         <button id="btnStartPad" class="btn-start" style="max-width:320px; padding:12px;" disabled>🔄 ENLAZANDO CON TV...</button>
       </div>
       <div id="padGuestWait" style="display:none;">
         <div style="font-size:2.3rem; margin-bottom:6px;">⚡</div>
-        <h3 style="color:#facc15;">LISTO PARA LA ACCIÓN</h3>
-        <p style="color:#cbd5e1; font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie...</p>
+        <h3 style="color:var(--gold); font-weight:900;">LISTO PARA LA ACCIÓN</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">Esperando a que el Jugador 1 inicie...</p>
       </div>
     </div>
 
@@ -404,7 +344,7 @@
     <div class="pad-mode-view" id="modeWait">
       <div style="font-size:2.8rem; margin-bottom:6px;">👀</div>
       <div class="mode-instruction" id="waitRoundLabel">¡MIRA LA TV!</div>
-      <p style="color:#cbd5e1; font-size:0.95rem;">Prepárate para la siguiente instrucción...</p>
+      <p style="color:var(--text-muted); font-size:0.95rem;">Prepárate para la siguiente instrucción...</p>
     </div>
 
     <!-- MANDO 1: JOYSTICK (ESQUIVA LOS LÁSERES) -->
@@ -508,8 +448,9 @@
     function switchPadMode(mode) {
       currentMode = mode;
       document.querySelectorAll(".pad-mode-view").forEach((el) => el.classList.remove("active"));
-      if (mode === "lasers") document.getElementById("modeLasers").classList.add("active");
-      else if (mode === "shake") {
+      if (mode === "lasers") {
+        document.getElementById("modeLasers").classList.add("active");
+      } else if (mode === "shake") {
         shakeEnergy = 0;
         document.getElementById("shakeMeterFill").style.width = "0%";
         document.getElementById("modeShake").classList.add("active");
@@ -526,9 +467,7 @@
       } else {
         document.getElementById("modeWait").classList.add("active");
       }
-      if (navigator.vibrate) {
-        try { navigator.vibrate(45); } catch (_) {}
-      }
+      VisionUI.vibrate(45);
     }
 
     function requestSensorPermission() {
@@ -560,6 +499,7 @@
     }
 
     document.getElementById("btnPadBackHub").onclick = () => {
+      VisionUI.vibrate(25);
       if (conn && conn.open) {
         try { conn.send({ type: "REQUEST_RETURN_HUB" }); } catch (_) {}
         setTimeout(goBackToHubMobile, 300);
@@ -635,6 +575,9 @@
         if (msg.type === "RETURN_HUB") {
           goBackToHubMobile();
         }
+        if (msg.type === "VIBRATE") {
+          VisionUI.vibrate(msg.pattern || 50);
+        }
         if (msg.type === "SCORE_SYNC") {
           const me = msg.players.find((p) => p.name === myName);
           if (me) {
@@ -659,6 +602,7 @@
 
     document.getElementById("btnStartPad").onclick = () => {
       requestSensorPermission();
+      VisionUI.vibrate(35);
       if (conn && conn.open && isLeader) {
         conn.send({ type: "START_MATCH" });
       }
@@ -700,6 +644,7 @@
     joyZone.addEventListener("touchstart", (e) => {
       e.preventDefault();
       requestSensorPermission();
+      VisionUI.vibrate(12);
       const t = e.changedTouches[0];
       activeTouchId = t.identifier;
       updateJoy(t.clientX, t.clientY);
@@ -722,12 +667,29 @@
         }
       }
     });
+    joyZone.addEventListener("touchcancel", resetJoy);
+
+    let mouseJoyDrag = false;
+    joyZone.addEventListener("mousedown", (e) => {
+      mouseJoyDrag = true;
+      updateJoy(e.clientX, e.clientY);
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (mouseJoyDrag) updateJoy(e.clientX, e.clientY);
+    });
+    window.addEventListener("mouseup", () => {
+      if (mouseJoyDrag) {
+        mouseJoyDrag = false;
+        resetJoy();
+      }
+    });
 
     // --- Controles Mando 2: Acelerómetro + Botón Agitar ---
     function addShakeBoost(amount) {
       if (currentMode !== "shake") return;
       shakeEnergy = Math.min(100, shakeEnergy + amount);
       document.getElementById("shakeMeterFill").style.width = `${shakeEnergy}%`;
+      VisionUI.vibrate(15);
       if (conn && conn.open) conn.send({ type: "SHAKE_BOOST", amount });
     }
 
@@ -758,6 +720,7 @@
       clockStopped = true;
       btnStopClock.classList.add("locked");
       document.getElementById("lblStopClock").textContent = "¡DETENIDO!";
+      VisionUI.vibrate(40);
       if (conn && conn.open) conn.send({ type: "STOP_CLOCK" });
     }
     btnStopClock.addEventListener("touchstart", (e) => {
@@ -772,7 +735,7 @@
       if (currentMode !== "mash") return;
       mashHits++;
       document.getElementById("lblMashCount").textContent = `${mashHits} GOLPES`;
-      if (navigator.vibrate) { try { navigator.vibrate(20); } catch (_) {} }
+      VisionUI.vibrate(20);
       if (conn && conn.open) conn.send({ type: "MASH_HIT" });
     }
     btnMashTap.addEventListener("touchstart", (e) => {
@@ -824,7 +787,7 @@
     let peer = null;
     let returningToHub = false;
 
-    // Estados de la partida: 'setup' | 'banner' | 'playing' | 'round_result' | 'podium'
+    // Estados de la partida: 'setup' | 'countdown' | 'banner' | 'playing' | 'round_result' | 'podium'
     let phase = "setup";
     let currentRound = 0;
     let activeGame = MICRO_GAMES[0];
@@ -846,7 +809,7 @@
         const card = document.createElement("div");
         card.className = "score-card";
         card.style.borderColor = p.color;
-        card.innerHTML = `<span>${p.avatar} ${p.name}</span><span style="color:#facc15;">${p.score} PTS</span>`;
+        card.innerHTML = `<span>${p.avatar} ${p.name}</span><span style="color:var(--gold);">${p.score} PTS</span>`;
         cluster.appendChild(card);
       });
 
@@ -905,7 +868,6 @@
       document.getElementById("tvRoundPill").textContent = `⚡ RONDA ${currentRound} / ${TOTAL_ROUNDS}`;
       activeGame = MICRO_GAMES[(currentRound - 1) % MICRO_GAMES.length];
 
-      // Reiniciar estado de jugadores para la ronda
       players.forEach((p, idx) => {
         const spread = (idx - (players.length - 1) / 2) * 160;
         p.x = STAGE_W / 2 + spread;
@@ -924,7 +886,6 @@
       pinataHp = pinataMaxHp;
       pinataShake = 0;
 
-      // Mostrar banner rápido de 1.7 segundos
       phase = "banner";
       phaseTimer = 1.7;
       const banner = document.getElementById("microBanner");
@@ -933,7 +894,6 @@
       document.getElementById("bannerSub").textContent = activeGame.sub;
       banner.style.display = "block";
 
-      // Cambiar inmediatamente la interfaz de los celulares al mando correspondiente
       broadcastMode(activeGame.id, currentRound);
     }
 
@@ -974,19 +934,22 @@
       phase = "podium";
       broadcastMode("wait", TOTAL_ROUNDS);
       const sorted = [...players].sort((a, b) => b.score - a.score);
-      const list = document.getElementById("podiumList");
-      list.innerHTML = "";
-      sorted.forEach((p, idx) => {
-        const row = document.createElement("div");
-        row.className = "podium-row";
-        row.style.borderLeft = `6px solid ${p.color}`;
-        row.innerHTML = `
-          <span>#${idx + 1} ${p.avatar} ${p.name}</span>
-          <span style="color:#facc15;">${p.score} PTS</span>
-        `;
-        list.appendChild(row);
+
+      VisionUI.renderPodium({
+        overlayId: "podiumOverlay",
+        title: "🏆 CAMPEÓN MICRO-PARTY",
+        sortedPlayers: sorted,
+        scoreFormatter: (p) => `${p.score} PTS`,
+        onReplay: () => {
+          phase = "setup";
+          document.getElementById("podiumOverlay").style.display = "none";
+          document.getElementById("introOverlay").style.display = "flex";
+          players.forEach((p) => {
+            if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
+          });
+        },
+        onHub: returnAllToHub
       });
-      document.getElementById("podiumOverlay").style.display = "flex";
     }
 
     function startMarathon() {
@@ -995,7 +958,12 @@
       updateScoreHud();
       document.getElementById("introOverlay").style.display = "none";
       document.getElementById("podiumOverlay").style.display = "none";
-      prepareNextRound();
+      broadcastMode("wait", 1);
+      phase = "countdown";
+
+      VisionUI.runCountdown("countdownBanner", () => {
+        prepareNextRound();
+      });
     }
 
     function returnAllToHub() {
@@ -1017,15 +985,6 @@
 
     document.getElementById("btnStartTv").onclick = startMarathon;
     document.getElementById("btnTvBackHub").onclick = returnAllToHub;
-    document.getElementById("btnFinishHubTv").onclick = returnAllToHub;
-    document.getElementById("btnReplayTv").onclick = () => {
-      phase = "setup";
-      document.getElementById("podiumOverlay").style.display = "none";
-      document.getElementById("introOverlay").style.display = "flex";
-      players.forEach((p) => {
-        if (p.conn && p.conn.open) p.conn.send({ type: "BACK_TO_SETUP" });
-      });
-    };
 
     function initTvPeer() {
       if (peer) { try { peer.destroy(); } catch (_) {} }
@@ -1066,6 +1025,9 @@
                 p.shakeDoneTime = activeGame.duration - phaseTimer;
                 screenShake = 12;
                 spawnParticles(p.x, 320, p.color, 26, 360);
+                if (p.conn && p.conn.open) {
+                  try { p.conn.send({ type: "VIBRATE", pattern: [80, 40, 100] }); } catch (_) {}
+                }
               }
             }
           }
@@ -1086,6 +1048,11 @@
               if (pinataHp === 0) {
                 screenShake = 22;
                 spawnParticles(STAGE_W / 2, STAGE_H / 2 - 20, "#facc15", 45, 500);
+                players.forEach((pl) => {
+                  if (pl.conn && pl.conn.open) {
+                    try { pl.conn.send({ type: "VIBRATE", pattern: [100, 40, 120] }); } catch (_) {}
+                  }
+                });
               }
             }
           }
@@ -1112,7 +1079,6 @@
       } else if (phase === "playing") {
         phaseTimer -= dt;
 
-        // Lógica por micro-juego
         if (activeGame.id === "lasers") {
           const arenaRect = { x: 340, y: 150, w: 920, h: 620 };
           players.forEach((p) => {
@@ -1148,6 +1114,9 @@
                   p.alive = false;
                   screenShake = 14;
                   spawnParticles(p.x, p.y, "#ef4444", 24, 380);
+                  if (p.conn && p.conn.open) {
+                    try { p.conn.send({ type: "VIBRATE", pattern: [90, 40, 120] }); } catch (_) {}
+                  }
                 }
               });
               if (l.fire <= 0) lasers.splice(i, 1);
@@ -1183,11 +1152,9 @@
         ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
       }
 
-      // Fondo base
       ctx.fillStyle = "#090d16";
       ctx.fillRect(0, 0, STAGE_W, STAGE_H);
 
-      // Barra de tiempo superior tipo bomba WarioWare
       if (phase === "playing") {
         const ratio = Math.max(0, phaseTimer / activeGame.duration);
         ctx.fillStyle = "#1e293b";
@@ -1201,7 +1168,6 @@
         ctx.fill();
       }
 
-      // Renderizado específico de cada micro-juego
       if (activeGame.id === "lasers") {
         const arenaRect = { x: 340, y: 150, w: 920, h: 620 };
         ctx.fillStyle = "#111827";
@@ -1212,7 +1178,6 @@
         ctx.lineWidth = 4;
         ctx.stroke();
 
-        // Dibujar láseres
         lasers.forEach((l) => {
           ctx.save();
           if (l.warn > 0) {
@@ -1237,7 +1202,6 @@
           ctx.restore();
         });
 
-        // Jugadores
         players.forEach((p) => {
           if (!p.alive) return;
           ctx.save();
@@ -1262,7 +1226,6 @@
           const shakeOffset = p.shakeProgress < 100 && p.shakeProgress > 0 ? Math.sin(now * 0.08) * 6 : 0;
           const flyY = p.shakeProgress >= 100 ? -260 : 0;
 
-          // Tubo medidor
           ctx.fillStyle = "#1e293b";
           ctx.beginPath();
           ctx.roundRect(cx - 34, 260, 68, 400, 20);
@@ -1271,14 +1234,12 @@
           ctx.lineWidth = 4;
           ctx.stroke();
 
-          // Líquido efervescente
           const fillH = 384 * (p.shakeProgress / 100);
           ctx.fillStyle = p.color;
           ctx.beginPath();
           ctx.roundRect(cx - 26, 652 - fillH, 52, fillH, 14);
           ctx.fill();
 
-          // Botella / Cohete con avatar
           ctx.save();
           ctx.translate(cx + shakeOffset, baseY - fillH + flyY);
           ctx.font = "48px sans-serif";
@@ -1305,7 +1266,6 @@
         ctx.fillStyle = hidden ? "#38bdf8" : "#facc15";
         ctx.fillText(hidden ? "??.??" : Math.max(0, clockValue).toFixed(2), STAGE_W / 2, 325);
 
-        // Resultados de cada jugador abajo
         players.forEach((p, idx) => {
           const cx = 320 + idx * (960 / Math.max(1, players.length - 1 || 1));
           ctx.fillStyle = "#1e293b";
@@ -1326,7 +1286,6 @@
         const ox = (Math.random() - 0.5) * pinataShake;
         const oy = (Math.random() - 0.5) * pinataShake;
 
-        // Barra de vida de la piñata
         ctx.fillStyle = "#1e293b";
         ctx.beginPath();
         ctx.roundRect(500, 180, 600, 26, 13);
@@ -1336,7 +1295,6 @@
         ctx.roundRect(500, 180, 600 * (pinataHp / pinataMaxHp), 26, 13);
         ctx.fill();
 
-        // Piñata gigante
         ctx.save();
         ctx.translate(STAGE_W / 2 + ox, STAGE_H / 2 - 20 + oy);
         ctx.font = "165px sans-serif";
@@ -1345,7 +1303,6 @@
         ctx.fillText(pinataHp > 0 ? "🪅" : "💰", 0, 0);
         ctx.restore();
 
-        // Contador de golpes por jugador
         players.forEach((p, idx) => {
           const cx = 320 + idx * (960 / Math.max(1, players.length - 1 || 1));
           ctx.font = "900 22px sans-serif";
@@ -1355,7 +1312,6 @@
         });
       }
 
-      // Partículas
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.x += pt.vx * dt;
